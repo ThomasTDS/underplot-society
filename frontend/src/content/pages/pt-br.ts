@@ -5,8 +5,8 @@ export const pages: InstitutionalPages = {
   about: {
     title: "Sobre",
     description: "O que é a Underplot Society, quem escreve e por quê.",
-    draft: true,
-    updated: "2026-11-20",
+    draft: false,
+    updated: "2026-12-01",
     intro: [
       [
         "Todo jogo tem duas histórias. A que aparece na tela e a que aconteceu para ela chegar lá. A ",
@@ -64,8 +64,8 @@ export const pages: InstitutionalPages = {
   privacy: {
     title: "Privacidade",
     description: "Quais dados este site trata, por quê e com quem, de acordo com a LGPD.",
-    draft: true,
-    updated: "2026-11-20",
+    draft: false,
+    updated: "2026-12-01",
     intro: [
       "Resumo: este site não pede, não coleta e não vende dados pessoais. Não há conta, formulário, comentário, anúncio ou rastreamento. Abaixo está, em detalhe, tudo o que acontece quando você o visita.",
     ],
@@ -154,8 +154,8 @@ export const pages: InstitutionalPages = {
   accessibility: {
     title: "Acessibilidade",
     description: "O compromisso de acessibilidade do site, o que é verificado e o que ainda falta.",
-    draft: true,
-    updated: "2026-11-20",
+    draft: false,
+    updated: "2026-12-01",
     intro: [
       "Este site quer ser usável por todo mundo, com qualquer navegador, teclado, leitor de tela ou ampliação. A meta é o nível AA das Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2.",
     ],
@@ -187,7 +187,7 @@ export const pages: InstitutionalPages = {
           {
             list: [
               "Palavras em outro idioma dentro de um artigo ainda não podem ser marcadas como tal, e o leitor de tela pode pronunciá-las com o sotaque errado.",
-              "O teste manual com leitores de tela está em andamento.",
+              "O teste manual foi feito com o leitor de tela NVDA, no Windows; outros leitores de tela, como o VoiceOver, ainda não foram testados.",
             ],
           },
         ],

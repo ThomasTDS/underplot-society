@@ -56,7 +56,7 @@ describe("InstitutionalPage text", () => {
   it("shows the date of the last change in the reader's language", () => {
     const { container } = render(<InstitutionalPage lang="pt-br" page="about" />);
     const time = container.querySelector("time");
-    expect(time?.getAttribute("dateTime")).toBe("2026-11-20");
-    expect(time?.parentElement?.textContent).toBe("Atualizado em 20 de novembro de 2026");
+    expect(time?.getAttribute("dateTime")).toBe("2026-12-01");
+    expect(time?.parentElement?.textContent).toBe("Atualizado em 1 de dezembro de 2026");
   });
 });

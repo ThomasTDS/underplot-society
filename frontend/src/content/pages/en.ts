@@ -5,8 +5,8 @@ export const pages: InstitutionalPages = {
   about: {
     title: "About",
     description: "What Underplot Society is, who writes it and why.",
-    draft: true,
-    updated: "2026-11-20",
+    draft: false,
+    updated: "2026-12-01",
     intro: [
       "Every game has two stories: the one on the screen, and the one that got it there. Underplot Society exists to tell the second.",
     ],
@@ -55,8 +55,8 @@ export const pages: InstitutionalPages = {
   privacy: {
     title: "Privacy",
     description: "What data this site handles, why and with whom, under Brazil's data protection law (LGPD).",
-    draft: true,
-    updated: "2026-11-20",
+    draft: false,
+    updated: "2026-12-01",
     intro: [
       "In short: this site does not ask for, collect or sell personal data. There are no accounts, forms, comments, ads or tracking. Below is, in detail, everything that happens when you visit.",
     ],
@@ -140,8 +140,8 @@ export const pages: InstitutionalPages = {
   accessibility: {
     title: "Accessibility",
     description: "The site's accessibility commitment, what is checked and what is still missing.",
-    draft: true,
-    updated: "2026-11-20",
+    draft: false,
+    updated: "2026-12-01",
     intro: [
       "This site aims to be usable by everyone, with any browser, keyboard, screen reader or magnification. The target is level AA of the Web Content Accessibility Guidelines (WCAG) 2.2.",
     ],
@@ -169,7 +169,7 @@ export const pages: InstitutionalPages = {
           {
             list: [
               "Words in another language inside an article cannot be marked as such yet, so a screen reader may pronounce them with the wrong accent.",
-              "Manual testing with screen readers is under way.",
+              "Manual testing was done with the NVDA screen reader on Windows; other screen readers, such as VoiceOver, have not been tested yet.",
             ],
           },
         ],
