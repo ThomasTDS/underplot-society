@@ -15,6 +15,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -52,6 +53,13 @@ class AdminPanelProvider extends PanelProvider
             // page, which is what makes the panel feel slow on a small server.
             ->spa()
             ->brandName('Underplot Society')
+            // Outside production, a band on every page (the login included) names the
+            // environment, so a test panel is never taken for the real one.
+            ->renderHook(PanelsRenderHook::BODY_START, function (): string {
+                $name = config('admin.banner');
+
+                return is_string($name) ? view('filament.environment-banner', ['name' => $name])->render() : '';
+            })
             ->colors([
                 // Royal Purple, from the brand identity.
                 'primary' => Color::hex('#5426A5'),

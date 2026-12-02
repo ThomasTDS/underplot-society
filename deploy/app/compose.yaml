@@ -27,6 +27,8 @@ x-backend: &backend
     # The admin panel answers only on its own host, and its session cookie travels
     # over HTTPS only.
     ADMIN_DOMAIN: ${ADMIN_DOMAIN:?Set ADMIN_DOMAIN}
+    # Outside production, the name shown in a band at the top of the panel (STAGING).
+    ADMIN_BANNER: ${ADMIN_BANNER:-}
     SESSION_SECURE_COOKIE: "true"
     DB_CONNECTION: pgsql
     DB_HOST: db

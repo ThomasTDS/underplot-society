@@ -63,4 +63,20 @@ class AdminAccessTest extends TestCase
     {
         $this->get($path)->assertNotFound();
     }
+
+    public function test_outside_production_every_page_names_the_environment(): void
+    {
+        config(['admin.banner' => 'STAGING']);
+
+        $this->get('/admin/login')->assertOk()->assertSee('STAGING: test environment.');
+        $this->actingAs(User::factory()->withTwoFactor()->create())
+            ->get('/admin')->assertOk()->assertSee('STAGING: test environment.');
+    }
+
+    public function test_production_has_no_environment_band(): void
+    {
+        config(['admin.banner' => null]);
+
+        $this->get('/admin/login')->assertOk()->assertDontSee('test environment');
+    }
 }
