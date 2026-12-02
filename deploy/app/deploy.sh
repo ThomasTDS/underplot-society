@@ -4,6 +4,9 @@
 # The environment (staging or production) is the name of the folder this script is
 # in; its settings are in /etc/underplot/<environment>.env.
 #
+# 0. Refuses a commit that is not part of main. GitHub serves any commit of the
+#    repository's network by SHA, a fork's included, so without this check whoever can
+#    call this script could run a compose.yaml written by anyone.
 # 1. Fetches compose.yaml as it was in that commit, so the server always runs the
 #    stack the commit was tested with (no hand-copied files).
 # 2. Pulls the images, runs the database migrations, restarts what changed and waits
@@ -20,9 +23,21 @@ env_name="$(basename "$dir")"
 env_file="/etc/underplot/$env_name.env"
 state="$dir/deployed-tag"
 repo=https://raw.githubusercontent.com/ThomasTDS/underplot-society
+api=https://api.github.com/repos/ThomasTDS/underplot-society
 
 [ -f "$env_file" ] || { echo "Missing $env_file (see app.env.example)"; exit 1; }
 cd "$dir"
+
+# Part of main: comparing main with the commit, main is ahead of it or equal to it.
+# A commit only on a branch or a fork is "diverged" (or unknown, 404).
+relation="$(
+  curl -fsSL --retry 3 -H "Accept: application/vnd.github+json" "$api/compare/main...$tag" |
+    python3 -c 'import json, sys; print(json.load(sys.stdin)["status"])'
+)" || { echo "Refused: could not check $tag against main on GitHub"; exit 1; }
+if [[ "$relation" != "behind" && "$relation" != "identical" ]]; then
+  echo "Refused: $tag is not part of main ($relation)"
+  exit 1
+fi
 
 previous="$(cat "$state" 2>/dev/null || echo none)"
 echo "== deploying $tag to $env_name (previous: $previous)"
