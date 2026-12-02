@@ -35,7 +35,7 @@ Applied by `configure.py` on every run. The script overwrites drift, so it is th
 |---|---|
 | Tunnel route | `staging.underplotsociety.com.br`: `/api/*` and `/storage/*` (uploaded images) to the backend on `127.0.0.1:8000`, everything else to the site on `127.0.0.1:3000`. `staging-admin.underplotsociety.com.br`: everything to the backend, which serves the admin panel at `/admin` (the panel needs several paths: its pages, Livewire and its assets). Any other hostname gets 404. |
 | DNS | Proxied CNAMEs to the tunnel. The server's IP address is never published. The admin host is `staging-admin`, not `admin.staging`, because Cloudflare's free certificate covers one level of subdomain only. |
-| TLS | Full (strict), minimum TLS 1.2, TLS 1.3 on, HTTP redirected to HTTPS, HSTS for 180 days with `nosniff` |
+| TLS | Full (strict), minimum TLS 1.2, TLS 1.3 on, HTTP redirected to HTTPS, HSTS for 1 year, subdomains included, with `nosniff` |
 | Bots | Bot Fight Mode and JavaScript detections. Cloudflare's AI crawler categories: Training and Agent blocked on every page, Search allowed |
 | WAF | Cloudflare Free Managed Ruleset (on by default), plus two custom rules. One blocks probes for `/.env`, `/.git`, WordPress and phpMyAdmin paths and similar. The other blocks the AI training crawlers and agents in [`frontend/src/seo/ai-crawlers.json`](../frontend/src/seo/ai-crawlers.json) by User-Agent, except on `/robots.txt` |
 
@@ -101,6 +101,7 @@ The workflow logs in as a dedicated `deploy` user whose key is restricted on the
 - `authorized_keys` has `restrict,command="/usr/local/bin/underplot-deploy-gate <environment>"`, so the key opens no shell, no forwarding and no other command, whatever the client asks for;
 - the gate ([`app/deploy-gate.sh`](app/deploy-gate.sh)) accepts only a 40-character commit SHA and runs `sudo /opt/underplot/<environment>/deploy.sh <sha>`;
 - `sudoers` allows `deploy` to run that one root-owned script and nothing else;
+- `deploy.sh` refuses a commit that is not part of `main`, checked on GitHub before anything is fetched: GitHub serves any commit of the repository's network by SHA, a fork's included, so a stolen key alone cannot run a `compose.yaml` written by someone else;
 - each GitHub environment (`staging`, `production`) accepts deployments from `main` only, and holds that server's key, address and SSH host key as secrets (`STAGING_*`, `PRODUCTION_*`). `production` also needs the maintainer's approval.
 
 Setting it up (once per server, as root): create the user with a locked password, install the gate as `/usr/local/bin/underplot-deploy-gate`, add the key with the options above, add `deploy ALL=(root) NOPASSWD: /opt/underplot/<environment>/deploy.sh` to `/etc/sudoers.d/underplot-deploy`, and add `deploy` to `AllowUsers` in the SSH configuration.

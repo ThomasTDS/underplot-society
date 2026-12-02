@@ -30,6 +30,11 @@ x-backend: &backend
     # Outside production, the name shown in a band at the top of the panel (STAGING).
     ADMIN_BANNER: ${ADMIN_BANNER:-}
     SESSION_SECURE_COOKIE: "true"
+    # __Host-: the browser keeps the cookie only if it is Secure, on this exact host,
+    # for every path, so no other subdomain can set or replace it. Strict: never sent
+    # on a request that starts on another site.
+    SESSION_COOKIE: __Host-underplot_session
+    SESSION_SAME_SITE: strict
     DB_CONNECTION: pgsql
     DB_HOST: db
     DB_PORT: "5432"

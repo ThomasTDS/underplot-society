@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Str;
-
 return [
 
     /*
@@ -129,10 +127,9 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session'
-    ),
+    // A neutral name that does not announce the framework. On the servers it is
+    // __Host-underplot_session (deploy/app/compose.yaml): HTTPS only, this host only.
+    'cookie' => env('SESSION_COOKIE', 'underplot_session'),
 
     /*
     |--------------------------------------------------------------------------
