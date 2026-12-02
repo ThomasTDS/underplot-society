@@ -29,13 +29,9 @@ TUNNEL_TOKEN=<token>, meant to be piped straight to the server and never shown.
 """
 import argparse
 import json
-import os
-import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
 
-API = "https://api.cloudflare.com/client/v4"
+from cloudflare_api import Cloudflare, env, log
 
 ZONE_SETTINGS = {
     "ssl": "strict",
@@ -94,31 +90,6 @@ WAF_RULES = [
         "enabled": True,
     },
 ]
-
-
-def log(msg):
-    print(msg, file=sys.stderr, flush=True)
-
-
-class Cloudflare:
-    def __init__(self, token):
-        self.token = token
-
-    def call(self, method, path, body=None):
-        data = json.dumps(body).encode() if body is not None else None
-        req = urllib.request.Request(API + path, data=data, method=method, headers={
-            "Authorization": f"Bearer {self.token}",
-            "Content-Type": "application/json",
-        })
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                payload = json.load(resp)
-        except urllib.error.HTTPError as err:
-            payload = json.load(err)
-            raise SystemExit(f"{method} {path} failed: {err.code} {payload.get('errors')}")
-        if not payload.get("success"):
-            raise SystemExit(f"{method} {path} failed: {payload.get('errors')}")
-        return payload["result"]
 
 
 def ensure_tunnel(cf, account, name, hostname, origin, api_origin, admin_hostname):
@@ -185,12 +156,8 @@ def main():
     if args.admin_hostname and not args.api_origin:
         parser.error("--admin-hostname needs --api-origin")
 
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
-    if not token or not account:
-        raise SystemExit("Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID")
-
-    cf = Cloudflare(token)
+    cf = Cloudflare(env("CLOUDFLARE_API_TOKEN"))
+    account = env("CLOUDFLARE_ACCOUNT_ID")
     zones = cf.call("GET", f"/zones?name={args.zone}")
     if not zones:
         raise SystemExit(f"zone {args.zone} not found for this token")

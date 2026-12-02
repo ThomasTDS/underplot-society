@@ -42,13 +42,8 @@ fi
 previous="$(cat "$state" 2>/dev/null || echo none)"
 echo "== deploying $tag to $env_name (previous: $previous)"
 
-# The stack definition of that exact commit (deploy/app since it was generalised,
-# deploy/staging before).
-fetched=""
-for path in deploy/app/compose.yaml deploy/staging/compose.yaml; do
-  if curl -fsSL --retry 3 "$repo/$tag/$path" -o compose.yaml.new; then fetched="$path"; break; fi
-done
-[ -n "$fetched" ] || { echo "Could not fetch compose.yaml for $tag"; rm -f compose.yaml.new; exit 1; }
+# The stack definition of that exact commit.
+curl -fsSL --retry 3 "$repo/$tag/deploy/app/compose.yaml" -o compose.yaml.new   || { echo "Could not fetch compose.yaml for $tag"; rm -f compose.yaml.new; exit 1; }
 
 export IMAGE_TAG="$tag"
 compose=(docker compose --file compose.yaml.new --env-file "$env_file")
@@ -62,6 +57,6 @@ compose=(docker compose --env-file "$env_file")
 echo "$tag" > "$state"
 docker image prune --force --filter "until=168h" >/dev/null
 
-echo "== deployed $tag to $env_name (compose from $fetched)"
+echo "== deployed $tag to $env_name"
 "${compose[@]}" ps --format '{{.Service}}\t{{.Status}}'
 curl -fsS http://127.0.0.1:8000/api/health && echo
