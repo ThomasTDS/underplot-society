@@ -1,4 +1,4 @@
-FROM node:26.13.0-alpine3.24 AS build
+FROM node:26.13.1-alpine3.24 AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -8,7 +8,7 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-FROM node:26.13.0-alpine3.24
+FROM node:26.13.1-alpine3.24
 WORKDIR /app
 
 ENV NODE_ENV=production \
