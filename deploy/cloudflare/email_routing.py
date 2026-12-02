@@ -20,33 +20,8 @@ Usage:
   python email_routing.py --zone example.com --alias contato --to mailbox@example.net
 """
 import argparse
-import json
-import os
-import sys
-import urllib.error
-import urllib.request
 
-API = "https://api.cloudflare.com/client/v4"
-
-
-def log(msg):
-    print(msg, file=sys.stderr, flush=True)
-
-
-def call(token, method, path, body=None):
-    data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(API + path, data=data, method=method, headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            payload = json.load(resp)
-    except urllib.error.HTTPError as err:
-        payload = json.load(err)
-        codes = [e.get("code") for e in payload.get("errors", [])]
-        raise SystemExit(f"{method} {path} failed: {err.code} {codes}") from None
-    if not payload.get("success"):
-        raise SystemExit(f"{method} {path} failed: {[e.get('code') for e in payload.get('errors', [])]}")
-    return payload["result"]
+from cloudflare_api import Cloudflare, env, log
 
 
 def main():
@@ -55,19 +30,17 @@ def main():
     parser.add_argument("--alias", required=True, help="the part before @, e.g. contato")
     parser.add_argument("--to", required=True, help="the mailbox that receives the mail")
     args = parser.parse_args()
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    if not token:
-        raise SystemExit("Set CLOUDFLARE_API_TOKEN")
+    call = Cloudflare(env("CLOUDFLARE_API_TOKEN")).call
 
-    zone = call(token, "GET", f"/zones?name={args.zone}")[0]
+    zone = call("GET", f"/zones?name={args.zone}")[0]
     zone_id, account = zone["id"], zone["account"]["id"]
     address = f"{args.alias}@{args.zone}"
 
     # 1. Destination mailbox.
-    destinations = call(token, "GET", f"/accounts/{account}/email/routing/addresses")
+    destinations = call("GET", f"/accounts/{account}/email/routing/addresses")
     found = [d for d in destinations if d["email"].lower() == args.to.lower()]
     if not found:
-        call(token, "POST", f"/accounts/{account}/email/routing/addresses", {"email": args.to})
+        call("POST", f"/accounts/{account}/email/routing/addresses", {"email": args.to})
         log("destination: registered; Cloudflare sent it a verification link")
     elif not found[0].get("verified"):
         log("destination: registered, still waiting for the verification link to be clicked")
@@ -75,16 +48,16 @@ def main():
         log("destination: verified")
 
     # 2. Let the zone receive mail: drop the records that refuse it, then enable routing.
-    for record in call(token, "GET", f"/zones/{zone_id}/dns_records?name={args.zone}&per_page=100"):
+    for record in call("GET", f"/zones/{zone_id}/dns_records?name={args.zone}&per_page=100"):
         refuses = (record["type"] == "MX" and record["content"] in (".", "")) or (
             record["type"] == "TXT" and record["content"].strip('"').startswith("v=spf1") and "-all" in record["content"]
             and "_spf.mx.cloudflare.net" not in record["content"])
         if refuses:
-            call(token, "DELETE", f"/zones/{zone_id}/dns_records/{record['id']}")
+            call("DELETE", f"/zones/{zone_id}/dns_records/{record['id']}")
             log(f"dns: removed {record['type']} {record['content']}")
-    settings = call(token, "GET", f"/zones/{zone_id}/email/routing")
+    settings = call("GET", f"/zones/{zone_id}/email/routing")
     if not settings.get("enabled"):
-        call(token, "POST", f"/zones/{zone_id}/email/routing/dns", {})
+        call("POST", f"/zones/{zone_id}/email/routing/dns", {})
         log("email routing: enabled (MX and SPF records added by Cloudflare)")
     else:
         log("email routing: already enabled")
@@ -99,13 +72,13 @@ def main():
         "matchers": [{"type": "literal", "field": "to", "value": address}],
         "actions": [{"type": "forward", "value": [args.to]}],
     }
-    rules = call(token, "GET", f"/zones/{zone_id}/email/routing/rules")
+    rules = call("GET", f"/zones/{zone_id}/email/routing/rules")
     existing = [r for r in rules if any(m.get("value") == address for m in r.get("matchers", []))]
     if existing:
-        call(token, "PUT", f"/zones/{zone_id}/email/routing/rules/{existing[0]['id']}", rule)
+        call("PUT", f"/zones/{zone_id}/email/routing/rules/{existing[0]['id']}", rule)
         log(f"rule: updated, {address} -> destination")
     else:
-        call(token, "POST", f"/zones/{zone_id}/email/routing/rules", rule)
+        call("POST", f"/zones/{zone_id}/email/routing/rules", rule)
         log(f"rule: created, {address} -> destination")
 
 
