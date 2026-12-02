@@ -48,8 +48,9 @@ ZONE_SETTINGS = {
     "security_header": {
         "strict_transport_security": {
             "enabled": True,
-            "max_age": 15552000,  # 180 days
-            "include_subdomains": False,
+            "max_age": 31536000,  # 1 year
+            # Every host in the zone is served over HTTPS by Cloudflare.
+            "include_subdomains": True,
             "preload": False,
             "nosniff": True,
         }

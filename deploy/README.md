@@ -35,7 +35,7 @@ Applied by `configure.py` on every run. The script overwrites drift, so it is th
 |---|---|
 | Tunnel route | `staging.underplotsociety.com.br`: `/api/*` and `/storage/*` (uploaded images) to the backend on `127.0.0.1:8000`, everything else to the site on `127.0.0.1:3000`. `staging-admin.underplotsociety.com.br`: everything to the backend, which serves the admin panel at `/admin` (the panel needs several paths: its pages, Livewire and its assets). Any other hostname gets 404. |
 | DNS | Proxied CNAMEs to the tunnel. The server's IP address is never published. The admin host is `staging-admin`, not `admin.staging`, because Cloudflare's free certificate covers one level of subdomain only. |
-| TLS | Full (strict), minimum TLS 1.2, TLS 1.3 on, HTTP redirected to HTTPS, HSTS for 180 days with `nosniff` |
+| TLS | Full (strict), minimum TLS 1.2, TLS 1.3 on, HTTP redirected to HTTPS, HSTS for 1 year, subdomains included, with `nosniff` |
 | Bots | Bot Fight Mode and JavaScript detections. Cloudflare's AI crawler categories: Training and Agent blocked on every page, Search allowed |
 | WAF | Cloudflare Free Managed Ruleset (on by default), plus two custom rules. One blocks probes for `/.env`, `/.git`, WordPress and phpMyAdmin paths and similar. The other blocks the AI training crawlers and agents in [`frontend/src/seo/ai-crawlers.json`](../frontend/src/seo/ai-crawlers.json) by User-Agent, except on `/robots.txt` |
 
