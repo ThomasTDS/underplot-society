@@ -30,7 +30,7 @@ npm run test:regression   # everything else
 npm test                  # both
 ```
 
-CI runs the smoke tests first and the regression only if they pass, so a broken critical path fails the job in about a minute. To add a test to the smoke suite, give it `{ tag: "@smoke" }`. Keep the suite small: it is for "is the site up and usable", not for every rule.
+CI runs the smoke tests first and the regression only if they pass, so a broken critical path fails the job in about a minute. The whole CI pipeline also runs every night on `main` (03:00 in Brasília), with the full regression and the dependency audits; GitHub emails the maintainer when it fails, and the run can be started by hand from **Actions → CI → Run workflow**. To add a test to the smoke suite, give it `{ tag: "@smoke" }`. Keep the suite small: it is for "is the site up and usable", not for every rule.
 
 `npm test` runs two Playwright projects: `api` (HTTP only, no browser) and `chromium` (browser).
 
