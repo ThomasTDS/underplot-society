@@ -9,3 +9,6 @@ export type Locale = (typeof locales)[number];
 export const messages: Record<Locale, typeof en> = { en, "pt-br": ptBr, es };
 
 export const htmlLang: Record<Locale, string> = { en: "en", "pt-br": "pt-BR", es: "es" };
+
+/** Each language's name in that language, as the language switcher shows it. */
+export { localeNames } from "../../frontend/src/i18n/config";

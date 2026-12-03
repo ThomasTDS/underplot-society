@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-import { messages } from "../../support/locales";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../../support/fixtures";
+import { localeNames, locales, messages } from "../../support/locales";
 
 const en = messages.en;
 
@@ -27,17 +28,16 @@ for (const [device, viewport] of Object.entries(viewports)) {
   test.describe(`base layout on ${device}`, () => {
     test.use({ viewport });
 
-    for (const locale of ["en", "pt-br", "es"] as const) {
-      test(`shows header, content and footer in ${locale}, without sideways scroll`, async ({ page }) => {
-        const text = messages[locale];
-        await page.goto(`/${locale}`);
+    for (const locale of locales) {
+      test(`shows header, content and footer in ${locale}, without sideways scroll`, async ({ page, site }) => {
+        const home = site.home(locale);
+        await home.goto();
 
-        const header = page.getByRole("banner");
-        await expect(header.getByRole("link", { name: "Underplot Society" })).toBeVisible();
-        await expect(header.getByRole("navigation", { name: text.nav.label })).toBeVisible();
-        await expect(header.getByRole("navigation", { name: text.language.label })).toBeVisible();
-        await expect(page.getByRole("main")).toBeVisible();
-        await expect(page.getByRole("contentinfo").getByRole("group", { name: text.theme.legend })).toBeVisible();
+        await expect(home.header.siteLink).toBeVisible();
+        await expect(home.header.nav).toBeVisible();
+        await expect(home.header.languages.root).toBeVisible();
+        await expect(home.main).toBeVisible();
+        await expect(home.footer.theme.root).toBeVisible();
         await expectNoHorizontalScroll(page);
       });
     }
@@ -45,8 +45,8 @@ for (const [device, viewport] of Object.entries(viewports)) {
 }
 
 test.describe("keyboard", () => {
-  test("Tab reaches every control in reading order, starting with the skip link", async ({ page }) => {
-    await page.goto("/en");
+  test("Tab reaches every control in reading order, starting with the skip link", async ({ page, site }) => {
+    await site.home("en").goto();
 
     // Tab through the whole page, until the footer's theme switcher.
     const order: string[] = [];
@@ -61,9 +61,7 @@ test.describe("keyboard", () => {
       `a: ${en.nav.home}`,
       `a: ${en.nav.articles}`,
       `a: ${en.nav.about}`,
-      "a: English",
-      "a: Português",
-      "a: Español",
+      ...locales.map((l) => `a: ${localeNames[l]}`),
     ]);
     // Then the page content, and last the theme switcher: the radio group is one
     // Tab stop; arrow keys move inside it (see theme.spec.ts).
@@ -78,9 +76,10 @@ test.describe("keyboard", () => {
     expect(order).not.toContain("body");
   });
 
-  test("the skip link appears on focus and moves focus to the content", async ({ page }) => {
-    await page.goto("/en");
-    const skip = page.getByRole("link", { name: en.skipLink });
+  test("the skip link appears on focus and moves focus to the content", async ({ page, site }) => {
+    const home = site.home("en");
+    await home.goto();
+    const skip = home.skipLink;
 
     await expect(skip).not.toBeInViewport();
     await page.keyboard.press("Tab");
@@ -88,16 +87,17 @@ test.describe("keyboard", () => {
     await expect(skip).toBeInViewport();
 
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("main")).toBeFocused();
+    await expect(home.main).toBeFocused();
   });
 
-  test("the language switcher works from the keyboard and is remembered", async ({ page }) => {
-    await page.goto("/en");
-    await page.getByRole("navigation", { name: en.language.label }).getByRole("link", { name: "Português" }).focus();
+  test("the language switcher works from the keyboard and is remembered", async ({ page, site }) => {
+    const home = site.home("en");
+    await home.goto();
+    await home.header.languages.link("pt-br").focus();
     await page.keyboard.press("Enter");
 
     await expect(page).toHaveURL(/\/pt-br$/);
-    await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+    await expect(home.html).toHaveAttribute("lang", "pt-BR");
 
     // A link without a language now opens in the chosen one.
     await page.goto("/");

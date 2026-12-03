@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { messages } from "../../support/locales";
+import { partialProbe } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
 
 /**
  * Where a request without a locale prefix lands: the locale cookie first, then the
@@ -87,20 +87,22 @@ test.describe("paths", () => {
 });
 
 test.describe("language fallback", () => {
-  test("an article missing in a language sends the reader to that language's list, with a notice", async ({ page }) => {
-    await page.goto("/en/articles/partial-probe");
-    const switcher = page.getByRole("navigation", { name: messages.en.language.label });
+  test("an article missing in a language sends the reader to that language's list, with a notice", async ({ page, site }) => {
+    const article = site.article("en");
+    await article.goto(partialProbe.en);
 
-    await expect(switcher.getByRole("link", { name: "Português" })).toHaveAttribute("href", "/pt-br/articles/sonda-parcial");
-    await switcher.getByRole("link", { name: "Español" }).click();
+    await expect(article.header.languages.link("pt-br")).toHaveAttribute("href", `/pt-br/articles/${partialProbe["pt-br"]}`);
+    await article.header.languages.link("es").click();
 
+    const list = site.articles("es");
     await expect(page).toHaveURL("/es/articles?unavailable=article");
-    await expect(page.getByRole("status").filter({ hasText: messages.es.articles.notInLanguage })).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(list.notInLanguage).toBeVisible();
+    await expect(list.html).toHaveAttribute("lang", "es");
   });
 
-  test("the notice appears only when the reader comes from a missing article", async ({ page }) => {
-    await page.goto("/es/articles");
-    await expect(page.getByText(messages.es.articles.notInLanguage)).toHaveCount(0);
+  test("the notice appears only when the reader comes from a missing article", async ({ site }) => {
+    const list = site.articles("es");
+    await list.goto();
+    await expect(list.page.getByText(list.text.articles.notInLanguage)).toHaveCount(0);
   });
 });

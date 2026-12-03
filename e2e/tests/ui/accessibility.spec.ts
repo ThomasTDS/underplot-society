@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-import { locales } from "../../support/locales";
+import type { Page } from "@playwright/test";
+import { mainPages, partialProbe } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
 
 /**
  * Item 9.1: WCAG 2.2 AA checks that need a real browser and real layout, on every
@@ -7,20 +8,9 @@ import { locales } from "../../support/locales";
  * reader pass is manual, in 9.3.)
  */
 
-const articleSlug = { en: "sample-reading-the-fine-print", "pt-br": "exemplo-lendo-as-letras-miudas", es: "ejemplo-leyendo-la-letra-pequena" } as const;
-
-const pages = locales.flatMap((locale) => [
-  { name: `home (${locale})`, path: `/${locale}` },
-  { name: `article list (${locale})`, path: `/${locale}/articles` },
-  { name: `filtered list (${locale})`, path: `/${locale}/articles?area=${locale === "en" ? "culture" : "cultura"}` },
-  { name: `article (${locale})`, path: `/${locale}/articles/${articleSlug[locale]}` },
-  { name: `not found (${locale})`, path: `/${locale}/articles/no-such-article` },
-  { name: `about (${locale})`, path: `/${locale}/about` },
-  { name: `privacy (${locale})`, path: `/${locale}/privacy` },
-  { name: `accessibility (${locale})`, path: `/${locale}/accessibility` },
-]).concat([
+const pages = mainPages().concat([
   // Its body starts at "# ...": still one h1 on the page.
-  { name: "article whose text starts at h1", path: "/en/articles/partial-probe" },
+  { name: "article whose text starts at h1", path: `/en/articles/${partialProbe.en}` },
 ]);
 
 /** Waits for the streamed parts (articles, status) to arrive. */

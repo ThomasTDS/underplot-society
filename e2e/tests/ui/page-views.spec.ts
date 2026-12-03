@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { MISSING_ARTICLE, samples } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
 
 /**
  * Item 10.4: audience metrics without cookies. A person opening a page adds one to
@@ -55,12 +57,13 @@ test.describe("page views", () => {
       expect(foreign).toEqual([]);
     });
 
-    test("a click inside the site counts the page it leads to", async ({ page }) => {
-      await page.goto("/es");
+    test("a click inside the site counts the page it leads to", async ({ page, site }) => {
+      const home = site.home("es");
+      await home.goto();
       await settle(page);
       const before = views("/es/articles");
 
-      await page.getByRole("navigation").first().getByRole("link", { name: "Artículos" }).click();
+      await home.header.navLink("articles").click();
       await expect(page).toHaveURL(/\/es\/articles$/);
       await settle(page);
 
@@ -68,7 +71,7 @@ test.describe("page views", () => {
     });
 
     test("pages the site prefetches are not counted until opened", async ({ page }) => {
-      const linked = "/es/articles/ejemplo-leyendo-la-letra-pequena";
+      const linked = `/es/articles/${samples.es.slug}`;
       const before = views(linked);
       const prefetched: string[] = [];
       page.on("request", (r) => {
@@ -83,9 +86,9 @@ test.describe("page views", () => {
     });
 
     test("a missing article is not counted", async ({ page }) => {
-      await page.goto("/en/articles/no-such-article");
+      await page.goto(`/en/articles/${MISSING_ARTICLE}`);
       await settle(page);
-      expect(views("/en/articles/no-such-article")).toBe(0);
+      expect(views(`/en/articles/${MISSING_ARTICLE}`)).toBe(0);
     });
   });
 

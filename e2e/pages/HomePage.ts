@@ -1,35 +1,38 @@
 import type { Locator, Page } from "@playwright/test";
-import { messages, type Locale } from "../support/locales";
+import type { Locale } from "../support/locales";
+import { SitePage } from "./SitePage";
 
 export type ApiStatus = "operational" | "degraded" | "unreachable";
 
-/**
- * The localized home page: /en, /pt-br or /es.
- */
-export class HomePage {
+/** The localized home page: /en, /pt-br or /es. */
+export class HomePage extends SitePage {
   readonly heading: Locator;
   readonly statusRegion: Locator;
   readonly apiStatus: Locator;
+  readonly latest: Locator;
+  readonly allArticles: Locator;
+  readonly newsletter: Locator;
+  readonly subscribe: Locator;
 
-  constructor(
-    private readonly page: Page,
-    readonly locale: Locale,
-  ) {
-    const text = messages[locale];
-
+  constructor(page: Page, locale: Locale) {
+    super(page, locale);
+    const text = this.text;
     this.heading = page.getByRole("heading", { level: 1, name: "Underplot Society" });
     this.statusRegion = page.getByRole("region", { name: text.status.heading });
     // The marker element carries the machine-readable status; the text is for people.
     this.apiStatus = this.statusRegion.locator("[data-status]");
+    this.latest = page.getByRole("region", { name: text.articles.latest });
+    this.allArticles = this.latest.getByRole("link", { name: text.articles.all });
+    this.newsletter = page.getByRole("region", { name: text.newsletter.heading });
+    this.subscribe = this.newsletter.getByRole("link", { name: text.newsletter.cta });
   }
 
-  async goto() {
-    const response = await this.page.goto(`/${this.locale}`);
-    return response;
+  goto() {
+    return this.open(`/${this.locale}`);
   }
 
   /** The visible label for a given status, in this page's language. */
   statusLabel(status: ApiStatus) {
-    return messages[this.locale].status[status];
+    return this.text.status[status];
   }
 }

@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { MISSING_ARTICLE, samples } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
 
 /**
  * What the privacy policy promises, checked: visiting the site loads nothing from
@@ -9,8 +10,8 @@ import { expect, test } from "@playwright/test";
 const pages = [
   "/en",
   "/pt-br/articles",
-  "/es/articles/ejemplo-leyendo-la-letra-pequena",
-  "/en/articles/no-such-article",
+  `/es/articles/${samples.es.slug}`,
+  `/en/articles/${MISSING_ARTICLE}`,
   "/pt-br/privacy",
   "/no-such-page",
 ];
@@ -32,9 +33,10 @@ for (const path of pages) {
   });
 }
 
-test("choosing a language sets only the locale cookie, for a year, readable by this site only", async ({ page, context }) => {
-  await page.goto("/en");
-  await page.getByRole("navigation", { name: "Language" }).getByRole("link", { name: "Español" }).click();
+test("choosing a language sets only the locale cookie, for a year, readable by this site only", async ({ page, context, site }) => {
+  const home = site.home("en");
+  await home.goto();
+  await home.header.languages.link("es").click();
   await expect(page).toHaveURL(/\/es$/);
 
   const cookies = await context.cookies();

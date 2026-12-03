@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
-import { locales } from "../../support/locales";
+import { mainPages } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
 
 /**
  * Item 9.2: axe on every main page, in every language, in both themes, at phone and
@@ -12,27 +12,7 @@ import { locales } from "../../support/locales";
  * contrast of the final, rendered page.
  */
 
-const articleSlug = {
-  en: "sample-reading-the-fine-print",
-  "pt-br": "exemplo-lendo-as-letras-miudas",
-  es: "ejemplo-leyendo-la-letra-pequena",
-} as const;
-const area = { en: "culture", "pt-br": "cultura", es: "cultura" } as const;
-
-const pages = [
-  ...locales.flatMap((locale) => [
-    { name: `home (${locale})`, path: `/${locale}` },
-    { name: `article list (${locale})`, path: `/${locale}/articles` },
-    { name: `filtered list (${locale})`, path: `/${locale}/articles?area=${area[locale]}` },
-    { name: `language fallback (${locale})`, path: `/${locale}/articles?unavailable=article` },
-    { name: `article (${locale})`, path: `/${locale}/articles/${articleSlug[locale]}` },
-    { name: `article not found (${locale})`, path: `/${locale}/articles/no-such-article` },
-    { name: `about (${locale})`, path: `/${locale}/about` },
-    { name: `privacy (${locale})`, path: `/${locale}/privacy` },
-    { name: `accessibility (${locale})`, path: `/${locale}/accessibility` },
-  ]),
-  { name: "page not found (all languages)", path: "/no-such-page" },
-];
+const pages = [...mainPages({ fallback: true }), { name: "page not found (all languages)", path: "/no-such-page" }];
 
 const views = [
   { name: "desktop", viewport: { width: 1280, height: 800 } },
