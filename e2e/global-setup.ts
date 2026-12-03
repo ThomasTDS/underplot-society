@@ -1,12 +1,12 @@
-import { execFileSync } from "node:child_process";
-import { join } from "node:path";
 import { API_URL, BASE_URL } from "./playwright.config";
-
-const REPO_ROOT = join(__dirname, "..");
+import { artisan, canReachBackend } from "./support/backend";
+import { contentFingerprint, removeLeftovers } from "./support/test-data";
 
 /**
  * Stop early, with a clear message, when the site or the API is not running
- * at all, instead of letting every test time out on its own.
+ * at all, instead of letting every test time out on its own. Then seed the content
+ * and, against the local stack, return a teardown that fails the run if a test
+ * left content behind (see support/test-data.ts).
  */
 export default async function globalSetup() {
   const targets = [
@@ -29,22 +29,31 @@ export default async function globalSetup() {
     }
   }
 
+  if (!canReachBackend) return;
+
   seedContent();
+  const removed = removeLeftovers();
+  if (removed > 0) console.log(`Removed ${removed} test article(s) left by an interrupted run.`);
+  const before = contentFingerprint();
+
+  return async () => {
+    const after = contentFingerprint();
+    if (after !== before) {
+      throw new Error(
+        [
+          "The tests changed the site's content: a test left data behind or edited the seeded content.",
+          `Before: ${before}`,
+          `After:  ${after}`,
+          "Tests must create their own content with testSlug() and delete it (support/test-data.ts).",
+        ].join("\n"),
+      );
+    }
+  };
 }
 
-/**
- * Sample articles and the test probes (XSS, partial translation), in the local Docker stack. Safe to run again.
- * Skipped for the database-down run, and with E2E_SEED=0 (for example, when the
- * tests point at another environment).
- */
+/** Sample articles and the test probes (XSS, partial translation). Safe to run again. */
 function seedContent() {
-  if (process.env.E2E_DB_DOWN === "1" || process.env.E2E_SEED === "0") return;
-
   for (const seeder of ["SampleContentSeeder", "XssProbeSeeder", "PartialTranslationSeeder"]) {
-    execFileSync(
-      "docker",
-      ["compose", "exec", "-T", "backend", "php", "artisan", "db:seed", `--class=${seeder}`, "--force", "--no-interaction"],
-      { cwd: REPO_ROOT, stdio: "inherit" },
-    );
+    artisan("db:seed", `--class=${seeder}`, "--force", "--no-interaction");
   }
 }

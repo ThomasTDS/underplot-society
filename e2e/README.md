@@ -36,6 +36,13 @@ CI runs the smoke tests first and the regression only if they pass, so a broken 
 
 Before the tests, `global-setup.ts` seeds content in the local stack through `docker compose exec`: the sample articles, an article made of script attempts (XSS probe) and one published in English and Portuguese only (language fallback). Seeding is safe to repeat. Set `E2E_SEED=0` when the tests point at another environment.
 
+### Test data
+
+- **Shared content is read-only.** The seeded articles are what most tests read, and no test changes them.
+- **A test that changes data makes its own.** It names it with `testSlug("name")` (`support/test-data.ts`), which gives a unique slug starting with `e2e-`, and deletes it in `afterAll`.
+- **Nothing is left behind.** Before the tests, `global-setup.ts` deletes anything named `e2e-` left by an interrupted run. It also records a fingerprint of the content (row counts, and each translation's slug, title, status and publication date). After the tests, the run fails if the fingerprint changed: a test changed shared content or left its own behind. Page view counters are not content: `page-views.spec.ts` compares them before and after a visit.
+- **`support/backend.ts`** runs `artisan` and `tinker` in the backend container. `canReachBackend` is false with `E2E_SEED=0` or `E2E_DB_DOWN=1`, and the tests that need the backend are skipped.
+
 ## Structure
 
 - **`pages/`:** one page object per page of the site (`HomePage`, `ArticleListPage`, `ArticlePage`, `InstitutionalPage`, `NotFoundPage`), built on `SitePage`.
@@ -52,7 +59,7 @@ Before the tests, `global-setup.ts` seeds content in the local stack through `do
 
 `axe.spec.ts` runs axe on every main page, in every language, in both themes, at phone and desktop widths. A serious or critical violation fails it. Minor ones go to the report as annotations. See [`docs/accessibility.md`](../docs/accessibility.md).
 
-`publishing.spec.ts` checks the rendering strategy end to end. It creates a draft through the backend's models in `tinker`, as the panel would, then publishes, edits and unpublishes it, and checks that each change shows on the site at once. It also checks that a missing article answers with a real `404`.
+`publishing.spec.ts` checks the rendering strategy end to end. It creates a draft through the backend's models in `tinker`, as the panel would, then publishes, edits and unpublishes it, and checks that each change shows on the site within seconds. Right after a change the site may still serve a page that was being rendered when the change arrived; it drops the change's cache tags again a few seconds later for that case, so the test reads each page until it settles. It also checks that a missing article answers with a real `404`.
 
 The local stack raises the API's per-visitor limit (`API_RATE_LIMIT`, 1000 a minute): without the proxy header used on staging, every page the frontend renders counts as the same visitor, and the suite goes past 60 a minute.
 
@@ -100,7 +107,7 @@ npm run web-vitals -- https://staging.underplotsociety.com.br
 | `api/` | API clients: the request-level counterpart of page objects (`HealthApi`). |
 | `support/` | Shared helpers. `locales.ts` reads the site's own message files, so tests check the real texts in every language. |
 | `scripts/run-db-down.mjs` | Stops and restarts the database around the `@db-down` tests. |
-| `global-setup.ts` | Runs once before the tests: stops with a clear message if the site or the API is not reachable, then seeds the test content. |
+| `global-setup.ts` | Runs once before the tests: stops with a clear message if the site or the API is not reachable, then seeds the test content, removes leftovers and records the content fingerprint that the teardown compares. |
 
 Locators prefer what a reader perceives: roles and accessible names (`getByRole('region', { name: 'System status' })`). The API status uses its `data-status` attribute, the machine-readable value behind the visible text.
 
