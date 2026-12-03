@@ -1,0 +1,40 @@
+// The content the tests rely on: the sample articles and probes that global-setup.ts
+// seeds in the local stack, and the institutional pages' texts from the site itself.
+import { pages as en } from "../../frontend/src/content/pages/en";
+import { pages as es } from "../../frontend/src/content/pages/es";
+import { pages as ptBr } from "../../frontend/src/content/pages/pt-br";
+import { locales, type Locale } from "./locales";
+
+/** SampleContentSeeder: an article in every language, and an area with one article. */
+export const samples = {
+  en: { slug: "sample-reading-the-fine-print", title: "Sample: reading the fine print of the tools we use", area: "Culture", areaSlug: "culture", areaTitle: "Sample: stories beneath the surface" },
+  "pt-br": { slug: "exemplo-lendo-as-letras-miudas", title: "Exemplo: lendo as letras miúdas das ferramentas que usamos", area: "Cultura", areaSlug: "cultura", areaTitle: "Exemplo: histórias sob a superfície" },
+  es: { slug: "ejemplo-leyendo-la-letra-pequena", title: "Ejemplo: leyendo la letra pequeña de las herramientas que usamos", area: "Cultura", areaSlug: "cultura", areaTitle: "Ejemplo: historias bajo la superficie" },
+} as const satisfies Record<Locale, unknown>;
+
+/** XssProbeSeeder: an article made of script attempts, the same slug in every language. */
+export const XSS_PROBE = "xss-probe";
+
+/** PartialTranslationSeeder: published in English and Portuguese only. */
+export const partialProbe = { en: "partial-probe", "pt-br": "sonda-parcial" } as const;
+
+/** A slug no article has. */
+export const MISSING_ARTICLE = "no-such-article";
+
+/** The institutional pages, as the site renders them. */
+export const institutional = { en, "pt-br": ptBr, es } as const;
+export const institutionalKeys = ["about", "privacy", "accessibility"] as const;
+export type InstitutionalKey = (typeof institutionalKeys)[number];
+
+/** Every main page of the site, by language: for checks that run on all of them. */
+export function mainPages(options: { fallback?: boolean } = {}) {
+  return locales.flatMap((locale) => [
+    { name: `home (${locale})`, path: `/${locale}` },
+    { name: `article list (${locale})`, path: `/${locale}/articles` },
+    { name: `filtered list (${locale})`, path: `/${locale}/articles?area=${samples[locale].areaSlug}` },
+    ...(options.fallback ? [{ name: `language fallback (${locale})`, path: `/${locale}/articles?unavailable=article` }] : []),
+    { name: `article (${locale})`, path: `/${locale}/articles/${samples[locale].slug}` },
+    { name: `article not found (${locale})`, path: `/${locale}/articles/${MISSING_ARTICLE}` },
+    ...institutionalKeys.map((key) => ({ name: `${key} (${locale})`, path: `/${locale}/${key}` })),
+  ]);
+}

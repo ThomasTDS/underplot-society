@@ -1,15 +1,14 @@
-import { expect, test } from "@playwright/test";
-import { HomePage } from "../../pages/HomePage";
+import { expect, test } from "../../support/fixtures";
 import { htmlLang, locales } from "../../support/locales";
 
 for (const locale of locales) {
   test.describe(`home page (${locale})`, () => {
-    test("reports the API as operational when the whole stack is up", async ({ page }) => {
-      const home = new HomePage(page, locale);
+    test("reports the API as operational when the whole stack is up", async ({ site }) => {
+      const home = site.home(locale);
 
       const response = await home.goto();
       expect(response?.status(), `GET /${locale} should succeed`).toBe(200);
-      await expect(page.locator("html")).toHaveAttribute("lang", htmlLang[locale]);
+      await expect(home.html).toHaveAttribute("lang", htmlLang[locale]);
       await expect(home.heading).toBeVisible();
 
       await expect(

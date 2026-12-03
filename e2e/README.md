@@ -24,6 +24,18 @@ The site is expected at `http://127.0.0.1:3000` and the API at `http://127.0.0.1
 
 Before the tests, `global-setup.ts` seeds content in the local stack through `docker compose exec`: the sample articles, an article made of script attempts (XSS probe) and one published in English and Portuguese only (language fallback). Seeding is safe to repeat. Set `E2E_SEED=0` when the tests point at another environment.
 
+## Structure
+
+- **`pages/`:** one page object per page of the site (`HomePage`, `ArticleListPage`, `ArticlePage`, `InstitutionalPage`, `NotFoundPage`), built on `SitePage`.
+  - `SitePage` holds what every page shares: header, footer, main content and skip link.
+  - `components.ts` holds the parts several pages share: `SiteHeader`, `LanguageSwitcher`, `SiteFooter` and `ThemeSwitcher`.
+  - `Head.ts` reads the tags search engines see: canonical, `hreflang` and meta.
+- **Locators:** page objects find elements by role and accessible name, with the site's own message files as the source of the names. A redesign that keeps the page accessible should not break them. If it does, the fix goes in one page object, not in every spec.
+- **`support/fixtures.ts`:** specs import `test` and `expect` from here instead of from `@playwright/test`. The `site` fixture hands out the page objects in any language: `site.home("pt-br")`, `site.articles("es")`, `site.head`.
+- **`support/content.ts`:** the seeded content the tests rely on (sample articles, probes, the list of main pages to check).
+- **`support/theme.ts`:** each theme's background, read from `frontend/src/styles/tokens.css`, so a new palette updates the tests with it.
+- **`api/`:** request objects for the API tests.
+
 `axe.spec.ts` runs axe on every main page, in every language, in both themes, at phone and desktop widths. A serious or critical violation fails it. Minor ones go to the report as annotations. See [`docs/accessibility.md`](../docs/accessibility.md).
 
 `publishing.spec.ts` checks the rendering strategy end to end. It creates a draft through the backend's models in `tinker`, as the panel would, then publishes, edits and unpublishes it, and checks that each change shows on the site at once. It also checks that a missing article answers with a real `404`.

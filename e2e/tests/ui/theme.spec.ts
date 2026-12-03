@@ -1,25 +1,18 @@
-import { expect, test, type Page } from "@playwright/test";
-import { messages } from "../../support/locales";
+import { expect, test } from "../../support/fixtures";
+import { BACKGROUND, type Theme } from "../../support/theme";
+import type { Page } from "@playwright/test";
 
-/** Page backgrounds from frontend/src/styles/tokens.css. */
-const BACKGROUND = { dark: "rgb(17, 17, 22)", light: "rgb(245, 243, 247)" } as const;
-const labels = messages.en.theme;
-
-function themeRadio(page: Page, name: string) {
-  return page.getByRole("group", { name: labels.legend }).getByRole("radio", { name });
-}
-
-async function expectBackground(page: Page, theme: keyof typeof BACKGROUND) {
+async function expectBackground(page: Page, theme: Theme) {
   await expect(page.locator("body")).toHaveCSS("background-color", BACKGROUND[theme]);
 }
 
 test.describe("theme", () => {
   for (const system of ["light", "dark"] as const) {
-    test(`automatic follows a ${system} system`, async ({ page }) => {
+    test(`automatic follows a ${system} system`, async ({ page, site }) => {
       await page.emulateMedia({ colorScheme: system });
       await page.goto("/en");
 
-      await expect(themeRadio(page, labels.system)).toBeChecked();
+      await expect(site.any("en").footer.theme.radio("system")).toBeChecked();
       await expect(page.locator("html")).not.toHaveAttribute("data-theme");
       await expectBackground(page, system);
     });
@@ -29,15 +22,15 @@ test.describe("theme", () => {
     ["dark", "light"],
     ["light", "dark"],
   ] as const) {
-    test(`choosing ${chosen} on a ${system} system wins and is remembered`, async ({ page }) => {
+    test(`choosing ${chosen} on a ${system} system wins and is remembered`, async ({ page, site }) => {
       await page.emulateMedia({ colorScheme: system });
       await page.goto("/en");
 
-      await themeRadio(page, labels[chosen]).check();
+      await site.any("en").footer.theme.radio(chosen).check();
       await expectBackground(page, chosen);
 
       await page.reload();
-      await expect(themeRadio(page, labels[chosen])).toBeChecked();
+      await expect(site.any("en").footer.theme.radio(chosen)).toBeChecked();
       await expectBackground(page, chosen);
 
       // Same choice on another page and language.
@@ -48,32 +41,32 @@ test.describe("theme", () => {
     });
   }
 
-  test("going back to automatic follows the system again, also after reload", async ({ page }) => {
+  test("going back to automatic follows the system again, also after reload", async ({ page, site }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/en");
 
-    await themeRadio(page, labels.dark).check();
+    await site.any("en").footer.theme.radio("dark").check();
     await expectBackground(page, "dark");
-    await themeRadio(page, labels.system).check();
+    await site.any("en").footer.theme.radio("system").check();
     await expectBackground(page, "light");
 
     await page.reload();
-    await expect(themeRadio(page, labels.system)).toBeChecked();
+    await expect(site.any("en").footer.theme.radio("system")).toBeChecked();
     await expectBackground(page, "light");
   });
 
-  test("the switcher works with the keyboard alone", async ({ page }) => {
+  test("the switcher works with the keyboard alone", async ({ page, site }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/en");
 
-    await themeRadio(page, labels.system).focus();
+    await site.any("en").footer.theme.radio("system").focus();
     await page.keyboard.press("ArrowRight");
-    await expect(themeRadio(page, labels.light)).toBeChecked();
-    await expect(themeRadio(page, labels.light)).toBeFocused();
+    await expect(site.any("en").footer.theme.radio("light")).toBeChecked();
+    await expect(site.any("en").footer.theme.radio("light")).toBeFocused();
     await expectBackground(page, "light");
   });
 
-  test("a saved theme is set before the page body exists (no flash)", async ({ page }) => {
+  test("a saved theme is set before the page body exists (no flash)", async ({ page, site }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.addInitScript(() => {
       localStorage.setItem("theme", "dark");
@@ -90,7 +83,7 @@ test.describe("theme", () => {
     expect(await page.evaluate(() => (window as unknown as { themeAtBody: string | null }).themeAtBody)).toBe("dark");
   });
 
-  test("a saved theme applies even if the app's scripts never load", async ({ page }) => {
+  test("a saved theme applies even if the app's scripts never load", async ({ page, site }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.addInitScript(() => localStorage.setItem("theme", "dark"));
     await page.route("**/_next/static/**/*.js", (route) => route.abort());

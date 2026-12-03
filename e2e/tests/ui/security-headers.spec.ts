@@ -1,5 +1,7 @@
-import { expect, test } from "@playwright/test";
 import { API_URL } from "../../playwright.config";
+import { MISSING_ARTICLE, samples } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
+import { locales } from "../../support/locales";
 
 /**
  * Item 11.2: security headers on every kind of response, and a Content-Security-Policy
@@ -9,12 +11,12 @@ import { API_URL } from "../../playwright.config";
 const pages = [
   "/en",
   "/pt-br/articles",
-  "/es/articles?area=cultura",
-  "/en/articles/sample-reading-the-fine-print",
+  `/es/articles?area=${samples.es.areaSlug}`,
+  `/en/articles/${samples.en.slug}`,
   "/pt-br/about",
   "/es/privacy",
   "/en/accessibility",
-  "/en/articles/no-such-article",
+  `/en/articles/${MISSING_ARTICLE}`,
   "/no-such-page",
 ];
 
@@ -46,7 +48,7 @@ test("the policy allows nothing from other hosts", async ({ request }) => {
 });
 
 for (const path of pages) {
-  test(`${path} works under the policy without a single violation`, async ({ page }) => {
+  test(`${path} works under the policy without a single violation`, async ({ page, site }) => {
     await page.addInitScript(() => {
       (window as unknown as { cspViolations: string[] }).cspViolations = [];
       document.addEventListener("securitypolicyviolation", (e) => {
@@ -62,9 +64,11 @@ for (const path of pages) {
     await page.waitForLoadState("networkidle");
     // Exercise the scripts: theme switch and a client-side navigation (the stand-alone
     // 404 page has neither).
-    if (await page.getByRole("contentinfo").count()) {
-      await page.getByRole("contentinfo").getByRole("radio").last().check({ force: true });
-      await page.getByRole("navigation").first().getByRole("link").nth(1).click();
+    const segment = path.split("/")[1];
+    const current = site.any(locales.find((l) => l === segment) ?? "en");
+    if (await current.footer.root.count()) {
+      await current.footer.theme.radio("dark").check({ force: true });
+      await current.header.navLink("articles").click();
       await page.waitForLoadState("networkidle");
     }
 

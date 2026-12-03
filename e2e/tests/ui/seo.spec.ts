@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { MISSING_ARTICLE, partialProbe, samples } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
 import { BASE_URL } from "../../playwright.config";
 import aiCrawlers from "../../../frontend/src/seo/ai-crawlers.json";
 import { htmlLang, locales, messages } from "../../support/locales";
@@ -14,63 +15,50 @@ const ORIGIN = new URL(BASE_URL).origin;
 const abs = (path: string) => `${ORIGIN}${path}`;
 const OG_LOCALE = { en: "en_US", "pt-br": "pt_BR", es: "es_ES" } as const;
 
-const articleSlugs = {
-  en: "sample-reading-the-fine-print",
-  "pt-br": "exemplo-lendo-as-letras-miudas",
-  es: "ejemplo-leyendo-la-letra-pequena",
-} as const;
-
-async function hreflangs(page: Page) {
-  const links = page.locator('link[rel="alternate"][hreflang]');
-  const entries = await links.evaluateAll((els) => els.map((el) => [el.getAttribute("hreflang"), el.getAttribute("href")]));
-  return Object.fromEntries(entries);
-}
-
-const canonical = (page: Page) => page.locator('link[rel="canonical"]');
-const meta = (page: Page, key: string) => page.locator(`meta[name="${key}"], meta[property="${key}"]`).first();
+const articleSlugs = { en: samples.en.slug, "pt-br": samples["pt-br"].slug, es: samples.es.slug } as const;
 
 for (const locale of locales) {
   test.describe(`SEO (${locale})`, () => {
-    test("the home page has its title, canonical, hreflang and share tags", async ({ page }) => {
+    test("the home page has its title, canonical, hreflang and share tags", async ({ page, site }) => {
       await page.goto(`/${locale}`);
 
       await expect(page).toHaveTitle(`Underplot Society: ${messages[locale].home.tagline}`);
-      await expect(canonical(page)).toHaveAttribute("href", abs(`/${locale}`));
-      expect(await hreflangs(page)).toEqual({
+      await expect(site.head.canonical).toHaveAttribute("href", abs(`/${locale}`));
+      expect(await site.head.hreflangs()).toEqual({
         en: abs("/en"),
         "pt-BR": abs("/pt-br"),
         es: abs("/es"),
         "x-default": ORIGIN,
       });
-      await expect(meta(page, "robots")).toHaveAttribute("content", "index, follow");
-      await expect(meta(page, "og:locale")).toHaveAttribute("content", OG_LOCALE[locale]);
-      await expect(meta(page, "og:image")).toHaveAttribute("content", abs("/og-default.png"));
+      await expect(site.head.meta("robots")).toHaveAttribute("content", "index, follow");
+      await expect(site.head.meta("og:locale")).toHaveAttribute("content", OG_LOCALE[locale]);
+      await expect(site.head.meta("og:image")).toHaveAttribute("content", abs("/og-default.png"));
       await expect(page.locator("html")).toHaveAttribute("lang", htmlLang[locale]);
     });
 
-    test("the article list is canonical without filters, and a filtered list is its own page", async ({ page }) => {
+    test("the article list is canonical without filters, and a filtered list is its own page", async ({ page, site }) => {
       await page.goto(`/${locale}/articles`);
       await expect(page).toHaveTitle(`${messages[locale].articles.heading} · Underplot Society`);
-      await expect(canonical(page)).toHaveAttribute("href", abs(`/${locale}/articles`));
-      expect(Object.keys(await hreflangs(page))).toEqual(["en", "pt-BR", "es", "x-default"]);
+      await expect(site.head.canonical).toHaveAttribute("href", abs(`/${locale}/articles`));
+      expect(Object.keys(await site.head.hreflangs())).toEqual(["en", "pt-BR", "es", "x-default"]);
 
       await page.goto(`/${locale}/articles?unavailable=article`);
-      await expect(canonical(page)).toHaveAttribute("href", abs(`/${locale}/articles`));
+      await expect(site.head.canonical).toHaveAttribute("href", abs(`/${locale}/articles`));
     });
 
-    test("an article points to itself and to its own slug in each language", async ({ page }) => {
+    test("an article points to itself and to its own slug in each language", async ({ page, site }) => {
       await page.goto(`/${locale}/articles/${articleSlugs[locale]}`);
 
-      await expect(canonical(page)).toHaveAttribute("href", abs(`/${locale}/articles/${articleSlugs[locale]}`));
-      expect(await hreflangs(page)).toEqual({
+      await expect(site.head.canonical).toHaveAttribute("href", abs(`/${locale}/articles/${articleSlugs[locale]}`));
+      expect(await site.head.hreflangs()).toEqual({
         en: abs(`/en/articles/${articleSlugs.en}`),
         "pt-BR": abs(`/pt-br/articles/${articleSlugs["pt-br"]}`),
         es: abs(`/es/articles/${articleSlugs.es}`),
         "x-default": abs(`/en/articles/${articleSlugs.en}`),
       });
-      await expect(meta(page, "og:type")).toHaveAttribute("content", "article");
-      await expect(meta(page, "article:published_time")).toHaveAttribute("content", /^\d{4}-\d{2}-\d{2}T/);
-      await expect(meta(page, "description")).toHaveAttribute("content", /.+/);
+      await expect(site.head.meta("og:type")).toHaveAttribute("content", "article");
+      await expect(site.head.meta("article:published_time")).toHaveAttribute("content", /^\d{4}-\d{2}-\d{2}T/);
+      await expect(site.head.meta("description")).toHaveAttribute("content", /.+/);
     });
 
     test("the sitemap lists the language's pages and articles", async ({ request }) => {
@@ -95,17 +83,17 @@ for (const locale of locales) {
   });
 }
 
-test("an unknown article is kept out of search engines", async ({ page }) => {
-  await page.goto("/en/articles/no-such-article");
-  await expect(meta(page, "robots")).toHaveAttribute("content", /noindex/);
+test("an unknown article is kept out of search engines", async ({ page, site }) => {
+  await page.goto(`/en/articles/${MISSING_ARTICLE}`);
+  await expect(site.head.meta("robots")).toHaveAttribute("content", /noindex/);
 });
 
-test("a partly translated article lists only the languages it is published in", async ({ page }) => {
-  await page.goto("/en/articles/partial-probe");
-  expect(await hreflangs(page)).toEqual({
-    en: abs("/en/articles/partial-probe"),
-    "pt-BR": abs("/pt-br/articles/sonda-parcial"),
-    "x-default": abs("/en/articles/partial-probe"),
+test("a partly translated article lists only the languages it is published in", async ({ page, site }) => {
+  await page.goto(`/en/articles/${partialProbe.en}`);
+  expect(await site.head.hreflangs()).toEqual({
+    en: abs(`/en/articles/${partialProbe.en}`),
+    "pt-BR": abs(`/pt-br/articles/${partialProbe["pt-br"]}`),
+    "x-default": abs(`/en/articles/${partialProbe.en}`),
   });
 });
 
