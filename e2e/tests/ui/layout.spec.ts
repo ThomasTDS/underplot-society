@@ -90,7 +90,7 @@ test.describe("keyboard", () => {
     await expect(home.main).toBeFocused();
   });
 
-  test("the language switcher works from the keyboard and is remembered", async ({ page, site }) => {
+  test("the language switcher works from the keyboard and is remembered", { tag: "@smoke" }, async ({ page, site }) => {
     const home = site.home("en");
     await home.goto();
     await home.header.languages.link("pt-br").focus();

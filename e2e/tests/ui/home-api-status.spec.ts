@@ -3,7 +3,7 @@ import { htmlLang, locales } from "../../support/locales";
 
 for (const locale of locales) {
   test.describe(`home page (${locale})`, () => {
-    test("reports the API as operational when the whole stack is up", async ({ site }) => {
+    test("reports the API as operational when the whole stack is up", { tag: "@smoke" }, async ({ site }) => {
       const home = site.home(locale);
 
       const response = await home.goto();

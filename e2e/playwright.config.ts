@@ -14,6 +14,17 @@ const DB_DOWN = /@db-down/;
 const PAGE_VIEWS = /page-views\.spec\.ts/;
 const dbDownRun = process.env.E2E_DB_DOWN === "1";
 
+/**
+ * Suites. Tests tagged @smoke cover the critical path (home, list, article, language,
+ * theme, health, headers) and run first in CI, to fail fast. E2E_SUITE=smoke runs only
+ * them; E2E_SUITE=regression runs everything else; unset runs both. Set here rather
+ * than with --grep-invert, which each project's own grepInvert would override.
+ */
+const SMOKE = /@smoke/;
+const suite = process.env.E2E_SUITE;
+const onlySmoke = suite === "smoke" ? { grep: SMOKE } : {};
+const exclude = (...patterns: RegExp[]) => (suite === "regression" ? [...patterns, SMOKE] : patterns);
+
 export default defineConfig({
   testDir: "./tests",
   globalSetup: "./global-setup.ts",
@@ -28,11 +39,12 @@ export default defineConfig({
   projects: dbDownRun
     ? [{ name: "api-db-down", testDir: "./tests/api", grep: DB_DOWN, use: { baseURL: API_URL } }]
     : [
-        { name: "api", testDir: "./tests/api", grepInvert: DB_DOWN, use: { baseURL: API_URL } },
+        { name: "api", testDir: "./tests/api", ...onlySmoke, grepInvert: exclude(DB_DOWN), use: { baseURL: API_URL } },
         {
           name: "chromium",
           testDir: "./tests/ui",
-          grepInvert: DB_DOWN,
+          ...onlySmoke,
+          grepInvert: exclude(DB_DOWN),
           testIgnore: PAGE_VIEWS,
           use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },
         },
@@ -42,6 +54,8 @@ export default defineConfig({
           name: "page-views",
           testDir: "./tests/ui",
           testMatch: PAGE_VIEWS,
+          ...onlySmoke,
+          grepInvert: exclude(),
           dependencies: ["chromium"],
           use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },
         },
