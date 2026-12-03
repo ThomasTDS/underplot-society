@@ -11,7 +11,7 @@ for (const locale of locales) {
   const sample = samples[locale];
 
   test.describe(`articles (${locale})`, () => {
-    test("the list shows published articles and filters by area", async ({ site }) => {
+    test("the list shows published articles and filters by area", { tag: "@smoke" }, async ({ site }) => {
       const list = site.articles(locale);
       await list.goto();
       await expect(list.heading).toBeVisible();
@@ -24,7 +24,7 @@ for (const locale of locales) {
       await expect(list.titles).toHaveText([sample.areaTitle]);
     });
 
-    test("an article opens with its formatted body, and the switcher follows its translations", async ({ site }) => {
+    test("an article opens with its formatted body, and the switcher follows its translations", { tag: "@smoke" }, async ({ site }) => {
       await site.articles(locale).goto();
       await site.articles(locale).articleLink(sample.title).click();
 

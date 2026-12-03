@@ -81,7 +81,7 @@ test.describe("publishing reaches the site without a deploy", () => {
   });
 });
 
-test("an unknown article answers with a real 404 status", async ({ request }) => {
+test("an unknown article answers with a real 404 status", { tag: "@smoke" }, async ({ request }) => {
   const response = await request.get("/en/articles/no-such-article-at-all");
   expect(response.status()).toBe(404);
   expect(await response.text()).toContain("noindex");

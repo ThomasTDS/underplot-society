@@ -13,7 +13,7 @@ const SITE = new URL(BASE_URL).origin;
 for (const locale of locales) {
   const content = institutional[locale];
 
-  test(`the header and footer lead to each page (${locale})`, async ({ page, site }) => {
+  test(`the header and footer lead to each page (${locale})`, { tag: "@smoke" }, async ({ page, site }) => {
     const current = site.any(locale);
     await site.home(locale).goto();
 

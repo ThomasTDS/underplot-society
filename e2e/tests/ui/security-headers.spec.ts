@@ -30,7 +30,7 @@ const required = {
 };
 
 for (const path of [...pages, "/", "/robots.txt", "/sitemap/en.xml"]) {
-  test(`${path} carries the security headers`, async ({ request }) => {
+  test(`${path} carries the security headers`, { tag: path === "/en" ? "@smoke" : [] }, async ({ request }) => {
     const response = await request.get(path, { maxRedirects: 0, headers: { Accept: "text/html" } });
     const headers = response.headers();
     for (const [name, pattern] of Object.entries(required)) {

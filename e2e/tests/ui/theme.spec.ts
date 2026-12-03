@@ -22,7 +22,7 @@ test.describe("theme", () => {
     ["dark", "light"],
     ["light", "dark"],
   ] as const) {
-    test(`choosing ${chosen} on a ${system} system wins and is remembered`, async ({ page, site }) => {
+    test(`choosing ${chosen} on a ${system} system wins and is remembered`, { tag: "@smoke" }, async ({ page, site }) => {
       await page.emulateMedia({ colorScheme: system });
       await page.goto("/en");
 

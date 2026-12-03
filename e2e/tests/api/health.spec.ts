@@ -5,7 +5,7 @@ import { HealthApi } from "../../api/HealthApi";
 const SITE_TIMEOUT_MS = 5_000;
 
 test.describe("GET /api/health", () => {
-  test("answers 200 with the exact ok body when the database is up", async ({ request }) => {
+  test("answers 200 with the exact ok body when the database is up", { tag: "@smoke" }, async ({ request }) => {
     const response = await new HealthApi(request).check();
 
     expect(response.status()).toBe(200);

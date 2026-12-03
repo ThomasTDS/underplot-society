@@ -20,6 +20,18 @@ npm test
 
 The site is expected at `http://127.0.0.1:3000` and the API at `http://127.0.0.1:8000`; set `E2E_BASE_URL` and `E2E_API_URL` to test other addresses.
 
+### Smoke and regression
+
+Tests tagged `@smoke` cover the critical path: the API's health, the home page, the article list and an article, the language and theme switchers, the institutional navigation, a missing article's 404 and the security headers. They run in a few seconds.
+
+```sh
+npm run test:smoke        # only @smoke
+npm run test:regression   # everything else
+npm test                  # both
+```
+
+CI runs the smoke tests first and the regression only if they pass, so a broken critical path fails the job in about a minute. To add a test to the smoke suite, give it `{ tag: "@smoke" }`. Keep the suite small: it is for "is the site up and usable", not for every rule.
+
 `npm test` runs two Playwright projects: `api` (HTTP only, no browser) and `chromium` (browser).
 
 Before the tests, `global-setup.ts` seeds content in the local stack through `docker compose exec`: the sample articles, an article made of script attempts (XSS probe) and one published in English and Portuguese only (language fallback). Seeding is safe to repeat. Set `E2E_SEED=0` when the tests point at another environment.
