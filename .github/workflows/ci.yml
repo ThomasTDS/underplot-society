@@ -4,12 +4,21 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Every night, the whole pipeline on main: the full regression, and the dependency
+  # audits against advisories published since the last change. GitHub emails the
+  # maintainer when a scheduled run fails. Never publishes or deploys: Images only
+  # follows CI runs started by a push.
+  schedule:
+    - cron: "0 6 * * *" # 03:00 in Brasília
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # The event is part of the group, so the nightly run never cancels a push's run on
+  # main (which would hold back its images and deploy), nor the other way round.
+  group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
