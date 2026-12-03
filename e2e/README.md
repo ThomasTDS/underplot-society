@@ -46,7 +46,9 @@ Before the tests, `global-setup.ts` seeds content in the local stack through `do
 - **`support/fixtures.ts`:** specs import `test` and `expect` from here instead of from `@playwright/test`. The `site` fixture hands out the page objects in any language: `site.home("pt-br")`, `site.articles("es")`, `site.head`.
 - **`support/content.ts`:** the seeded content the tests rely on (sample articles, probes, the list of main pages to check).
 - **`support/theme.ts`:** each theme's background, read from `frontend/src/styles/tokens.css`, so a new palette updates the tests with it.
-- **`api/`:** request objects for the API tests.
+- **`api/`:** request objects for the API tests (`HealthApi`, `ContentApi`), and `contract.ts`, which checks a real response against `backend/openapi.json`.
+  - The status must be documented for that operation, and the body must match the documented schema.
+  - The check is stricter than the document: an object may not carry fields the document does not list, so a field added to the API without documenting it fails `tests/api/contract.spec.ts`.
 
 `axe.spec.ts` runs axe on every main page, in every language, in both themes, at phone and desktop widths. A serious or critical violation fails it. Minor ones go to the report as annotations. See [`docs/accessibility.md`](../docs/accessibility.md).
 

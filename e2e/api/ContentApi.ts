@@ -1,0 +1,29 @@
+import type { APIRequestContext, APIResponse } from "@playwright/test";
+import type { Locale } from "../support/locales";
+
+/** The documented paths, as openapi.json names them. */
+export const AREAS = "/v1/{locale}/areas";
+export const ARTICLES = "/v1/{locale}/articles";
+export const ARTICLE = "/v1/{locale}/articles/{slug}";
+export const HEALTH = "/health";
+
+/** Client for the public content API (/api/v1). */
+export class ContentApi {
+  constructor(private readonly request: APIRequestContext) {}
+
+  areas(locale: Locale | string, headers: Record<string, string> = {}): Promise<APIResponse> {
+    return this.get(`/api/v1/${locale}/areas`, {}, headers);
+  }
+
+  articles(locale: Locale | string, query: Record<string, string | number> = {}): Promise<APIResponse> {
+    return this.get(`/api/v1/${locale}/articles`, query);
+  }
+
+  article(locale: Locale | string, slug: string): Promise<APIResponse> {
+    return this.get(`/api/v1/${locale}/articles/${slug}`);
+  }
+
+  private get(path: string, query: Record<string, string | number> = {}, headers: Record<string, string> = {}) {
+    return this.request.get(path, { params: query, headers: { Accept: "application/json", ...headers } });
+  }
+}
