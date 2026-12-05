@@ -88,6 +88,20 @@ Before the tests, `global-setup.ts` seeds content in the local stack through `do
 
 `security/owasp-api.spec.ts` goes through the [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/), one group per risk. It runs in its own `security` project, against the local stack only ([`docs/security/testing-scope.md`](../docs/security/testing-scope.md)). Where a risk does not apply to a read-only API without accounts, the group says why.
 
+### Security scan (ZAP)
+
+`npm run zap` runs [OWASP ZAP](https://www.zaproxy.org) against the local stack, in a throwaway container (Docker is all it needs). It runs three scans:
+
+- **site:** a passive baseline of the public site;
+- **admin:** a passive baseline of the admin panel's sign-in page;
+- **api:** an active scan of every operation in `backend/openapi.json`.
+
+The reports go to `reports/zap/`. The run fails on any alert of medium or high risk unless [`zap/accepted.json`](zap/accepted.json) accepts it, with its reason. Low and informational alerts are listed, not blocking. CI runs it after the regression tests, with the findings in the job summary. `node scripts/zap.mjs --no-scan` checks the last reports again, for example after editing the accepted list.
+
+To accept an alert, add an entry: the plugin id, the alert name and the URLs it may appear on (regular expressions), and why it is acceptable, linking the threat model's residual risk when there is one. Accept what is on purpose. Fix the rest.
+
+The ZAP image is pinned by digest in `scripts/zap.mjs`. Dependabot does not see it there, so check for a newer release by hand, at least 14 days old, like every other dependency.
+
 `publishing.spec.ts` checks the rendering strategy end to end. It creates a draft through the backend's models in `tinker`, as the panel would, then publishes, edits and unpublishes it, and checks that each change shows on the site within seconds. Right after a change the site may still serve a page that was being rendered when the change arrived; it drops the change's cache tags again a few seconds later for that case, so the test reads each page until it settles. It also checks that a missing article answers with a real `404`.
 
 The local stack raises the API's per-visitor limit (`API_RATE_LIMIT`, 1000 a minute): without the proxy header used on staging, every page the frontend renders counts as the same visitor, and the suite goes past 60 a minute.
@@ -136,6 +150,7 @@ npm run web-vitals -- https://staging.underplotsociety.com.br
 | `api/` | API clients: the request-level counterpart of page objects (`HealthApi`). |
 | `support/` | Shared helpers. `locales.ts` reads the site's own message files, so tests check the real texts in every language. |
 | `scripts/run-db-down.mjs` | Stops and restarts the database around the `@db-down` tests. |
+| `scripts/zap.mjs` | Runs the ZAP scans and checks their alerts against `zap/accepted.json` (logic in `scripts/lib/zap-alerts.mjs`, tested with `npm run test:scripts`). |
 | `scripts/flaky-report.mjs` | Reads the JSON reports of a CI run: tests that passed only on a retry, and the quarantine rules. The logic is in `scripts/lib/flakiness.mjs`, tested with `npm run test:scripts`. |
 | `global-setup.ts` | Runs once before the tests: stops with a clear message if the site or the API is not reachable, then seeds the test content, removes leftovers and records the content fingerprint that the teardown compares. |
 

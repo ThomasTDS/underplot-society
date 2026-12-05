@@ -163,7 +163,7 @@ What remains after the mitigations above, and what is planned about it.
 
 | ID | Risk | Why it remains | Plan |
 |---|---|---|---|
-| RR-1 | The CSP allows inline scripts (`'unsafe-inline'`). An injection that got past the sanitizer and React could run. | Next streams page data in inline scripts; a nonce needs every page rendered per request, which gives up the static shell and its cache. | Sanitizer tests (`CONT-7`) and the DAST scan (Sprint 16). Revisit when Next supports hashes or nonces with prerendering. |
+| RR-1 | The CSP allows inline scripts (`'unsafe-inline'`). An injection that got past the sanitizer and React could run. | Next streams page data in inline scripts; a nonce needs every page rendered per request, which gives up the static shell and its cache. | Sanitizer tests (`CONT-7`) and the ZAP scan in CI (`SEC-7`). Revisit when Next supports hashes or nonces with prerendering. |
 | RR-2 | The AI crawler block matches the User-Agent, which anyone can fake. | The Free plan has no bot verification by IP and signature. | Accepted. The check proves the rule and spares legitimate visitors. |
 | RR-3 | Images are pulled by tag (the commit SHA). Someone with write access to the registry could replace one. | The tag is not a digest, and there is no provenance check on the server. | Pin by digest or verify GitHub's build attestations in `deploy.sh` (candidate for Sprint 17). |
 | RR-4 | One person holds the GitHub account, the production approval and the backup key. | One maintainer. | Two-factor on every account. Keep a second, offline copy of the backup key. |
@@ -171,6 +171,7 @@ What remains after the mitigations above, and what is planned about it.
 | RR-6 | Little detection: an attack that does not break anything may go unseen. | No alerts on security events yet. | Sprint 17: alerts on lockouts and on bursts of 4xx and 429 responses, tested by the attack scripts. |
 | RR-7 | SSH is open to the internet. | GitHub's runners have no fixed address. | Keys only, no root, the deploy key restricted. Accepted. |
 | RR-8 | The tunnel token on the server lets its holder run a connector for the site. | The connector needs it. | Root-only file; rotation steps in `deploy/README.md`. |
+| RR-9 | The admin panel's CSP allows inline scripts and `'unsafe-eval'`. | Filament runs on Livewire and Alpine, which evaluate expressions written in the page. | The panel is on its own host, for the administrator only, behind two-factor sign-in, and its policy allows nothing from another host. Accepted; revisit if Filament supports Alpine's CSP build. |
 
 ## Assumptions
 

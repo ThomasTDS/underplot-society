@@ -238,6 +238,13 @@ jobs:
         working-directory: e2e
         run: npm run test:regression
 
+      # OWASP ZAP against the local stack: the site and the admin sign-in (passive)
+      # and every API operation in openapi.json (active). Fails on any alert of medium
+      # or high risk not accepted, with its reason, in e2e/zap/accepted.json.
+      - name: Security scan (ZAP)
+        working-directory: e2e
+        run: npm run zap
+
       # Flaky tests set aside while they are fixed (see e2e/README.md): they run, and
       # their outcome goes to the report below, but they do not block.
       - name: Quarantined tests
