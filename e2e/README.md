@@ -102,6 +102,21 @@ To accept an alert, add an entry: the plugin id, the alert name and the URLs it 
 
 The ZAP image is pinned by digest in `scripts/zap.mjs`. Dependabot does not see it there, so check for a newer release by hand, at least 14 days old, like every other dependency.
 
+### Image scan (Trivy)
+
+`npm run trivy` runs [Trivy](https://trivy.dev) on the images the local stack runs, the ones `compose.yaml` names, so build the stack first. It also checks the Dockerfiles. Each scan runs in a throwaway container, and the vulnerability database is kept in the `trivy-cache` Docker volume.
+
+- **Each image:** vulnerabilities in its system packages (Alpine) and language packages, and secrets left in it.
+- **The Dockerfiles:** misconfigurations, such as running as root or a missing health check.
+
+Only high and critical findings are reported, to `reports/trivy/`. The run fails on a vulnerability that has a fixed version, a secret or a misconfiguration, unless [`trivy/accepted.json`](trivy/accepted.json) accepts it. A vulnerability with no fixed version yet is listed, not blocking. CI runs it after ZAP, every night too, with the findings in the job summary. `node scripts/trivy.mjs --no-scan` checks the last reports again.
+
+An accepted entry gives the scan (the image, or `config`), the finding's id, and optionally its target and package, all regular expressions, with the reason. A temporary acceptance has an `until` date; after it, the finding blocks again.
+
+The backend and frontend images run `apk upgrade` when they are built: Alpine's security fixes reach its repository days or weeks before the official base images are rebuilt with them.
+
+The Trivy image is pinned by digest in `scripts/trivy.mjs`; check for a newer release by hand, as with ZAP.
+
 `publishing.spec.ts` checks the rendering strategy end to end. It creates a draft through the backend's models in `tinker`, as the panel would, then publishes, edits and unpublishes it, and checks that each change shows on the site within seconds. Right after a change the site may still serve a page that was being rendered when the change arrived; it drops the change's cache tags again a few seconds later for that case, so the test reads each page until it settles. It also checks that a missing article answers with a real `404`.
 
 The local stack raises the API's per-visitor limit (`API_RATE_LIMIT`, 1000 a minute): without the proxy header used on staging, every page the frontend renders counts as the same visitor, and the suite goes past 60 a minute.
@@ -151,6 +166,7 @@ npm run web-vitals -- https://staging.underplotsociety.com.br
 | `support/` | Shared helpers. `locales.ts` reads the site's own message files, so tests check the real texts in every language. |
 | `scripts/run-db-down.mjs` | Stops and restarts the database around the `@db-down` tests. |
 | `scripts/zap.mjs` | Runs the ZAP scans and checks their alerts against `zap/accepted.json` (logic in `scripts/lib/zap-alerts.mjs`, tested with `npm run test:scripts`). |
+| `scripts/trivy.mjs` | Runs the Trivy scans and checks their findings against `trivy/accepted.json` (logic in `scripts/lib/trivy-findings.mjs`, tested with `npm run test:scripts`). |
 | `scripts/flaky-report.mjs` | Reads the JSON reports of a CI run: tests that passed only on a retry, and the quarantine rules. The logic is in `scripts/lib/flakiness.mjs`, tested with `npm run test:scripts`. |
 | `global-setup.ts` | Runs once before the tests: stops with a clear message if the site or the API is not reachable, then seeds the test content, removes leftovers and records the content fingerprint that the teardown compares. |
 

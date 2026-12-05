@@ -1,0 +1,18 @@
+{
+  "$comment": "Trivy findings that are known and accepted. Each needs a reason and, when the acceptance is temporary, an until date (the last day it applies; after it the finding blocks again). scripts/trivy.mjs fails on any other fixable vulnerability, secret or misconfiguration of high or critical severity. An entry matches a finding by scan (the image, or config), id, and optionally target and package (all regular expressions).",
+  "accepted": [
+    {
+      "scan": "^postgres:",
+      "target": "\\(alpine ",
+      "id": "^CVE-",
+      "until": "2027-01-04",
+      "reason": "Alpine packages of the official PostgreSQL image (busybox, OpenSSL, libxml2, libxslt, Kerberos) already fixed in Alpine but not yet in a rebuilt image. The database has no published port and is reached only by the backend, on the stack's own network. Every deploy pulls the tag again, so the rebuilt image arrives with the next deploy after it is published. If it is not out by this date, build our own image with apk upgrade."
+    },
+    {
+      "scan": "^postgres:",
+      "target": "^usr/local/bin/gosu$",
+      "id": ".",
+      "reason": "Go standard library vulnerabilities in gosu, which the image's entrypoint uses only to drop from root to the postgres user. Both compose files start the container as postgres (user: postgres), so gosu never runs."
+    }
+  ]
+}

@@ -245,6 +245,15 @@ jobs:
         working-directory: e2e
         run: npm run zap
 
+      # Trivy on every image the stack runs (vulnerabilities and secrets) and on the
+      # Dockerfiles (misconfigurations), high and critical only. Fails on a fixable
+      # one not accepted, with its reason, in e2e/trivy/accepted.json. Nightly too,
+      # with the schedule above: new vulnerabilities show up without a code change.
+      - name: Image scan (Trivy)
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        run: npm run trivy
+
       # Flaky tests set aside while they are fixed (see e2e/README.md): they run, and
       # their outcome goes to the report below, but they do not block.
       - name: Quarantined tests
