@@ -1,0 +1,29 @@
+{
+  "$comment": "ZAP alerts of medium or high risk that are known and accepted. Each needs a reason and, where one exists, the document that explains it. scripts/zap.mjs fails on any other alert of medium or high risk. An entry matches an alert by plugin id, alert name (regular expression) and the URL of every instance (regular expression).",
+  "accepted": [
+    {
+      "pluginId": "10055",
+      "alert": "^CSP: script-src unsafe-inline$",
+      "uri": "^http://[^/]+:3000/",
+      "reason": "Next streams page data in inline scripts, and the theme is set by an inline script before the page paints; a nonce would give up the prerendered shell. Residual risk RR-1 in docs/security/threat-model.md."
+    },
+    {
+      "pluginId": "10055",
+      "alert": "^CSP: style-src unsafe-inline$",
+      "uri": "^http://[^/]+:3000/",
+      "reason": "React and Next set inline styles (style attributes and the font loader). The policy still allows no style or font from another host; injected CSS would need an injection first, which the sanitizer stops (CONT-7)."
+    },
+    {
+      "pluginId": "10055",
+      "alert": "^CSP: (script-src unsafe-(inline|eval)|style-src unsafe-inline)$",
+      "uri": "^http://[^/]+:8000/",
+      "reason": "The admin panel (Filament on Livewire and Alpine) needs inline scripts and styles and Alpine's evaluated expressions. It is on its own host, used by the administrator only, behind two-factor sign-in; its policy still allows nothing from another host. Residual risk RR-9 in docs/security/threat-model.md."
+    },
+    {
+      "pluginId": "10098",
+      "alert": "^Cross-Domain Misconfiguration$",
+      "uri": "^http://[^/]+:8000/api/(v1/|health)",
+      "reason": "Access-Control-Allow-Origin: * on the public, read-only API is on purpose: open data that any site may read, with GET or HEAD and never with credentials (SEC-5, backend/config/cors.php)."
+    }
+  ]
+}
