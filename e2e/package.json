@@ -11,6 +11,7 @@
     "test:quarantine": "node scripts/run-suite.mjs quarantine --pass-with-no-tests",
     "flaky-report": "node scripts/flaky-report.mjs",
     "zap": "node scripts/zap.mjs",
+    "trivy": "node scripts/trivy.mjs",
     "test:scripts": "node --test scripts/",
     "test:db-down": "node scripts/run-db-down.mjs",
     "report": "playwright show-report",

@@ -11,6 +11,11 @@ RUN npm run build
 FROM node:26.13.1-alpine3.24
 WORKDIR /app
 
+# Alpine's security fixes, which reach its repository before the official image is
+# rebuilt with them (checked by e2e/scripts/trivy.mjs). The site runs on node alone:
+# npm, npx and corepack, with their own dependencies, are removed.
+RUN apk upgrade --no-cache     && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
