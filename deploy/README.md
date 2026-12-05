@@ -16,9 +16,9 @@ The server opens **no** HTTP or HTTPS port. `cloudflared` connects out to Cloudf
 
 | Path | What it does |
 |---|---|
-| [`server/harden.sh`](server/harden.sh) | Updates the system, enables automatic security updates (with reboot at 06:30), adds 2 GB of swap, and restricts SSH to key login for the admin user and the restricted `deploy` user, no root |
+| [`server/harden.sh`](server/harden.sh) | Updates the system, enables automatic security updates (with reboot at 06:30), adds 2 GB of swap, restricts SSH to key login for the admin user and the restricted `deploy` user, no root, and applies the hardening in [`docs/security/server-hardening.md`](../docs/security/server-hardening.md): kernel settings, audit rules, no unused services |
 | [`server/install-docker.sh`](server/install-docker.sh) | Installs Docker Engine and Compose from Docker's repository, with [`daemon.json`](server/daemon.json): rotated logs, containers survive daemon restarts, no privilege escalation |
-| [`tunnel/compose.yaml`](tunnel/compose.yaml) | The `cloudflared` container: read-only, no Linux capabilities, 128 MB limit, image pinned by digest, health check |
+| [`tunnel/compose.yaml`](tunnel/compose.yaml) | The `cloudflared` container: read-only, no Linux capabilities, 128 MB and 64 processes at most, image pinned by digest, health check |
 | [`app/compose.yaml`](app/compose.yaml) | The site: PostgreSQL, migrations, API and frontend, from the published images, with memory limits sized for a 1 GB server. The database has no published port. Uploaded images live in the `media` volume. Everything that differs between staging and production comes from `/etc/underplot/<environment>.env` ([`app.env.example`](app/app.env.example)): the site and admin hosts, `SITE_INDEXING` (`on` in production only), `REVALIDATE_SECRET` and `NEWSLETTER_URL`. |
 | [`app/deploy.sh`](app/deploy.sh) | Deploys one commit: fetches that commit's `compose.yaml`, pulls the images, migrates, restarts and waits until every service is healthy |
 | [`app/backup.sh`](app/backup.sh) | Daily encrypted database backup to a private Git repository, run by [`underplot-backup@<environment>.timer`](app/underplot-backup@.timer) |

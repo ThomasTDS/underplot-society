@@ -7,6 +7,9 @@ x-hardening: &hardening
     - no-new-privileges:true
   cap_drop:
     - ALL
+  # A runaway or hostile process cannot fork without end. The busiest container,
+  # the database with every connection open, needs about 40.
+  pids_limit: 128
 
 x-backend: &backend
   <<: *hardening

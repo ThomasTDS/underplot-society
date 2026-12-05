@@ -102,6 +102,8 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 | T-03 | D | Floods that exhaust a 1 GB server | Cloudflare in front; API rate limit per visitor; statement timeout in the database; memory limits per container | `API-3`, `API-6` |
 | T-04 | I | Probes for `.env`, `.git`, admin tools | WAF custom rule blocks them at the edge; nothing of the kind exists on the server | `deploy/README.md` "Checking it" (`/.env` gets 403) |
 | T-05 | I | AI training crawlers take the content | `robots.txt`, Cloudflare's AI crawler categories, and a WAF rule by User-Agent | `SEO-6`; `deploy/cloudflare/check_ai_block.py` |
+| T-06 | S, E | Someone takes over the server through SSH or another listening service | SSH by key only, for two users, no forwarding, every key logged; nothing else listens on the internet; audit rules on accounts, SSH and secrets | [`server-hardening.md`](server-hardening.md) |
+| T-07 | E, D | A process that escaped the app goes further on the server: another container, the kernel, endless forking | Non-root users, no capabilities, `no-new-privileges`, memory and process limits per container; kernel settings from Lynis | [`server-hardening.md`](server-hardening.md) |
 
 ### Public site (Next.js)
 
@@ -167,7 +169,7 @@ What remains after the mitigations above, and what is planned about it.
 | RR-2 | The AI crawler block matches the User-Agent, which anyone can fake. | The Free plan has no bot verification by IP and signature. | Accepted. The check proves the rule and spares legitimate visitors. |
 | RR-3 | Images are pulled by tag (the commit SHA). Someone with write access to the registry could replace one. | The tag is not a digest, and there is no provenance check on the server. | Pin by digest or verify GitHub's build attestations in `deploy.sh` (candidate for Sprint 17). |
 | RR-4 | One person holds the GitHub account, the production approval and the backup key. | One maintainer. | Two-factor on every account. Keep a second, offline copy of the backup key. |
-| RR-5 | A remote code execution in the backend reaches both the API and the panel. | They share one Laravel process and container. | Image scanning (`SEC-8`) and hardening (Sprint 17). Splitting them is not worth it at this size. |
+| RR-5 | A remote code execution in the backend reaches both the API and the panel. | They share one Laravel process and container. | Image scanning (`SEC-8`) and container limits ([`server-hardening.md`](server-hardening.md)). Splitting them is not worth it at this size. |
 | RR-6 | Little detection: an attack that does not break anything may go unseen. | No alerts on security events yet. | Sprint 17: alerts on lockouts and on bursts of 4xx and 429 responses, tested by the attack scripts. |
 | RR-7 | SSH is open to the internet. | GitHub's runners have no fixed address. | Keys only, no root, the deploy key restricted. Accepted. |
 | RR-8 | The tunnel token on the server lets its holder run a connector for the site. | The connector needs it. | Root-only file; rotation steps in `deploy/README.md`. |
