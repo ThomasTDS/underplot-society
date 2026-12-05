@@ -45,6 +45,14 @@ class PageViewController extends Controller
             return false;
         }
 
+        // Cloudflare adds CF-Connecting-IP to every request it forwards, so a request
+        // that carries it came from the internet, whatever the proxy configuration.
+        // Checked on its own so that a server set up without CLIENT_IP_HEADER still
+        // refuses it (fails closed), as the site's own internal endpoints do.
+        if ($request->headers->has('CF-Connecting-IP')) {
+            return false;
+        }
+
         // With the proxy header configured, a request without it came from inside.
         return config('api.client_ip_header') === null || ResolveClientIp::isInternal($request);
     }

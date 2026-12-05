@@ -4,7 +4,7 @@ Each rule the site promises, and the tests that would fail if it broke. Use it t
 
 Tests live in three places:
 
-- **End-to-end** ([`e2e/`](../e2e/README.md)): Playwright against the running stack, through the browser or HTTP. Paths below are under `e2e/tests/`.
+- **End-to-end** ([`e2e/`](../e2e/README.md)): Playwright against the running stack, through the browser or HTTP. Paths below are under `e2e/tests/`. `security/owasp-api.spec.ts` goes through the OWASP API Security Top 10 one risk at a time.
 - **Frontend** (`frontend/src/`): Vitest, one component or module at a time. Paths below are under `frontend/src/`.
 - **Backend** (`backend/tests/`): PHPUnit, against the Laravel app and a real PostgreSQL database. Paths below are under `backend/tests/`.
 
@@ -104,8 +104,10 @@ The [threat model](security/threat-model.md) uses these IDs as the proof of each
 |---|---|---|
 | SEC-1 | Every response carries the security headers (content security policy, framing, content type sniffing, referrer, permissions, cross-origin opener). Pages work under the policy without a single violation. | E2E: `ui/security-headers.spec.ts`. Backend: `Feature/SecurityHeadersTest.php` |
 | SEC-2 | Responses do not reveal the server software. Errors reveal no debug details, and do not echo the request. | E2E: `api/health.spec.ts`. Backend: `Feature/Http/RemoveServerHeadersTest.php`, `Feature/Api/HealthCheckTest.php`, `Unit/DebugModeTest.php` |
-| SEC-3 | The site's internal endpoints (cache clearing, page views) need a strong shared secret. They refuse requests that came through Cloudflare, and are off without the secret. | Frontend: `app/internal/revalidate/route.test.ts`, `lib/page-views.test.ts`. Backend: `Feature/Api/PageViewTest.php`, `Feature/Content/SiteCacheTest.php` |
+| SEC-3 | The site's internal endpoints (cache clearing, page views) need a strong shared secret. They refuse requests that came through Cloudflare, even with the secret and whatever the proxy settings, and are off without the secret. | E2E: `security/owasp-api.spec.ts` (API2, API6). Frontend: `app/internal/revalidate/route.test.ts`, `lib/page-views.test.ts`. Backend: `Feature/Api/PageViewTest.php`, `Feature/Content/SiteCacheTest.php` |
 | SEC-4 | `/.well-known/security.txt` names the contact and an expiry under a year ahead. | Frontend: `app/.well-known/security.txt/route.test.ts` |
+| SEC-5 | Other sites may read the public API from a browser, with GET or HEAD and without the reader's cookies. Nothing else answers cross-origin requests. | E2E: `security/owasp-api.spec.ts` (API5). Backend: `Feature/Api/CorsTest.php` |
+| SEC-6 | The public API exposes no unpublished object, no internal property, no write, no undocumented version or path. Oversized or hostile input is refused quickly, without an error. | E2E: `security/owasp-api.spec.ts` (API1, API3 to API5, API7 to API9) |
 
 ## Administration panel
 

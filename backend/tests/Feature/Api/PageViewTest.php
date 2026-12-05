@@ -115,6 +115,16 @@ class PageViewTest extends TestCase
         $this->assertSame(0, PageView::count());
     }
 
+    public function test_requests_through_cloudflare_are_refused_even_without_the_proxy_header_configured(): void
+    {
+        // A server set up without CLIENT_IP_HEADER must still refuse them (fail closed).
+        config(['api.client_ip_header' => null]);
+
+        $this->send('/en', ['CF-Connecting-IP' => '203.0.113.9'])->assertNotFound();
+        $this->assertSame(0, PageView::count());
+        $this->send('/en')->assertNoContent();
+    }
+
     public function test_it_is_off_without_a_strong_secret(): void
     {
         config(['services.site.revalidate_secret' => 'short']);
