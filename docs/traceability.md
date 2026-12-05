@@ -10,6 +10,8 @@ Tests live in three places:
 
 A rule is usually checked at more than one level: the unit test pins the logic and its edge cases, and the end-to-end test shows the parts work together.
 
+The [threat model](security/threat-model.md) uses these IDs as the proof of each mitigation.
+
 **Keeping it current:** a pull request that adds a rule or a test for one updates this page in the same change. A rule with no test goes under [Not covered by tests](#not-covered-by-tests), with the reason.
 
 ## Contents
