@@ -57,7 +57,7 @@ A flaky test passes or fails on the same code. Left alone, it teaches everyone t
 - **Quarantined tests leave both suites.** They run in their own CI step (`npm run test:quarantine`), which does not block the job. Their outcome shows in the report.
 - **The report fails the job** when a quarantined test has no issue, no deadline or a deadline more than 30 days away. It also fails when the deadline has passed. By then the test is fixed and leaves quarantine, or it is deleted along with what it was meant to cover, and that decision is recorded in the issue.
 
-`npm test` runs two Playwright projects: `api` (HTTP only, no browser) and `chromium` (browser).
+`npm test` runs the Playwright projects: `api` and `security` (HTTP only, no browser), `chromium` (browser), then `page-views` alone.
 
 Before the tests, `global-setup.ts` seeds content in the local stack through `docker compose exec`: the sample articles, an article made of script attempts (XSS probe) and one published in English and Portuguese only (language fallback). Seeding is safe to repeat. Set `E2E_SEED=0` when the tests point at another environment.
 
@@ -85,6 +85,8 @@ Before the tests, `global-setup.ts` seeds content in the local stack through `do
 `axe.spec.ts` runs axe on every main page, in every language, in both themes, at phone and desktop widths. A serious or critical violation fails it. Minor ones go to the report as annotations. See [`docs/accessibility.md`](../docs/accessibility.md).
 
 `locale-matrix.spec.ts` checks the language rules on every kind of page (home, lists, article, institutional pages, article not found), from every language to every other: the page's `lang`, where the language switcher leads (an article to its own slug in each language, a filtered list to the plain list), that a choice there is remembered, and the fallback for an article missing in a language. Detection by cookie and `Accept-Language` is in `locale-detection.spec.ts`, and `hreflang` and canonical tags in `seo.spec.ts`.
+
+`security/owasp-api.spec.ts` goes through the [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/), one group per risk. It runs in its own `security` project, against the local stack only ([`docs/security/testing-scope.md`](../docs/security/testing-scope.md)). Where a risk does not apply to a read-only API without accounts, the group says why.
 
 `publishing.spec.ts` checks the rendering strategy end to end. It creates a draft through the backend's models in `tinker`, as the panel would, then publishes, edits and unpublishes it, and checks that each change shows on the site within seconds. Right after a change the site may still serve a page that was being rendered when the change arrived; it drops the change's cache tags again a few seconds later for that case, so the test reads each page until it settles. It also checks that a missing article answers with a real `404`.
 

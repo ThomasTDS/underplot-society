@@ -55,6 +55,8 @@ export default defineConfig({
     ? [{ name: "api-db-down", testDir: "./tests/api", grep: DB_DOWN, grepInvert: QUARANTINE, use: { baseURL: API_URL } }]
     : [
         { name: "api", testDir: "./tests/api", ...selected, grepInvert: exclude(DB_DOWN), use: { baseURL: API_URL } },
+        // OWASP API Top 10 checks against the local stack (docs/security/testing-scope.md).
+        { name: "security", testDir: "./tests/security", ...selected, grepInvert: exclude(DB_DOWN), use: { baseURL: API_URL } },
         {
           name: "chromium",
           testDir: "./tests/ui",
