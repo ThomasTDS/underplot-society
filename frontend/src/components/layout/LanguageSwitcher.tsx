@@ -24,7 +24,12 @@ type Props = { current: Locale; label: string };
 export function LanguageSwitcher(props: Props) {
   // Pages whose address differs per language (articles) say where each language lives.
   const alternates = useSyncExternalStore(subscribeAlternates, getAlternates, () => null);
-  return <LanguageLinks {...props} pathname={usePathname()} alternates={alternates} />;
+  // A page's alternates arrive after hydration, which keeps the server's attributes
+  // even where the first client render differs (a page served under another page's
+  // address, see AddressAlternates). A new key renders the links afresh.
+  return (
+    <LanguageLinks key={alternates ? "alternates" : "path"} {...props} pathname={usePathname()} alternates={alternates} />
+  );
 }
 
 /** Without a pathname (while a request-time page streams in), links go to each home page. */
