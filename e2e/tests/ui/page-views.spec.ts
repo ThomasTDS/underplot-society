@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { MISSING_ARTICLE, samples } from "../../support/content";
+import { MISSING_ARTICLE } from "../../support/content";
 import { canReachBackend, tinker } from "../../support/backend";
 import { expect, test } from "../../support/fixtures";
 
@@ -65,17 +65,25 @@ test.describe("page views", () => {
     });
 
     test("pages the site prefetches are not counted until opened", async ({ page }) => {
-      const linked = `/es/articles/${samples.es.slug}`;
-      const before = views(linked);
-      // The prefetch starts once the browser is idle, which can be after the page
-      // has gone quiet: wait for it rather than for the network.
-      const prefetched = page.waitForRequest((r) => new URL(r.url()).pathname === linked, { timeout: 15_000 });
+      // The site prefetches article links once they are on screen and the browser
+      // is idle, which can be after the network has gone quiet. Which articles it
+      // prefetches varies (pages of one route can share a prefetch), so take note of
+      // every Spanish article's total and check the one that was prefetched.
+      const articles = page.getByRole("main").locator('a[href^="/es/articles/"]');
+      const prefetched = page.waitForRequest(
+        (r) => r.headers()["next-router-prefetch"] !== undefined && /^\/es\/articles\/[^/]+$/.test(new URL(r.url()).pathname),
+        { timeout: 15_000 },
+      );
 
       await page.goto("/es");
-      await prefetched;
+      const paths = [...new Set(await articles.evaluateAll((links) => links.map((a) => a.getAttribute("href")!)))];
+      const before = Object.fromEntries(paths.map((path) => [path, views(path)]));
+      await articles.last().scrollIntoViewIfNeeded();
+      const linked = new URL((await prefetched).url()).pathname;
       await settle(page);
 
-      expect(views(linked)).toBe(before);
+      expect(Object.keys(before), "the prefetched page is linked from the home page").toContain(linked);
+      expect(views(linked)).toBe(before[linked]);
     });
 
     test("a missing article is not counted", async ({ page }) => {
