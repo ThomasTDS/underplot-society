@@ -19,11 +19,22 @@ const dbDownRun = process.env.E2E_DB_DOWN === "1";
  * theme, health, headers) and run first in CI, to fail fast. E2E_SUITE=smoke runs only
  * them; E2E_SUITE=regression runs everything else; unset runs both. Set here rather
  * than with --grep-invert, which each project's own grepInvert would override.
+ *
+ * Tests tagged @quarantine are flaky ones set aside while they are fixed (see the
+ * README): no suite runs them but E2E_SUITE=quarantine, which CI runs without
+ * blocking.
  */
 const SMOKE = /@smoke/;
+const QUARANTINE = /@quarantine/;
 const suite = process.env.E2E_SUITE;
-const onlySmoke = suite === "smoke" ? { grep: SMOKE } : {};
-const exclude = (...patterns: RegExp[]) => (suite === "regression" ? [...patterns, SMOKE] : patterns);
+const selected = suite === "smoke" ? { grep: SMOKE } : suite === "quarantine" ? { grep: QUARANTINE } : {};
+const exclude = (...patterns: RegExp[]) => {
+  if (suite === "quarantine") return patterns;
+  return suite === "regression" ? [...patterns, SMOKE, QUARANTINE] : [...patterns, QUARANTINE];
+};
+
+/** In CI, each run also writes reports/<run>.json, read by scripts/flaky-report.mjs. */
+const reportName = dbDownRun ? "db-down" : (suite ?? "all");
 
 export default defineConfig({
   testDir: "./tests",
@@ -31,19 +42,23 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  // Retries only in CI: locally a flaky test should fail, to be seen. In CI a test
+  // that passes on its retry is reported as flaky (see scripts/flaky-report.mjs).
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never" }], ["json", { outputFile: `reports/${reportName}.json` }]]
+    : [["list"]],
   use: {
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
   projects: dbDownRun
-    ? [{ name: "api-db-down", testDir: "./tests/api", grep: DB_DOWN, use: { baseURL: API_URL } }]
+    ? [{ name: "api-db-down", testDir: "./tests/api", grep: DB_DOWN, grepInvert: QUARANTINE, use: { baseURL: API_URL } }]
     : [
-        { name: "api", testDir: "./tests/api", ...onlySmoke, grepInvert: exclude(DB_DOWN), use: { baseURL: API_URL } },
+        { name: "api", testDir: "./tests/api", ...selected, grepInvert: exclude(DB_DOWN), use: { baseURL: API_URL } },
         {
           name: "chromium",
           testDir: "./tests/ui",
-          ...onlySmoke,
+          ...selected,
           grepInvert: exclude(DB_DOWN),
           testIgnore: PAGE_VIEWS,
           use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },
@@ -54,7 +69,7 @@ export default defineConfig({
           name: "page-views",
           testDir: "./tests/ui",
           testMatch: PAGE_VIEWS,
-          ...onlySmoke,
+          ...selected,
           grepInvert: exclude(),
           dependencies: ["chromium"],
           use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },

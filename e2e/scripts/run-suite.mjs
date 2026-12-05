@@ -1,11 +1,11 @@
-// Runs one suite: `node scripts/run-suite.mjs smoke` or `... regression`, with any
+// Runs one suite: `node scripts/run-suite.mjs smoke`, `... regression` or `... quarantine`, with any
 // extra Playwright arguments after it. The same on every OS (no shell variables).
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 const [suite, ...args] = process.argv.slice(2);
-if (suite !== "smoke" && suite !== "regression") {
-  console.error("Usage: node scripts/run-suite.mjs smoke|regression [playwright arguments]");
+if (!["smoke", "regression", "quarantine"].includes(suite)) {
+  console.error("Usage: node scripts/run-suite.mjs smoke|regression|quarantine [playwright arguments]");
   process.exit(2);
 }
 

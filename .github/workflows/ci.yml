@@ -220,6 +220,12 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
 
+      - name: Type check and script tests
+        working-directory: e2e
+        run: |
+          npm run typecheck
+          npm run test:scripts
+
       # The critical path first: when it breaks, the job fails in about a minute,
       # without waiting for the full regression.
       - name: Smoke tests
@@ -232,11 +238,27 @@ jobs:
         working-directory: e2e
         run: npm run test:regression
 
+      # Flaky tests set aside while they are fixed (see e2e/README.md): they run, and
+      # their outcome goes to the report below, but they do not block.
+      - name: Quarantined tests
+        working-directory: e2e
+        run: npm run test:quarantine
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-quarantine
+
       - name: Database-down tests
         working-directory: e2e
         run: npm run test:db-down
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-db-down
+
+      # Lists tests that passed only on a retry, in the job summary. Fails when a
+      # quarantined test has no issue or deadline, or its deadline has passed.
+      - name: Test stability report
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        run: npm run flaky-report
 
       - name: Stack logs
         if: failure()
@@ -250,6 +272,8 @@ jobs:
           path: |
             e2e/playwright-report-smoke/
             e2e/playwright-report/
+            e2e/playwright-report-quarantine/
             e2e/playwright-report-db-down/
+            e2e/reports/
             e2e/test-results/
           retention-days: 14

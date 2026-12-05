@@ -28,9 +28,34 @@ Tests tagged `@smoke` cover the critical path: the API's health, the home page, 
 npm run test:smoke        # only @smoke
 npm run test:regression   # everything else
 npm test                  # both
+npm run test:quarantine   # only @quarantine (see Flaky tests)
 ```
 
 CI runs the smoke tests first and the regression only if they pass, so a broken critical path fails the job in about a minute. The whole CI pipeline also runs every night on `main` (03:00 in Brasília), with the full regression and the dependency audits; GitHub emails the maintainer when it fails, and the run can be started by hand from **Actions → CI → Run workflow**. To add a test to the smoke suite, give it `{ tag: "@smoke" }`. Keep the suite small: it is for "is the site up and usable", not for every rule.
+
+### Flaky tests
+
+A flaky test passes or fails on the same code. Left alone, it teaches everyone to rerun until green, and then real failures get rerun too.
+
+- **Retries happen only in CI**, once. Locally a test gets no retry, so a flaky one fails where it can be seen.
+- **Every CI run reports the tests that passed only on a retry**, in the job summary (**Test stability report**). Each run also writes Playwright's JSON report to `reports/`, uploaded with the other reports. `npm run flaky-report` reads it.
+- **A flaky test is fixed at once.** A fix usually means waiting for what the test means rather than for time or a quiet network. Look for a fixed wait, `networkidle`, or a check made once where the page needs a moment to settle.
+- **If it cannot be fixed at once, it goes into quarantine:**
+  1. Open an issue describing the failure, with a link to the CI run.
+  2. Tag the test `@quarantine`, and add two annotations: the issue's URL, and a deadline at most 30 days away.
+
+     ```ts
+     test("…", {
+       tag: "@quarantine",
+       annotation: [
+         { type: "issue", description: "https://github.com/ThomasTDS/underplot-society/issues/123" },
+         { type: "until", description: "2026-12-31" },
+       ],
+     }, async ({ page }) => { … });
+     ```
+
+- **Quarantined tests leave both suites.** They run in their own CI step (`npm run test:quarantine`), which does not block the job. Their outcome shows in the report.
+- **The report fails the job** when a quarantined test has no issue, no deadline or a deadline more than 30 days away. It also fails when the deadline has passed. By then the test is fixed and leaves quarantine, or it is deleted along with what it was meant to cover, and that decision is recorded in the issue.
 
 `npm test` runs two Playwright projects: `api` (HTTP only, no browser) and `chromium` (browser).
 
@@ -109,6 +134,7 @@ npm run web-vitals -- https://staging.underplotsociety.com.br
 | `api/` | API clients: the request-level counterpart of page objects (`HealthApi`). |
 | `support/` | Shared helpers. `locales.ts` reads the site's own message files, so tests check the real texts in every language. |
 | `scripts/run-db-down.mjs` | Stops and restarts the database around the `@db-down` tests. |
+| `scripts/flaky-report.mjs` | Reads the JSON reports of a CI run: tests that passed only on a retry, and the quarantine rules. The logic is in `scripts/lib/flakiness.mjs`, tested with `npm run test:scripts`. |
 | `global-setup.ts` | Runs once before the tests: stops with a clear message if the site or the API is not reachable, then seeds the test content, removes leftovers and records the content fingerprint that the teardown compares. |
 
 Locators prefer what a reader perceives: roles and accessible names (`getByRole('region', { name: 'System status' })`). The API status uses its `data-status` attribute, the machine-readable value behind the visible text.
