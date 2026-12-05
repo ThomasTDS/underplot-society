@@ -4,6 +4,7 @@ What could go wrong with Underplot Society, what stops it, and what is left. Thi
 
 - **Review:** after any change to the architecture, a new entry point, or a security incident, and at least once a year.
 - **Last review:** December 2026.
+- **Testing these threats:** what tests may target, and how, is in [testing-scope.md](testing-scope.md).
 
 ## Contents
 

@@ -83,7 +83,7 @@ Findings appear under the repository's Security tab and on the pull request diff
 
 Dependabot waits 14 days after a release before proposing a version update, so a broken or compromised release has time to be caught upstream. Security updates are not delayed.
 
-What the site defends against, how, and what risk remains is in the [threat model](docs/security/threat-model.md).
+What the site defends against, how, and what risk remains is in the [threat model](docs/security/threat-model.md). Security tests follow the [scope and rules of engagement](docs/security/testing-scope.md): attacks only against the local stack and staging.
 
 ### Commits
 
