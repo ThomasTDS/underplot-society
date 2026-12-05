@@ -1,4 +1,3 @@
-import { partialProbe } from "../../support/content";
 import { expect, test } from "../../support/fixtures";
 
 /**
@@ -86,20 +85,8 @@ test.describe("paths", () => {
   });
 });
 
+// Falling back from an article missing in a language: locale-matrix.spec.ts.
 test.describe("language fallback", () => {
-  test("an article missing in a language sends the reader to that language's list, with a notice", async ({ page, site }) => {
-    const article = site.article("en");
-    await article.goto(partialProbe.en);
-
-    await expect(article.header.languages.link("pt-br")).toHaveAttribute("href", `/pt-br/articles/${partialProbe["pt-br"]}`);
-    await article.header.languages.link("es").click();
-
-    const list = site.articles("es");
-    await expect(page).toHaveURL("/es/articles?unavailable=article");
-    await expect(list.notInLanguage).toBeVisible();
-    await expect(list.html).toHaveAttribute("lang", "es");
-  });
-
   test("the notice appears only when the reader comes from a missing article", async ({ site }) => {
     const list = site.articles("es");
     await list.goto();

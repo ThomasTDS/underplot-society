@@ -59,6 +59,8 @@ Before the tests, `global-setup.ts` seeds content in the local stack through `do
 
 `axe.spec.ts` runs axe on every main page, in every language, in both themes, at phone and desktop widths. A serious or critical violation fails it. Minor ones go to the report as annotations. See [`docs/accessibility.md`](../docs/accessibility.md).
 
+`locale-matrix.spec.ts` checks the language rules on every kind of page (home, lists, article, institutional pages, article not found), from every language to every other: the page's `lang`, where the language switcher leads (an article to its own slug in each language, a filtered list to the plain list), that a choice there is remembered, and the fallback for an article missing in a language. Detection by cookie and `Accept-Language` is in `locale-detection.spec.ts`, and `hreflang` and canonical tags in `seo.spec.ts`.
+
 `publishing.spec.ts` checks the rendering strategy end to end. It creates a draft through the backend's models in `tinker`, as the panel would, then publishes, edits and unpublishes it, and checks that each change shows on the site within seconds. Right after a change the site may still serve a page that was being rendered when the change arrived; it drops the change's cache tags again a few seconds later for that case, so the test reads each page until it settles. It also checks that a missing article answers with a real `404`.
 
 The local stack raises the API's per-visitor limit (`API_RATE_LIMIT`, 1000 a minute): without the proxy header used on staging, every page the frontend renders counts as the same visitor, and the suite goes past 60 a minute.
