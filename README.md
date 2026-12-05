@@ -83,6 +83,8 @@ Findings appear under the repository's Security tab and on the pull request diff
 
 Dependabot waits 14 days after a release before proposing a version update, so a broken or compromised release has time to be caught upstream. Security updates are not delayed.
 
+What the site defends against, how, and what risk remains is in the [threat model](docs/security/threat-model.md).
+
 ### Commits
 
 Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
