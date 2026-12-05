@@ -67,15 +67,14 @@ test.describe("page views", () => {
     test("pages the site prefetches are not counted until opened", async ({ page }) => {
       const linked = `/es/articles/${samples.es.slug}`;
       const before = views(linked);
-      const prefetched: string[] = [];
-      page.on("request", (r) => {
-        if (new URL(r.url()).pathname === linked) prefetched.push(r.url());
-      });
+      // The prefetch starts once the browser is idle, which can be after the page
+      // has gone quiet: wait for it rather than for the network.
+      const prefetched = page.waitForRequest((r) => new URL(r.url()).pathname === linked, { timeout: 15_000 });
 
       await page.goto("/es");
+      await prefetched;
       await settle(page);
 
-      expect(prefetched.length, "the home page prefetched the article").toBeGreaterThan(0);
       expect(views(linked)).toBe(before);
     });
 

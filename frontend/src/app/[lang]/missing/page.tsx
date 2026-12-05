@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AddressAlternates } from "@/components/AddressAlternates";
 import { NotFoundMessage } from "@/components/NotFoundMessage";
 
 /**
@@ -14,6 +15,8 @@ export default function Missing() {
   return (
     <>
       <NotFoundMessage />
+      {/* Served under the missing article's address: switch languages from there. */}
+      <AddressAlternates />
       {/* The layout's metadata is read per request (site URL, indexing); with no
           other request-time part, the page needs this marker to say so. */}
       <Suspense>
