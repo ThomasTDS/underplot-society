@@ -1,8 +1,17 @@
 import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { isContentTag } from "@/lib/content-tags";
 import { cameFromInternet, hasSecret } from "@/lib/internal-request";
 
 const MAX_TAGS = 100;
+
+/**
+ * A page being rendered when the change arrives can finish afterwards and store
+ * what it had read before the change, under the tag just dropped. Dropping the tags
+ * again a moment later clears that copy, which would otherwise stay until it
+ * refreshes on its own, minutes later.
+ */
+const SETTLE_MS = 5_000;
 
 /**
  * Called by the backend after content changes in the panel:
@@ -27,6 +36,11 @@ export async function POST(request: Request) {
 
   const unique = [...new Set(tags)];
   // expire: 0 drops the data at once: the next visitor never sees the old version.
-  unique.forEach((tag) => revalidateTag(tag, { expire: 0 }));
+  const drop = () => unique.forEach((tag) => revalidateTag(tag, { expire: 0 }));
+  drop();
+  after(async () => {
+    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+    drop();
+  });
   return Response.json({ revalidated: unique });
 }

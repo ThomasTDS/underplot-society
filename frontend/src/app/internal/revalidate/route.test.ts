@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const revalidateTag = vi.fn();
 vi.mock("next/cache", () => ({ revalidateTag }));
+// after() runs its task once the response is sent; here, as soon as it is given.
+const after = vi.fn((task: () => Promise<void>) => void task());
+vi.mock("next/server", () => ({ after }));
 const { POST } = await import("./route");
 
 const SECRET = "s".repeat(40);
@@ -15,10 +18,15 @@ function post(body: unknown, headers: Record<string, string> = { authorization: 
   }));
 }
 
-beforeEach(() => vi.stubEnv("REVALIDATE_SECRET", SECRET));
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubEnv("REVALIDATE_SECRET", SECRET);
+});
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   revalidateTag.mockReset();
+  after.mockClear();
 });
 
 describe("POST /internal/revalidate", () => {
@@ -33,6 +41,19 @@ describe("POST /internal/revalidate", () => {
     ]);
   });
 
+  it("drops them again a few seconds later, for a page that was being rendered meanwhile", async () => {
+    await post({ tags: ["articles:en"] });
+    expect(revalidateTag).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(4_999);
+    expect(revalidateTag).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(revalidateTag.mock.calls).toEqual([
+      ["articles:en", { expire: 0 }],
+      ["articles:en", { expire: 0 }],
+    ]);
+  });
+
   it.each([
     ["no secret", {}],
     ["a wrong secret", { authorization: `Bearer ${"x".repeat(40)}` }],
@@ -41,6 +62,7 @@ describe("POST /internal/revalidate", () => {
     const response = await post({ tags: ["content"] }, headers);
     expect(response.status).toBe(404);
     expect(revalidateTag).not.toHaveBeenCalled();
+    expect(after).not.toHaveBeenCalled();
   });
 
   it.each(["", "short"])("is off while the server secret is %j (missing or too short)", async (secret) => {

@@ -1,7 +1,6 @@
-import { execFileSync } from "node:child_process";
-import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { MISSING_ARTICLE, samples } from "../../support/content";
+import { canReachBackend, tinker } from "../../support/backend";
 import { expect, test } from "../../support/fixtures";
 
 /**
@@ -12,20 +11,15 @@ import { expect, test } from "../../support/fixtures";
  * Needs the local Docker stack (skipped with E2E_SEED=0, like the seeding).
  */
 
-const REPO_ROOT = join(__dirname, "..", "..", "..");
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 /** Today's total for a page, read straight from the database. */
 function views(path: string): number {
-  const out = execFileSync(
-    "docker",
-    [
-      "compose", "exec", "-T", "backend", "php", "artisan", "tinker",
-      `--execute=echo (int) App\\Models\\PageView::where('path', '${path}')->where('day', now('America/Sao_Paulo')->toDateString())->value('views');`,
-    ],
-    { cwd: REPO_ROOT, encoding: "utf8" },
+  return Number(
+    tinker(
+      `echo (int) App\\Models\\PageView::where('path', '${path}')->where('day', now('America/Sao_Paulo')->toDateString())->value('views');`,
+    ),
   );
-  return Number(out.trim().split("\n").at(-1));
 }
 
 /** Counting happens after the response: wait until the total moves (or not). */
@@ -35,7 +29,7 @@ async function settle(page: Page) {
 }
 
 test.describe("page views", () => {
-  test.skip(process.env.E2E_SEED === "0", "needs the local Docker stack");
+  test.skip(!canReachBackend, "needs the local Docker stack");
   test.describe.configure({ mode: "serial" });
 
   test.describe("a person", () => {
