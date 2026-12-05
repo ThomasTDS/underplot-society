@@ -1,6 +1,6 @@
 # End-to-end tests
 
-Browser and API tests with [Playwright](https://playwright.dev), run against the full stack.
+Browser and API tests with [Playwright](https://playwright.dev), run against the full stack. Which rule each test checks, at every level (end-to-end, frontend, backend), is in [`docs/traceability.md`](../docs/traceability.md).
 
 ## Running
 
