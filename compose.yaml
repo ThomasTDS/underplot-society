@@ -35,6 +35,11 @@ x-backend: &backend
     # visitor's limit, and the end-to-end suite goes past 60 a minute. Staging keeps
     # the real limits; the limiter itself is tested in the backend suite.
     API_RATE_LIMIT: ${API_RATE_LIMIT:-1000}
+    # Low thresholds for security events, so the attack simulation (security/bas)
+    # crosses them and checks that the alerts would fire. The servers keep the
+    # defaults (config/security.php).
+    SECURITY_BURST_4XX: "20"
+    SECURITY_BURST_429: "1"
     # The panel tells the site which cached pages to drop. A fixed value is fine here:
     # this stack is local or a throwaway CI run, and the endpoint answers only
     # requests that did not come through Cloudflare.

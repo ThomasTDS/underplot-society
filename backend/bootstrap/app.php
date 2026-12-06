@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DetectErrorBursts;
 use App\Http\Middleware\RemoveServerHeaders;
 use App\Http\Middleware\ResolveClientIp;
 use App\Http\Middleware\SecurityHeaders;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(ResolveClientIp::class);
         $middleware->append(RemoveServerHeaders::class);
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(DetectErrorBursts::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Anything under /api answers in JSON, whatever the Accept header or the

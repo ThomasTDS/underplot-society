@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from client import Client  # noqa: E402
+import scenarios  # noqa: E402
 from scenarios import SCENARIOS, Check  # noqa: E402
 
 REPORTS = Path(__file__).resolve().parent / "reports"
@@ -116,6 +117,7 @@ def main(argv=None):
         return client
 
     started = datetime.now(timezone.utc)
+    scenarios.RUN.update(started=started.timestamp(), names=names)
     checks: list[Check] = []
     for name in names:
         print(f"== {name}", flush=True)

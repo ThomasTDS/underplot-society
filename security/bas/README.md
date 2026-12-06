@@ -28,6 +28,7 @@ The report goes to `security/bas/reports/` (not committed) and, in CI, to the jo
 | `ai-crawlers` | Requests that name AI training crawlers and agents in their User-Agent | Cloudflare's WAF refuses them (403) and a browser still gets the page. Staging only: there is no edge locally |
 | `login` | Password guessing on the admin sign-in, for an account that does not exist (never a real one) | The address is refused after 5 attempts a minute, and the account is locked after 10 failures, even once the address may try again. Another account can still be tried. About 2 minutes: it waits out the per-address limit |
 | `rate` | API requests as fast as allowed | A 429 within the limit (60 a minute on the servers, 1000 on the local stack), with `Retry-After`, then normal answers again after the wait |
+| `detection` | None: it runs last and reads the backend's log | Each attack that ran left the security event that makes an alert ([`incident-response.md`](../../docs/security/incident-response.md)). Locally only; the local stack lowers the burst thresholds so the attacks cross them. On staging, the alert email is the proof |
 
 Each scenario returns its checks, so a new attack is a new function in `scenarios.py`, added to `SCENARIOS`.
 

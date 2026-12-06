@@ -1,0 +1,8 @@
+[Unit]
+Description=Mail the backend's security events (deploy/monitoring/security_alerts.py)
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/underplot/monitoring/security_alerts.py

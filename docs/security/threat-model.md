@@ -132,7 +132,7 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 
 | ID | STRIDE | Threat | Mitigation | Proof |
 |---|---|---|---|---|
-| T-30 | S | Password guessing or credential stuffing | Two-factor required; 5 attempts a minute per address; account locked after 10 failures from anywhere | `ADM-1`, `ADM-2`, `SEC-9` |
+| T-30 | S | Password guessing or credential stuffing | Two-factor required; 5 attempts a minute per address; account locked after 10 failures from anywhere; an alert on each lock | `ADM-1`, `ADM-2`, `SEC-9`, `SEC-10` |
 | T-31 | I | Finding out which accounts exist | The lock and the errors look the same for any email | `ADM-2` |
 | T-32 | S | Session theft | `__Host-` cookie, `Secure`, `HttpOnly`, `SameSite=Strict`; sessions end when idle or when the browser closes; no "remember me" | `ADM-3` |
 | T-33 | E | Self sign-up or password reset abused | Neither exists; the account is created on the server only | `ADM-3` |
@@ -170,7 +170,7 @@ What remains after the mitigations above, and what is planned about it.
 | RR-3 | Images are pulled by tag (the commit SHA). Someone with write access to the registry could replace one. | The tag is not a digest, and there is no provenance check on the server. | Pin by digest or verify GitHub's build attestations in `deploy.sh` (candidate for Sprint 17). |
 | RR-4 | One person holds the GitHub account, the production approval and the backup key. | One maintainer. | Two-factor on every account. Keep a second, offline copy of the backup key. |
 | RR-5 | A remote code execution in the backend reaches both the API and the panel. | They share one Laravel process and container. | Image scanning (`SEC-8`) and container limits ([`server-hardening.md`](server-hardening.md)). Splitting them is not worth it at this size. |
-| RR-6 | Little detection: an attack that does not break anything may go unseen. | No alerts on security events yet. | Sprint 17: alerts on lockouts and on bursts of 4xx and 429 responses, tested by the attack scripts. |
+| RR-6 | Detection is thresholds and counts: a slow, quiet attack under them may go unseen. | Alerts cover lockouts, refused sign-ins, bursts of 4xx and 429, and WAF spikes (`SEC-10`, [`incident-response.md`](incident-response.md)), with no central log. | Central logs and their analysis in Phase 5. |
 | RR-7 | SSH is open to the internet. | GitHub's runners have no fixed address. | Keys only, no root, the deploy key restricted. Accepted. |
 | RR-8 | The tunnel token on the server lets its holder run a connector for the site. | The connector needs it. | Root-only file; rotation steps in `deploy/README.md`. |
 | RR-9 | The admin panel's CSP allows inline scripts and `'unsafe-eval'`. | Filament runs on Livewire and Alpine, which evaluate expressions written in the page. | The panel is on its own host, for the administrator only, behind two-factor sign-in, and its policy allows nothing from another host. Accepted; revisit if Filament supports Alpine's CSP build. |
