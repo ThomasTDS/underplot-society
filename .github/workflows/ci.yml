@@ -261,6 +261,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           python3 -m unittest discover -s security/bas
+          python3 -m unittest discover -s deploy/monitoring
+          node --test deploy/alerts/
           python3 security/bas/bas.py --target local
 
       # Flaky tests set aside while they are fixed (see e2e/README.md): they run, and

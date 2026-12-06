@@ -237,10 +237,46 @@ def internal_endpoints(target, new_client, sleep=time.sleep):
     return [check(name, f"{endpoint} is refused", r.status in (403, 404), str(r.status)) for endpoint, r in calls.items()]
 
 
+# --- Detection ------------------------------------------------------------------
+
+# The security events each attack must leave in the backend's log, for the servers'
+# alert script (deploy/monitoring/security_alerts.py) to mail.
+EXPECTED_EVENTS = {
+    "injection": ["burst_4xx"],
+    "login": ["admin_login_throttled", "admin_login_locked"],
+    "rate": ["burst_429"],
+}
+
+# Set by bas.py before the scenarios run.
+RUN = {"started": time.time(), "names": []}
+
+
+def detection(target, new_client, sleep=time.sleep):
+    """The attacks above were noticed: each left the security events that make an
+    alert. Locally only, where the backend's log can be read; on staging, the alert
+    email is the proof."""
+    name = "Detection"
+    if target.name != "local":
+        return [Check(name, "The attacks left security events", "skip", "check the alert email for this round")]
+    import subprocess  # only here: the other scenarios need nothing but HTTP
+
+    result = subprocess.run(
+        ["docker", "logs", "--since", str(int(RUN["started"]) - 5), "underplot-backend-1"],
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    found = set(re.findall(r"Security event: (\w+)", result.stdout + result.stderr))
+    checks = []
+    for scenario in RUN["names"]:
+        for event in EXPECTED_EVENTS.get(scenario, []):
+            checks.append(check(name, f"{scenario} left the {event} event", event in found, "found" if event in found else "missing"))
+    return checks or [Check(name, "The attacks left security events", "skip", "no scenario with an expected event ran")]
+
+
 SCENARIOS = {
     "injection": injection,
     "internal": internal_endpoints,
     "ai-crawlers": ai_crawlers,
     "login": login_bruteforce,
     "rate": rate_abuse,
+    "detection": detection,
 }

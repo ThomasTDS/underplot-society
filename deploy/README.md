@@ -24,6 +24,8 @@ The server opens **no** HTTP or HTTPS port. `cloudflared` connects out to Cloudf
 | [`app/backup.sh`](app/backup.sh) | Daily encrypted database backup to a private Git repository, run by [`underplot-backup@<environment>.timer`](app/underplot-backup@.timer) |
 | [`cloudflare/configure.py`](cloudflare/configure.py) | Creates or updates the tunnel and its routes, the DNS records, TLS settings, bot protection and WAF rules, through the Cloudflare API |
 | [`monitoring/uptimerobot.py`](monitoring/uptimerobot.py) | Creates or updates the external uptime monitors on UptimeRobot (site, API with database, admin panel) |
+| [`monitoring/security_alerts.py`](monitoring/security_alerts.py) | Every 5 minutes on each server ([`install-alerts.sh`](monitoring/install-alerts.sh)): mails the backend's security events through the alert Worker |
+| [`alerts/`](alerts/) | The alert Worker on Cloudflare (free): mails what the servers post, and the WAF events every hour. Published by [`deploy_worker.py`](alerts/deploy_worker.py) |
 | [`cloudflare/email_routing.py`](cloudflare/email_routing.py) | Receives mail at `contato@` on the domain and forwards it to the project mailbox (Cloudflare Email Routing, free) |
 | [`cloudflare/check_ai_block.py`](cloudflare/check_ai_block.py) | Checks from outside that AI training crawlers and agents get `403` at the edge, while browsers and search crawlers do not |
 
@@ -213,6 +215,28 @@ python deploy/monitoring/uptimerobot.py --env staging \
 ```
 
 The script is idempotent, and it only touches monitors named `Underplot <env>: ...`. On the free plan the API allows 10 calls a minute; the script waits when told to.
+
+## Security alerts
+
+What raises an alert, and what to do then: [`docs/security/incident-response.md`](../docs/security/incident-response.md). Setting it up:
+
+1. **Two Cloudflare tokens.** The deploy token also needs *Account: Workers Scripts Edit*. The Worker gets its own read-only token, *Zone: Analytics Read* for the zone, and nothing else.
+2. **Publish the Worker.** It mails the one verified Email Routing destination (see [Email](#email)). The alert secret goes to both the Worker and the servers; keep it in a file outside the repository.
+
+   ```sh
+   export CLOUDFLARE_API_TOKEN=... ANALYTICS_TOKEN=... ALERT_SECRET=...   # read from files
+   python deploy/alerts/deploy_worker.py --zone underplotsociety.com.br --test
+   ```
+
+   It prints the Worker's address, and `--test` mails a test alert.
+3. **On each server**, copy `deploy/monitoring/` and run:
+
+   ```sh
+   sudo ALERT_URL=<address> ALERT_SECRET=<secret> ENVIRONMENT=<staging|production> bash install-alerts.sh
+   sudo python3 /opt/underplot/monitoring/security_alerts.py --test   # a test alert from the server
+   ```
+
+   The settings go to `/etc/underplot/alerts.env` (root only). Pass them through standard input or a root-only file, not on a command line others can see.
 
 ## Email
 

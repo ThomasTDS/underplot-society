@@ -2,6 +2,8 @@
 
 namespace App\Filament\Auth;
 
+use App\Support\SecurityLog;
+use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as FilamentLogin;
 use Filament\Notifications\Notification;
@@ -18,6 +20,9 @@ use Illuminate\Validation\ValidationException;
  *   or wrong two-factor code), wherever they come from, so spreading a password
  *   guess over many addresses does not help;
  * - there is no "remember me", which would keep a login past the session's expiry.
+ *
+ * Both limits write a security event (App\Support\SecurityLog): the account's when it
+ * locks, the address's at each refusal.
  */
 class Login extends FilamentLogin
 {
@@ -35,7 +40,8 @@ class Login extends FilamentLogin
 
     public function authenticate(): ?LoginResponse
     {
-        $key = self::lockoutKey((string) ($this->data['email'] ?? ''));
+        $email = (string) ($this->data['email'] ?? '');
+        $key = self::lockoutKey($email);
 
         // The same answer whether or not the account exists.
         if (RateLimiter::tooManyAttempts($key, self::MAX_FAILURES)) {
@@ -51,7 +57,10 @@ class Login extends FilamentLogin
         try {
             $response = parent::authenticate();
         } catch (ValidationException $e) {
-            RateLimiter::hit($key, self::LOCKOUT_SECONDS);
+            // Once, on the failure that locks the account.
+            if (RateLimiter::hit($key, self::LOCKOUT_SECONDS) === self::MAX_FAILURES) {
+                SecurityLog::event(SecurityLog::ADMIN_LOGIN_LOCKED, ['account' => SecurityLog::account($email)]);
+            }
 
             throw $e;
         }
@@ -61,6 +70,16 @@ class Login extends FilamentLogin
         }
 
         return $response;
+    }
+
+    /**
+     * Filament's per-address limit refused an attempt.
+     */
+    protected function getRateLimitedNotification(TooManyRequestsException $exception): ?Notification
+    {
+        SecurityLog::event(SecurityLog::ADMIN_LOGIN_THROTTLED, ['retry_after' => $exception->secondsUntilAvailable]);
+
+        return parent::getRateLimitedNotification($exception);
     }
 
     public static function lockoutKey(string $email): string
