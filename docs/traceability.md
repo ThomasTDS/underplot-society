@@ -111,6 +111,7 @@ The [threat model](security/threat-model.md) uses these IDs as the proof of each
 | SEC-7 | No alert of medium or high risk from OWASP ZAP on the site, the admin sign-in or the API, except those accepted with a reason. | CI: `e2e/scripts/zap.mjs`, with `e2e/zap/accepted.json` |
 | SEC-8 | The images the stack runs have no high or critical vulnerability that has a fix, no secret, and their Dockerfiles no misconfiguration of that severity, except those accepted with a reason, and a date when temporary. Checked on every change and every night. | CI: `e2e/scripts/trivy.mjs`, with `e2e/trivy/accepted.json` |
 | SEC-9 | Simulated attacks on the running stack meet the defence meant to stop them: password guessing on the admin sign-in is refused per address and then per account, injection in any parameter gets a refusal or an ordinary page, the API answers abuse with 429, internal endpoints do not exist for the internet, and the edge refuses AI crawlers (staging). | CI: `security/bas/bas.py --target local`; staging within a test round |
+| SEC-10 | A locked admin account, refused sign-in attempts, bursts of 4xx or 429 answers and an hour with many WAF blocks reach the maintainer by email within minutes, without personal data in the events. | Backend: `Feature/SecurityEventsTest.php`. Scripts: `deploy/monitoring/test_security_alerts.py`, `deploy/alerts/alerts.test.mjs`. CI: `security/bas` scenario `detection` |
 
 ## Administration panel
 
