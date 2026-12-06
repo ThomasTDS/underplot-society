@@ -254,6 +254,15 @@ jobs:
         working-directory: e2e
         run: npm run trivy
 
+      # Attack simulation against the local stack (security/bas): injection, internal
+      # endpoints from the internet, brute force on the admin sign-in, rate abuse.
+      # Fails when a defence does not react.
+      - name: Attack simulation (BAS)
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m unittest discover -s security/bas
+          python3 security/bas/bas.py --target local
+
       # Flaky tests set aside while they are fixed (see e2e/README.md): they run, and
       # their outcome goes to the report below, but they do not block.
       - name: Quarantined tests
