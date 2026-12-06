@@ -122,7 +122,7 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 |---|---|---|---|---|
 | T-20 | I | Reading unpublished content through the API | Every query filters by status and date; slugs and areas are per language; objects are reached by slug, never by id | `CONT-4`, `API-2`, `SEC-6` |
 | T-21 | I | Responses carry fields not meant to be public | Responses are checked against `openapi.json`, with no extra fields allowed | `API-1` |
-| T-22 | T, E | SQL injection through query parameters | Query builder with bound parameters; every parameter validated, 422 otherwise | `API-2`, `SEC-6` |
+| T-22 | T, E | SQL injection through query parameters | Query builder with bound parameters; every parameter validated, 422 otherwise | `API-2`, `SEC-6`, `SEC-9` |
 | T-23 | I | Errors reveal stack traces, versions or paths | Debug mode only in local; generic error bodies; server headers stripped | `SEC-2` |
 | T-24 | D | Expensive requests (huge pages, deep pagination) | Page size capped; queries do not grow with the page; statement timeout; rate limit | `API-3`, `API-6` |
 | T-25 | S, I | Forged page views, or reading them | Internal endpoint: secret, refused through Cloudflare whatever the proxy settings (fails closed), not in the public documentation | `PRIV-2`, `SEC-3` |
@@ -132,7 +132,7 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 
 | ID | STRIDE | Threat | Mitigation | Proof |
 |---|---|---|---|---|
-| T-30 | S | Password guessing or credential stuffing | Two-factor required; 5 attempts a minute per address; account locked after 10 failures from anywhere | `ADM-1`, `ADM-2` |
+| T-30 | S | Password guessing or credential stuffing | Two-factor required; 5 attempts a minute per address; account locked after 10 failures from anywhere | `ADM-1`, `ADM-2`, `SEC-9` |
 | T-31 | I | Finding out which accounts exist | The lock and the errors look the same for any email | `ADM-2` |
 | T-32 | S | Session theft | `__Host-` cookie, `Secure`, `HttpOnly`, `SameSite=Strict`; sessions end when idle or when the browser closes; no "remember me" | `ADM-3` |
 | T-33 | E | Self sign-up or password reset abused | Neither exists; the account is created on the server only | `ADM-3` |

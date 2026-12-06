@@ -10,7 +10,7 @@ How the servers are hardened, what [Lynis](https://cisofy.com/lynis/) and a revi
 | Server | Before | After |
 |---|---|---|
 | Staging | 65 | 78 |
-| Production | 65 | Applied after staging, with the same script |
+| Production | 65 | 78 |
 
 Neither run had a warning, only suggestions. To measure again:
 
