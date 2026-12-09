@@ -1,24 +1,38 @@
 FROM composer:2.11.2 AS composer
 
-FROM php:8.4.27-cli-alpine3.24
+# FrankenPHP (Caddy-based) as the production application server, pinned by digest.
+# It replaces the PHP built-in development server (`php artisan serve`), which the
+# PHP manual says must not be used on a public network. Classic mode (no Octane
+# worker) keeps each request in a fresh PHP context, so Filament/Livewire hold no
+# state between requests. The tag is dunglas/frankenphp:1.13.6-php8.4-alpine.
+FROM dunglas/frankenphp:1.13.6-php8.4-alpine@sha256:7e96d00702e4e84c0df3693ee2f6494d523173a69171f12f059eb2e03740b057
 
 # Alpine's security fixes, which reach its repository before the official image is
 # rebuilt with them (checked by e2e/scripts/trivy.mjs).
 RUN apk upgrade --no-cache
 
 # PostgreSQL driver, intl and zip for the admin panel (Filament), and GD with JPEG
-# and WebP to check and convert uploaded images. Build dependencies are removed
-# after compiling; only the runtime libraries stay.
-RUN apk add --no-cache libpq icu-libs libzip libpng libjpeg-turbo libwebp \
-    && apk add --no-cache --virtual .build-deps postgresql-dev icu-dev libzip-dev \
-        libpng-dev libjpeg-turbo-dev libwebp-dev \
-    && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install pdo_pgsql intl zip gd \
-    && apk del .build-deps
+# and WebP to check and convert uploaded images. install-php-extensions (bundled in
+# the FrankenPHP image) pulls the build dependencies, compiles, and removes them.
+RUN install-php-extensions pdo_pgsql intl zip gd
+
+# FrankenPHP ships with the cap_net_bind_service file capability so it can bind
+# ports below 1024 as a non-root user. This server binds :8000, and the containers
+# run with no-new-privileges and every capability dropped, which makes the kernel
+# refuse to exec a binary that carries file capabilities ("Operation not permitted").
+# Strip the capability; it is not needed above port 1024.
+RUN apk add --no-cache --virtual .cap libcap \
+    && setcap -r /usr/local/bin/frankenphp \
+    && apk del .cap
 
 # Uploads: images are at most 5 MB (App\Media\MediaLibrary); a little headroom here.
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && printf 'expose_php = Off\nupload_max_filesize = 6M\npost_max_size = 8M\n' > "$PHP_INI_DIR/conf.d/zz-hardening.ini"
+
+# FrankenPHP runs as the non-root www-data user (below). Give it writable data and
+# config directories, which Caddy needs even with the admin API and auto-HTTPS off.
+ENV XDG_DATA_HOME=/data XDG_CONFIG_HOME=/config
+RUN mkdir -p /data /config && chown -R www-data:www-data /data /config
 
 COPY --from=composer /usr/bin/composer /usr/bin/composer
 
@@ -41,8 +55,7 @@ USER www-data
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
-    LOG_CHANNEL=stderr \
-    PHP_CLI_SERVER_WORKERS=4
+    LOG_CHANNEL=stderr
 
 EXPOSE 8000
 
