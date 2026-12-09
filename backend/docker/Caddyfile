@@ -1,0 +1,46 @@
+{
+	# FrankenPHP in classic mode: each request runs in a fresh PHP context, like
+	# php-fpm, so Filament/Livewire keep no state between requests. No worker block.
+	frankenphp
+
+	# TLS ends at Cloudflare; this server speaks plain HTTP to cloudflared on the
+	# loopback. No certificates to manage, and the admin API stays off.
+	auto_https off
+	admin off
+
+	# Logs to stderr, so Docker and the stderr log channel collect them.
+	log {
+		output stderr
+		format console
+	}
+
+	# Production-grade limits the built-in server lacked: cap how long a slow
+	# client may hold a connection (pentest finding PT-01).
+	servers {
+		timeouts {
+			read_body 30s
+			read_header 10s
+			idle 2m
+		}
+		max_header_size 32kb
+	}
+}
+
+:8000 {
+	root * /app/public
+	encode zstd gzip
+
+	# Do not advertise the server software. Cloudflare already replaces this header
+	# at the edge; stripping it here keeps the origin quiet too (threat model T-23).
+	header -Server
+
+	# Serve static files, and send everything else to Laravel's front controller.
+	php_server {
+		# Keep request bodies bounded (uploads are capped at 6 MB in php.ini).
+		# Larger requests are refused before PHP runs.
+	}
+
+	request_body {
+		max_size 10MB
+	}
+}
