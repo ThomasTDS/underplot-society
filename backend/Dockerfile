@@ -16,6 +16,15 @@ RUN apk upgrade --no-cache
 # the FrankenPHP image) pulls the build dependencies, compiles, and removes them.
 RUN install-php-extensions pdo_pgsql intl zip gd
 
+# FrankenPHP ships with the cap_net_bind_service file capability so it can bind
+# ports below 1024 as a non-root user. This server binds :8000, and the containers
+# run with no-new-privileges and every capability dropped, which makes the kernel
+# refuse to exec a binary that carries file capabilities ("Operation not permitted").
+# Strip the capability; it is not needed above port 1024.
+RUN apk add --no-cache --virtual .cap libcap \
+    && setcap -r /usr/local/bin/frankenphp \
+    && apk del .cap
+
 # Uploads: images are at most 5 MB (App\Media\MediaLibrary); a little headroom here.
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && printf 'expose_php = Off\nupload_max_filesize = 6M\npost_max_size = 8M\n' > "$PHP_INI_DIR/conf.d/zz-hardening.ini"
