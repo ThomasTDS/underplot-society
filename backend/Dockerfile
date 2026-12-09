@@ -1,6 +1,6 @@
 FROM composer:2.11.2 AS composer
 
-FROM php:8.4.27-cli-alpine3.24
+FROM php:8.4.28-cli-alpine3.24
 
 # Alpine's security fixes, which reach its repository before the official image is
 # rebuilt with them (checked by e2e/scripts/trivy.mjs).
