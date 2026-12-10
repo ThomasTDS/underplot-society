@@ -161,6 +161,34 @@ class RateLimitAndCacheTest extends TestCase
         $this->assertNull($this->getJson(self::LIST.'?page=0')->assertUnprocessable()->headers->get('ETag'));
     }
 
+    public function test_callers_behind_the_front_server_are_told_apart(): void
+    {
+        config(['api.rate_limit' => 2]);
+
+        $this->hit(3, headers: ['X-Forwarded-For' => '172.18.0.1'])->assertTooManyRequests();
+        $this->hit(1, headers: ['X-Forwarded-For' => '172.18.0.4'])->assertOk();
+    }
+
+    public function test_a_forwarded_address_from_anywhere_else_is_ignored(): void
+    {
+        config(['api.rate_limit' => 2]);
+
+        $this->hit(1, '203.0.113.7', ['X-Forwarded-For' => '198.51.100.1'])->assertOk();
+        $this->hit(1, '203.0.113.7', ['X-Forwarded-For' => '198.51.100.2'])->assertOk();
+        $this->hit(1, '203.0.113.7', ['X-Forwarded-For' => '198.51.100.3'])->assertTooManyRequests();
+    }
+
+    public function test_the_proxy_header_wins_over_the_forwarded_address(): void
+    {
+        config(['api.rate_limit' => 2, 'api.client_ip_header' => 'CF-Connecting-IP']);
+
+        foreach (['198.51.100.1', '198.51.100.2'] as $forwarded) {
+            $this->hit(1, headers: ['CF-Connecting-IP' => '203.0.113.7', 'X-Forwarded-For' => $forwarded])->assertOk();
+        }
+
+        $this->hit(1, headers: ['CF-Connecting-IP' => '203.0.113.7', 'X-Forwarded-For' => '198.51.100.3'])->assertTooManyRequests();
+    }
+
     /**
      * Makes $times requests and returns the last response.
      *

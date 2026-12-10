@@ -144,6 +144,16 @@ test.describe("API4 Unrestricted resource consumption", () => {
     }
   });
 
+  test("a made-up forwarded address does not start a new count", async ({ request }) => {
+    const remaining: number[] = [];
+    for (const address of ["198.51.100.1", "198.51.100.2", "198.51.100.3"]) {
+      const response = await request.get(api("/api/v1/en/areas"), { headers: { "X-Forwarded-For": address } });
+      expect(response.status()).toBe(200);
+      remaining.push(Number(response.headers()["x-ratelimit-remaining"]));
+    }
+    expect(new Set(remaining).size, `remaining: ${remaining.join(", ")}`).toBeGreaterThan(1);
+  });
+
   test("oversized input is refused quickly, without an error", async ({ request }) => {
     const long = "a".repeat(5000);
     for (const path of [`/api/v1/en/articles/${long}`, `/api/v1/en/articles?area=${long}`, `/api/v1/en/articles?area[]=x&area[]=y`]) {
