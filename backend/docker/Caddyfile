@@ -31,21 +31,54 @@
 	}
 }
 
+# Two steps. The front server below receives each request; the PHP server on the
+# loopback runs it. PHP reads a request's body on one of its few threads, so a body
+# that arrives slowly would hold that thread. The front keeps that wait away from PHP.
 :8000 {
+	# Do not advertise the server software. Cloudflare already replaces Server at the
+	# edge; stripping it here keeps the origin quiet too (threat model T-23).
+	header {
+		-Server
+		-Via
+	}
+
+	# A proxy drops the headers a client names in Connection. Without this line, a
+	# client could have CF-Connecting-IP dropped, and pass for an internal request.
+	request_header -Connection
+
+	# Image uploads in the panel: the only large bodies (capped at 6 MB in php.ini).
+	# Keeping them in memory would not fit the container, so they stream to PHP, two
+	# at a time. Others wait their turn, and the remaining threads stay free.
+	@upload path_regexp ^/livewire[^/]*/upload-file$
+	handle @upload {
+		request_body {
+			max_size 10MB
+		}
+		reverse_proxy 127.0.0.1:8001 {
+			transport http {
+				max_conns_per_host 2
+			}
+		}
+	}
+
+	# Everything else is small: PHP gets the request only once all of it has arrived.
+	# The buffer is as large as the largest body accepted, so nothing streams past it.
+	handle {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy 127.0.0.1:8001 {
+			request_buffers 1MB
+		}
+	}
+}
+
+:8001 {
+	# Only the front server, inside this container, can reach this one.
+	bind 127.0.0.1
 	root * /app/public
 	encode zstd gzip
 
-	# Do not advertise the server software. Cloudflare already replaces this header
-	# at the edge; stripping it here keeps the origin quiet too (threat model T-23).
-	header -Server
-
 	# Serve static files, and send everything else to Laravel's front controller.
-	php_server {
-		# Keep request bodies bounded (uploads are capped at 6 MB in php.ini).
-		# Larger requests are refused before PHP runs.
-	}
-
-	request_body {
-		max_size 10MB
-	}
+	php_server
 }
