@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // First, so everything after it (rate limits, logs) sees the visitor's address.
         $middleware->prepend(ResolveClientIp::class);
+        // Every request arrives through the front server in this container (docker/Caddyfile),
+        // which replaces X-Forwarded-For with the address that connected to it. Without
+        // this, callers with no Cloudflare header would all share one address.
+        $middleware->trustProxies(at: ['127.0.0.1'], headers: Request::HEADER_X_FORWARDED_FOR);
         $middleware->append(RemoveServerHeaders::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->append(DetectErrorBursts::class);
