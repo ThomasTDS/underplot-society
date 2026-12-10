@@ -99,7 +99,7 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 |---|---|---|---|---|
 | T-01 | I, T | Traffic read or changed in transit | TLS everywhere, Full (strict) to the origin, HSTS for a year with subdomains | `configure.py`; header visible on every response |
 | T-02 | S, E | Requests sent straight to the server's IP, skipping the WAF | No HTTP port open; the tunnel is outbound only; the IP is never published in DNS | [`deploy/README.md`](../../deploy/README.md) "Checking it" |
-| T-03 | D | Floods that exhaust a 1 GB server | Cloudflare in front; API rate limit per visitor; statement timeout in the database; memory limits per container | `API-3`, `API-6` |
+| T-03 | D | Floods that exhaust a 1 GB server | Cloudflare in front; API rate limit per visitor; requests received whole before they take a PHP thread; statement timeout in the database; memory limits per container | `API-3`, `API-6`, `SEC-11` |
 | T-04 | I | Probes for `.env`, `.git`, admin tools | WAF custom rule blocks them at the edge; nothing of the kind exists on the server | `deploy/README.md` "Checking it" (`/.env` gets 403) |
 | T-05 | I | AI training crawlers take the content | `robots.txt`, Cloudflare's AI crawler categories, and a WAF rule by User-Agent | `SEO-6`; `deploy/cloudflare/check_ai_block.py` |
 | T-06 | S, E | Someone takes over the server through SSH or another listening service | SSH by key only, for two users, no forwarding, every key logged; nothing else listens on the internet; audit rules on accounts, SSH and secrets | [`server-hardening.md`](server-hardening.md) |
