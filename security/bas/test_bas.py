@@ -41,6 +41,15 @@ class Targets(unittest.TestCase):
             bas.parse_args(["--target", "local", "--only", "flood"])
 
 
+class FreshMinute(unittest.TestCase):
+    def test_starts_five_seconds_into_the_next_minute(self):
+        minute = 1_800_000_000  # on the minute
+        for second in (0, 5, 30, 59.5):
+            with self.subTest(second=second):
+                start = minute + second + bas.wait_for_fresh_minute(minute + second)
+                self.assertAlmostEqual(start, minute + 65)
+
+
 class Login(unittest.TestCase):
     PAGE = (
         '<html data-csrf="tok" data-update-uri="http://h/livewire-1/update">'

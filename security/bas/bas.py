@@ -105,6 +105,13 @@ def to_markdown(target, round_url, started, finished, requests, checks):
     return "\n".join(lines) + "\n"
 
 
+def wait_for_fresh_minute(now):
+    """Seconds until five past the next minute. The backend writes a burst event once a
+    minute at most, so requests sent just before (ZAP, in CI) may have used up this
+    minute's. The five seconds keep that event out of the log `detection` reads."""
+    return 65 - now % 60
+
+
 def main(argv=None):
     args, names = parse_args(sys.argv[1:] if argv is None else argv)
     target = TARGETS[args.target]
@@ -116,6 +123,10 @@ def main(argv=None):
         clients.append(client)
         return client
 
+    if target.name == "local" and "detection" in names:
+        wait = wait_for_fresh_minute(time.time())
+        print(f"Starting in {wait:.0f} s, at the start of a minute", flush=True)
+        time.sleep(wait)
     started = datetime.now(timezone.utc)
     scenarios.RUN.update(started=started.timestamp(), names=names)
     checks: list[Check] = []

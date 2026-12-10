@@ -193,6 +193,14 @@ test.describe("API6 Unrestricted access to sensitive business flows", () => {
     });
     expect(response.status()).toBe(404);
   });
+
+  test("nor by asking the proxy to drop the header that marks a request from the internet", async ({ request }) => {
+    const response = await request.post(api("/api/internal/page-views"), {
+      headers: { ...FROM_INTERNET, Connection: "CF-Connecting-IP", Authorization: `Bearer ${LOCAL_SECRET}` },
+      data: { path: "/en" },
+    });
+    expect(response.status()).toBe(404);
+  });
 });
 
 test.describe("API7 Server-side request forgery", () => {
