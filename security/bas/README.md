@@ -7,7 +7,7 @@ Every run follows [`docs/security/testing-scope.md`](../../docs/security/testing
 ## Running it
 
 ```sh
-python security/bas/bas.py --target local                       # every scenario, about 4 minutes
+python security/bas/bas.py --target local                       # every scenario, about 5 minutes
 python security/bas/bas.py --target local --only injection,internal
 python security/bas/bas.py --target staging --round <issue URL>  # within a test round only
 python -m unittest discover -s security/bas                      # the tests of the scripts themselves
