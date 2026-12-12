@@ -19,7 +19,11 @@ async function focused(page: Page) {
   return page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
     if (!el || el === document.body) return "body";
-    return `${el.tagName.toLowerCase()}: ${el.getAttribute("aria-label") ?? el.textContent?.trim() ?? ""}`;
+    // Text hidden from screen readers is left out, as in the element's name: while the
+    // site's name types, its typed letters are a second, aria-hidden copy.
+    const spoken = el.cloneNode(true) as HTMLElement;
+    spoken.querySelectorAll("[aria-hidden]").forEach((n) => n.remove());
+    return `${el.tagName.toLowerCase()}: ${el.getAttribute("aria-label") ?? spoken.textContent?.trim() ?? ""}`;
   });
 }
 
