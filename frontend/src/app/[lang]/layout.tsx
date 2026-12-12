@@ -10,6 +10,7 @@ import { baseMetadata } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 import { fontVariables } from "@/styles/fonts";
 import { ThemeScript } from "@/theme/ThemeScript";
+import { typedInitScript } from "@/components/typed/typewriter";
 import "../globals.css";
 import styles from "./layout.module.css";
 
@@ -39,6 +40,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html lang={htmlLang[lang]} className={fontVariables} suppressHydrationWarning>
       <head>
         <ThemeScript />
+        {/* Marks a first visit before the body is parsed, so the titles to be typed never flash. */}
+        <script dangerouslySetInnerHTML={{ __html: typedInitScript }} />
       </head>
       <body className={styles.body}>
         <a href="#content" className={styles.skipLink}>

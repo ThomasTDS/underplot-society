@@ -9,24 +9,40 @@ export function ArticleList({
   lang,
   labels,
   headingLevel,
+  stampNewest = false,
 }: {
   articles: ArticleSummary[];
   lang: Locale;
   labels: Messages["articles"];
   headingLevel?: 2 | 3;
+  /** Stamp "New" on the first article if it came out in the last two weeks. */
+  stampNewest?: boolean;
 }) {
   if (articles.length === 0) {
     return <p className={styles.notice}>{labels.empty}</p>;
   }
   return (
     <ul className={styles.list}>
-      {articles.map((article) => (
-        <li key={article.slug}>
-          <ArticleCard article={article} lang={lang} labels={labels} headingLevel={headingLevel} />
+      {articles.map((article, i) => (
+        <li key={article.slug} className={styles.item}>
+          <ArticleCard
+            article={article}
+            lang={lang}
+            labels={labels}
+            headingLevel={headingLevel}
+            isNew={stampNewest && i === 0 && isRecent(article.publishedAt)}
+          />
         </li>
       ))}
     </ul>
   );
+}
+
+const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
+
+function isRecent(publishedAt: string) {
+  const age = Date.now() - new Date(publishedAt).getTime();
+  return age >= 0 && age < TWO_WEEKS;
 }
 
 /** Said in text and announced to screen readers. */

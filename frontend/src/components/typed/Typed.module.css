@@ -1,0 +1,24 @@
+/* The letters still to come keep their place, transparent, so nothing moves. */
+.rest {
+  color: transparent;
+}
+
+/* A thin gold bar that takes no room. */
+.cursor {
+  display: inline-block;
+  width: 0.09em;
+  height: 0.82em;
+  margin-right: -0.09em;
+  vertical-align: -0.08em;
+  background: var(--color-accent-decorative);
+}
+
+.blink {
+  animation: blink 0.7s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

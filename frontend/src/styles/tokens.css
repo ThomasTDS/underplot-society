@@ -41,8 +41,19 @@
   --color-success: #3fb27f;
   --color-danger: #ec6a6e;
 
+  /* Article cards: ivory on the dark page, purple on the light one. */
+  --color-card: #f5f3f7;
+  --color-card-text: #111116;
+  --color-card-muted: #4a4456;
+  --color-card-label: #5426a5;
+  --color-card-border: #f5f3f7;
+  --color-cover: #e4dcf0;
+  --color-cover-text: #3b3149;
+
   /* Decorative only: no contrast requirement, never for text or component edges */
   --color-divider: #2c2a36;
+  --color-card-line: #c9c2d6;
+  --color-cover-line: #b7a3d8;
   --color-accent-decorative: #d9a441;
 
   /* Brand pieces, the same in both themes: the purple header, gold stamps and the
@@ -112,8 +123,18 @@
   --color-success: #1a7347;
   --color-danger: #c62d33;
 
+  --color-card: #5426a5;
+  --color-card-text: #ffffff;
+  --color-card-muted: #ece4fc;
+  --color-card-label: #dccbfa;
+  --color-card-border: #240f4a;
+  --color-cover: #240f4a;
+  --color-cover-text: #dccbfa;
+
   --color-divider: #e2dee8;
   --color-accent-decorative: #d9a441;
+  --color-card-line: #8a66cf;
+  --color-cover-line: #54407f;
 
   --color-header: #240f4a;
   --color-header-text: #f5f3f7;
@@ -150,8 +171,18 @@
     --color-success: #1a7347;
     --color-danger: #c62d33;
 
+    --color-card: #5426a5;
+    --color-card-text: #ffffff;
+    --color-card-muted: #ece4fc;
+    --color-card-label: #dccbfa;
+    --color-card-border: #240f4a;
+    --color-cover: #240f4a;
+    --color-cover-text: #dccbfa;
+
     --color-divider: #e2dee8;
     --color-accent-decorative: #d9a441;
+    --color-card-line: #8a66cf;
+    --color-cover-line: #54407f;
 
     --color-header: #240f4a;
     --color-header-text: #f5f3f7;

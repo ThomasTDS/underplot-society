@@ -30,6 +30,10 @@ for (const theme of ["dark", "light"] as const) {
         test(name, async ({ page }, testInfo) => {
           await page.goto(path);
           await page.waitForLoadState("networkidle");
+          // A first visit types the titles (typewriter.spec.ts); the letters still to
+          // come are transparent until then, so axe checks the page once it is done.
+          await expect(page.locator("html")).not.toHaveClass(/typing/, { timeout: 10_000 });
+          await expect(page.locator("[data-typing]")).toHaveCount(0);
 
           const results = await new AxeBuilder({ page })
             .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])

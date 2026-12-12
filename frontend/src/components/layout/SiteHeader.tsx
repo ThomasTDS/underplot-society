@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import logo from "@/assets/logo.webp";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
+import { Typed } from "@/components/typed/Typed";
 import { ThemeSwitcher } from "@/theme/ThemeSwitcher";
 import { LanguageLinks, LanguageSwitcher } from "./LanguageSwitcher";
 import { MainNav, MainNavLinks } from "./MainNav";
@@ -26,13 +26,9 @@ export function SiteHeader({ lang, messages }: { lang: Locale; messages: Message
           />
           <div>
             {/* The link's area covers the logo and the motto too. */}
-            <Link href={`/${lang}`} className={styles.name}>
-              Underplot Society
-            </Link>
+            <Typed href={`/${lang}`} className={styles.name} text="Underplot Society" scope="home" speed={50} />
             {/* The motto stays in English in every language; screen readers must say so. */}
-            <p className={styles.motto} lang="en">
-              {messages.home.tagline}
-            </p>
+            <Typed as="p" className={styles.motto} lang="en" text={messages.home.tagline} scope="home" order={1} />
           </div>
         </div>
         <div className={styles.settings}>

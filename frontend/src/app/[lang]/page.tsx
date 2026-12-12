@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { PageViewCounter } from "@/components/PageViewCounter";
+import { Typed } from "@/components/typed/Typed";
 import { ApiStatus, ApiStatusPending, type ApiStatusLabels } from "@/components/ApiStatus";
 import { getApiStatus } from "@/lib/api-status";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -43,9 +44,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <PageViewCounter path={`/${lang}`} />
       <section aria-labelledby="latest-articles">
         <div className={styles.headingRow}>
-          <h1 id="latest-articles" className={styles.title}>
-            {messages.articles.latest}
-          </h1>
+          <Typed as="h1" id="latest-articles" className={styles.title} text={messages.articles.latest} order={2} />
           <Link href={`/${lang}/articles`}>{messages.articles.all}</Link>
         </div>
         <Suspense fallback={<p>{messages.articles.loading}</p>}>
@@ -70,7 +69,8 @@ async function LatestArticles({ lang, labels }: { lang: Locale; labels: Messages
   const result = await loadArticles(lang, { perPage: 3 });
   if (result.kind !== "ok") return <ArticlesUnavailable labels={labels} />;
 
-  return <ArticleList articles={result.data.items} lang={lang} labels={labels} />;
+  // The newest article gets the "New" stamp for its first two weeks.
+  return <ArticleList articles={result.data.items} lang={lang} labels={labels} stampNewest />;
 }
 
 async function LiveApiStatus({ labels }: { labels: ApiStatusLabels }) {
