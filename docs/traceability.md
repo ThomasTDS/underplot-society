@@ -66,7 +66,7 @@ The [threat model](security/threat-model.md) uses these IDs as the proof of each
 | READ-4 | A missing article answers with a real 404 status and a message in the page's language. A link inside the site shows the message in place, without reloading. | E2E: `ui/publishing.spec.ts`, `ui/articles.spec.ts`. Frontend: `components/NotFoundMessage.test.tsx`, `app/global-not-found.test.tsx` |
 | READ-5 | The institutional pages (about, privacy, accessibility) exist in every language. They have the same sections, and say when they are drafts. | E2E: `ui/institutional.spec.ts`. Frontend: `components/InstitutionalPage.test.tsx`, `content/pages/pages.test.ts` |
 | READ-6 | An unexpected error shows a message in the page's language, with a way to try again. | Frontend: `app/[lang]/error.test.tsx`, `app/global-error.test.tsx` |
-| READ-7 | The home page tells whether the API is up, degraded or unreachable. | E2E: `ui/home-api-status.spec.ts`. Frontend: `lib/api-status.test.ts`, `components/ApiStatus.test.tsx` |
+| READ-7 | On staging and the local stack, the home page tells whether the API is up, degraded or unreachable. The production site leaves it out. | E2E: `ui/home-api-status.spec.ts`. Frontend: `lib/api-status.test.ts`, `components/ApiStatus.test.tsx`, `components/SystemStatus.test.tsx` |
 | READ-8 | Every page fits a phone and a desktop without sideways scrolling. | E2E: `ui/layout.spec.ts`, `ui/accessibility.spec.ts` (1.4.10) |
 | READ-9 | On a first visit, page titles are typed out letter by letter. A later visit, a click or a key press shows them whole. Reduced motion skips the effect, and the titles still show without JavaScript. | E2E: `ui/typewriter.spec.ts`. Frontend: `components/typed/typewriter.test.ts`, `components/typed/Typed.test.tsx` |
 

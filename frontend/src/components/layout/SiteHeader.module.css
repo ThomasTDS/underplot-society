@@ -87,8 +87,7 @@
   align-items: center;
   gap: var(--space-2);
   height: 2.75rem;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-header-border);
+  padding-inline: var(--space-2) var(--space-3);
   font-weight: 700;
   line-height: 1;
   list-style: none;
@@ -99,11 +98,30 @@
   display: none;
 }
 
+/* Thin outlines, like the theme button and the logo's line drawing. */
+.globe {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* A thin chevron, turned up while the menu is open. */
 .languageButton::after {
   content: "";
-  border: 0.3rem solid transparent;
-  border-top-color: currentColor;
-  border-bottom: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: 0 0.1rem 0.2rem 0.1rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.language[open] .languageButton::after {
+  margin: 0.2rem 0.1rem 0 0.1rem;
+  transform: rotate(-135deg);
 }
 
 .languageButton:hover,
