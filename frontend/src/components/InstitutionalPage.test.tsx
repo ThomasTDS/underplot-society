@@ -53,6 +53,20 @@ describe("InstitutionalPage text", () => {
     expect(english).toEqual(["Underplot Society", "Underplot", "Beneath the Surface"]);
   });
 
+  it.each(["pt-br", "en", "es"] as const)("puts the %s Manifesto alone in the second column of About", (lang) => {
+    const { container } = render(<InstitutionalPage lang={lang} page="about" />);
+    const columns = [...container.querySelectorAll("article > div > div")];
+    expect(columns).toHaveLength(2);
+    expect([...columns[1].querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+      lang === "es" ? "Manifiesto" : "Manifesto",
+    ]);
+  });
+
+  it("keeps a page without a side section in one column", () => {
+    const { container } = render(<InstitutionalPage lang="pt-br" page="privacy" />);
+    expect(container.querySelectorAll("article > div > div")).toHaveLength(1);
+  });
+
   it("shows no date", () => {
     const { container } = render(<InstitutionalPage lang="pt-br" page="about" />);
     expect(container.querySelector("time")).toBeNull();

@@ -10,7 +10,12 @@ export type Inline = string | { text: string; href?: string; lang?: string };
 /** A paragraph (one string, or pieces), or a bulleted list of such paragraphs. */
 export type Block = string | Inline[] | { list: (string | Inline[])[] };
 
-export type Section = { heading: string; blocks: Block[] };
+export type Section = {
+  heading: string;
+  blocks: Block[];
+  /** On wide screens, shown in a second column beside the rest of the page. */
+  aside?: boolean;
+};
 
 export type InstitutionalPage = {
   title: string;
