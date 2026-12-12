@@ -33,22 +33,22 @@ export function InstitutionalPage({ lang, page: key }: { lang: Locale; page: Ins
   return (
     <article className={styles.page} data-page={key}>
       <PageViewCounter path={`/${lang}${institutionalPath[key]}`} />
-      <header className={styles.header}>
-        <h1 className={styles.title}>{page.title}</h1>
-        {page.draft && (
-          <p className={styles.draft} role="note">
-            {labels.draft}
-          </p>
-        )}
-      </header>
       <div className={styles.body}>
         <div className={styles.column}>
+          <header className={styles.header}>
+            <h1 className={styles.title}>{page.title}</h1>
+            {page.draft && (
+              <p className={styles.draft} role="note">
+                {labels.draft}
+              </p>
+            )}
+          </header>
           <Blocks blocks={page.intro} />
           <Sections sections={page.sections.filter((section) => !section.aside)} />
         </div>
         {page.sections.some((section) => section.aside) && (
           <div className={styles.column}>
-            <Sections sections={page.sections.filter((section) => section.aside)} />
+            <Sections sections={page.sections.filter((section) => section.aside)} titled />
           </div>
         )}
       </div>
@@ -66,10 +66,11 @@ async function RequestTime() {
   return null;
 }
 
-function Sections({ sections }: { sections: Section[] }) {
+/** A side section's heading matches the page title, so the two columns start level. */
+function Sections({ sections, titled = false }: { sections: Section[]; titled?: boolean }) {
   return sections.map((section) => (
-    <section key={section.heading} className={styles.section}>
-      <h2 className={styles.heading}>{section.heading}</h2>
+    <section key={section.heading} className={titled ? styles.sideSection : styles.section}>
+      <h2 className={titled ? styles.sideTitle : styles.heading}>{section.heading}</h2>
       <Blocks blocks={section.blocks} />
     </section>
   ));

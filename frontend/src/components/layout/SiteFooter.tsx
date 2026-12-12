@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { NewsletterFooterColumn } from "@/components/Newsletter";
+import { NewsletterFooterLink } from "@/components/Newsletter";
+import { links } from "@/content/pages/links";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
 import styles from "./SiteFooter.module.css";
@@ -37,14 +38,17 @@ export function SiteFooter({ lang, messages }: { lang: Locale; messages: Message
               </li>
             </ul>
           </div>
-          <Suspense fallback={null}>
-            <NewsletterFooterColumn
-              heading={footerNav.follow}
-              labels={messages.newsletter}
-              headingClass={styles.heading}
-              listClass={styles.links}
-            />
-          </Suspense>
+          <div>
+            <h2 className={styles.heading}>{footerNav.follow}</h2>
+            <ul className={styles.links}>
+              <li>
+                <a href={links.instagram}>Instagram</a>
+              </li>
+              <Suspense fallback={null}>
+                <NewsletterFooterLink labels={messages.newsletter} />
+              </Suspense>
+            </ul>
+          </div>
         </nav>
       </div>
     </footer>

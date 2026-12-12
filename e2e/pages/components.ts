@@ -74,11 +74,12 @@ export class SiteHeader {
   }
 }
 
-/** The footer: site links and the newsletter link. */
+/** The footer: site links, Instagram and the newsletter link. */
 export class SiteFooter {
   readonly root: Locator;
   readonly nav: Locator;
   readonly newsletter: Locator;
+  readonly instagram: Locator;
 
   constructor(
     page: Page,
@@ -88,6 +89,7 @@ export class SiteFooter {
     this.root = page.getByRole("contentinfo");
     this.nav = this.root.getByRole("navigation", { name: text.footerNav.label });
     this.newsletter = this.root.getByRole("link", { name: text.newsletter.footer });
+    this.instagram = this.root.getByRole("link", { name: "Instagram" });
   }
 
   navLink(item: "privacy" | "accessibility"): Locator {
