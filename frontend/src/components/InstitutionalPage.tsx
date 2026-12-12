@@ -48,13 +48,15 @@ export function InstitutionalPage({ lang, page: key }: { lang: Locale; page: Ins
           </p>
         )}
       </header>
-      <Blocks blocks={page.intro} />
-      {page.sections.map((section) => (
-        <section key={section.heading} className={styles.section}>
-          <h2 className={styles.heading}>{section.heading}</h2>
-          <Blocks blocks={section.blocks} />
-        </section>
-      ))}
+      <div className={styles.body}>
+        <Blocks blocks={page.intro} />
+        {page.sections.map((section) => (
+          <section key={section.heading} className={styles.section}>
+            <h2 className={styles.heading}>{section.heading}</h2>
+            <Blocks blocks={section.blocks} />
+          </section>
+        ))}
+      </div>
       {/* The layout's metadata is read per request (site URL, indexing); a page with
           no other request-time part needs this marker to say so. */}
       <Suspense>
