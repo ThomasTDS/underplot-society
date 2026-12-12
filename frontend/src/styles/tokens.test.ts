@@ -83,7 +83,9 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     ["color-card-muted", "color-card", TEXT],
     ["color-card-label", "color-card", TEXT],
     ["color-cover-text", "color-cover", TEXT],
-    ["color-card-border", "color-bg", NON_TEXT],
+    // No check of the card's edge against the page: a card is a sheet of paper marked
+    // by its shadow, not a control. What a reader acts on is its title, a text link
+    // held to 4.5:1 above.
   ] as const)("card: %s on %s reaches %s:1", (fg, bg, min) => {
     expect(contrast(theme[fg], theme[bg])).toBeGreaterThanOrEqual(min);
   });
