@@ -42,6 +42,7 @@ for (const [device, viewport] of Object.entries(viewports)) {
         await expect(home.main).toBeVisible();
         await expect(home.header.theme.button).toBeVisible();
         await expect(home.footer.nav).toBeVisible();
+        await expect(home.footer.instagram).toHaveAttribute("href", "https://www.instagram.com/underplotsociety/");
         await expectNoHorizontalScroll(page);
       });
     }
@@ -70,11 +71,12 @@ test.describe("keyboard", () => {
     ]);
     // Then the page content, the footer's links, and last the newsletter button.
     expect(order).toContain(`a: ${en.articles.all}`);
-    expect(order.slice(-6, -1)).toEqual([
+    expect(order.slice(-7, -1)).toEqual([
       `a: ${en.nav.articles}`,
       `a: ${en.nav.about}`,
       `a: ${en.footerNav.privacy}`,
       `a: ${en.footerNav.accessibility}`,
+      "a: Instagram",
       `a: ${en.newsletter.footer}`,
     ]);
     expect(order.at(-1)).toBe(last);

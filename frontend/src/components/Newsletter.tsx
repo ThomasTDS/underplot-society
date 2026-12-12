@@ -54,28 +54,13 @@ export async function NewsletterNote({ labels }: { labels: Labels }) {
   );
 }
 
-/** The footer's "follow" column; without a newsletter address there is nothing to follow yet. */
-export async function NewsletterFooterColumn({
-  heading,
-  labels,
-  headingClass,
-  listClass,
-}: {
-  heading: string;
-  labels: Labels;
-  headingClass: string;
-  listClass: string;
-}) {
+/** The newsletter's line in the footer's "follow" column; none without an address. */
+export async function NewsletterFooterLink({ labels }: { labels: Labels }) {
   const url = await newsletterUrl();
   if (!url) return null;
   return (
-    <div>
-      <h2 className={headingClass}>{heading}</h2>
-      <ul className={listClass}>
-        <li>
-          <a href={url}>{labels.footer}</a>
-        </li>
-      </ul>
-    </div>
+    <li>
+      <a href={url}>{labels.footer}</a>
+    </li>
   );
 }
