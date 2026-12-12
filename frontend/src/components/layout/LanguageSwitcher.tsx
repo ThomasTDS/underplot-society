@@ -67,6 +67,10 @@ export function LanguageLinks({
     <nav aria-label={label}>
       <details ref={menu} className={styles.language}>
         <summary className={styles.languageButton}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.globe}>
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5M12 3.5C9.6 5.8 8.4 8.6 8.4 12s1.2 6.2 3.6 8.5M5.2 7.5h13.6M5.2 16.5h13.6" />
+          </svg>
           {localeCodes[current]}
           <span className="visually-hidden" lang={htmlLang[current]}>
             {" "}

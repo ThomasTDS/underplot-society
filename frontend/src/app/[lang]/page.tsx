@@ -6,8 +6,7 @@ import { Suspense } from "react";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { Typed } from "@/components/typed/Typed";
-import { ApiStatus, ApiStatusPending, type ApiStatusLabels } from "@/components/ApiStatus";
-import { getApiStatus } from "@/lib/api-status";
+import { SystemStatus } from "@/components/SystemStatus";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages, type Messages } from "@/i18n/dictionaries";
 import { loadArticles } from "@/lib/content";
@@ -52,14 +51,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </Suspense>
       </section>
 
-      <section aria-labelledby="system-status">
-        <h2 id="system-status" className="visually-hidden">
-          {messages.status.heading}
-        </h2>
-        <Suspense fallback={<ApiStatusPending labels={messages.status} />}>
-          <LiveApiStatus labels={messages.status} />
-        </Suspense>
-      </section>
+      <Suspense fallback={null}>
+        <SystemStatus labels={messages.status} />
+      </Suspense>
     </div>
   );
 }
@@ -71,12 +65,4 @@ async function LatestArticles({ lang, labels }: { lang: Locale; labels: Messages
 
   // The newest article gets the "New" stamp for its first two weeks.
   return <ArticleList articles={result.data.items} lang={lang} labels={labels} stampNewest />;
-}
-
-async function LiveApiStatus({ labels }: { labels: ApiStatusLabels }) {
-  // Checked on every request, never at build time or from a cache.
-  await connection();
-  const status = await getApiStatus(process.env.API_BASE_URL);
-
-  return <ApiStatus status={status} labels={labels} />;
 }

@@ -46,7 +46,7 @@ Both stand-alone pages use the site's design tokens (`src/app/standalone-page.mo
 
 ## API status on the home page
 
-The home page checks `GET /api/health` on every request and shows the result in text:
+On staging and the local stack, the home page checks `GET /api/health` on every request and shows the result in text. It is for checking the servers, not for readers: the production site (`SITE_INDEXING=on`, not on localhost) leaves it out.
 
 | API response | Shown as |
 |---|---|
