@@ -16,6 +16,21 @@
   margin-bottom: 1.75rem;
 }
 
+/* A link on its own, not in a sentence: no underline needed to tell it apart. */
+.headingRow a {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.headingRow a::after {
+  content: " →" / "";
+}
+
+.headingRow a:hover {
+  text-decoration: underline;
+}
+
 .title {
   margin: 0;
   font-size: clamp(2rem, 3vw, 2.5rem);

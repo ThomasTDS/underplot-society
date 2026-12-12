@@ -93,4 +93,16 @@ test.describe("theme", () => {
     await page.goto("/en");
     await expectBackground(page, "dark");
   });
+
+  test("the theme button shows the saved choice before the app's scripts run", async ({ page }) => {
+    // Changing language reloads the page; the icon once showed "automatic" until the
+    // scripts loaded, then jumped to the moon.
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.route("**/_next/static/**/*.js", (route) => route.abort());
+
+    await page.goto("/en");
+    const button = page.getByRole("banner").getByRole("button");
+    await expect(button.locator('[data-icon="dark"]')).toBeVisible();
+    await expect(button.locator('[data-icon="system"]')).toBeHidden();
+  });
 });
