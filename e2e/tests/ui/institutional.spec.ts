@@ -49,7 +49,7 @@ for (const locale of locales) {
 test("the language switcher keeps the reader on the same page", async ({ page, site }) => {
   const privacy = site.institutional("pt-br", "privacy");
   await privacy.goto();
-  await privacy.header.languages.link("en").click();
+  await privacy.header.languages.choose("en");
   await expect(page).toHaveURL(/\/en\/privacy$/);
   await expect(privacy.h1).toHaveText(institutional.en.privacy.title);
 });

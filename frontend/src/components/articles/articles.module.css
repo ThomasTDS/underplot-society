@@ -4,7 +4,7 @@
   gap: var(--space-6);
   max-width: var(--layout-width);
   margin: 0 auto;
-  padding: var(--space-12) var(--space-6);
+  padding: var(--space-12) var(--gutter);
 }
 
 .pageTitle {
@@ -116,7 +116,7 @@
   gap: var(--space-4);
   max-width: var(--measure);
   margin: 0 auto;
-  padding: var(--space-12) var(--space-6);
+  padding: var(--space-12) var(--gutter);
 }
 
 .articleTitle {

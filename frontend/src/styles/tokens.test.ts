@@ -62,6 +62,22 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     },
   );
 
+  // The same in both themes today, but a theme may change them.
+  it.each([
+    ["color-header-text", "color-header", TEXT],
+    ["color-header-text", "color-header-hover", TEXT],
+    ["color-header-muted", "color-header", TEXT],
+    ["color-header-border", "color-header", NON_TEXT],
+    ["color-stamp", "color-header", NON_TEXT],
+    ["color-stamp", "color-header-hover", NON_TEXT],
+    ["color-stamp-text", "color-stamp", TEXT],
+    ["color-note-text", "color-note", TEXT],
+    ["color-note-button", "color-note", NON_TEXT],
+    ["color-note-button-text", "color-note-button", TEXT],
+  ] as const)("%s on %s reaches %s:1", (fg, bg, min) => {
+    expect(contrast(theme[fg], theme[bg])).toBeGreaterThanOrEqual(min);
+  });
+
   it("button text on the button reaches 4.5:1", () => {
     expect(contrast(theme["color-button-text"], theme["color-button"])).toBeGreaterThanOrEqual(TEXT);
   });

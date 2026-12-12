@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { htmlLang, isLocale, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
+import { NewsletterNote } from "@/components/Newsletter";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { baseMetadata } from "@/seo/metadata";
@@ -48,6 +50,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {children}
         </main>
         <SiteFooter lang={lang} messages={messages} />
+        <Suspense fallback={null}>
+          <NewsletterNote labels={messages.newsletter} />
+        </Suspense>
       </body>
     </html>
   );

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
-import { NewsletterSection } from "@/components/Newsletter";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { ApiStatus, ApiStatusPending, type ApiStatusLabels } from "@/components/ApiStatus";
 import { getApiStatus } from "@/lib/api-status";
@@ -39,30 +38,23 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const messages = getMessages(lang);
 
   return (
-    <div className={styles.main}>
+    // data-home: the header shows in full size on this page (SiteHeader.module.css).
+    <div className={styles.main} data-home>
       <PageViewCounter path={`/${lang}`} />
-      <h1 className={styles.title}>Underplot Society</h1>
-      {/* The motto stays in English in every language; screen readers must say so. */}
-      <p className={styles.tagline} lang={lang === "en" ? undefined : "en"}>
-        {messages.home.tagline}
-      </p>
-
-      <section aria-labelledby="latest-articles" className={styles.section}>
-        <h2 id="latest-articles" className={styles.heading}>
-          {messages.articles.latest}
-        </h2>
+      <section aria-labelledby="latest-articles">
+        <div className={styles.headingRow}>
+          <h1 id="latest-articles" className={styles.title}>
+            {messages.articles.latest}
+          </h1>
+          <Link href={`/${lang}/articles`}>{messages.articles.all}</Link>
+        </div>
         <Suspense fallback={<p>{messages.articles.loading}</p>}>
           <LatestArticles lang={lang} labels={messages.articles} />
         </Suspense>
-        <Link href={`/${lang}/articles`}>{messages.articles.all}</Link>
       </section>
 
-      <Suspense fallback={null}>
-        <NewsletterSection labels={messages.newsletter} />
-      </Suspense>
-
-      <section aria-labelledby="system-status" className={styles.section}>
-        <h2 id="system-status" className={styles.heading}>
+      <section aria-labelledby="system-status">
+        <h2 id="system-status" className="visually-hidden">
           {messages.status.heading}
         </h2>
         <Suspense fallback={<ApiStatusPending labels={messages.status} />}>
@@ -78,7 +70,7 @@ async function LatestArticles({ lang, labels }: { lang: Locale; labels: Messages
   const result = await loadArticles(lang, { perPage: 3 });
   if (result.kind !== "ok") return <ArticlesUnavailable labels={labels} />;
 
-  return <ArticleList articles={result.data.items} lang={lang} labels={labels} headingLevel={3} />;
+  return <ArticleList articles={result.data.items} lang={lang} labels={labels} />;
 }
 
 async function LiveApiStatus({ labels }: { labels: ApiStatusLabels }) {

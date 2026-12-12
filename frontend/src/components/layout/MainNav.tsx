@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
 import styles from "./SiteHeader.module.css";
 
-/** Only pages that exist are listed; each new section adds its link here. */
+/** Only pages that exist are listed; each new section adds its link here. The site's name links home. */
 type Props = { lang: Locale; labels: Messages["nav"] };
 
 export function MainNav(props: Props) {
@@ -17,18 +17,17 @@ export function MainNav(props: Props) {
 export function MainNavLinks({ lang, labels, pathname: rawPathname }: Props & { pathname: string | null }) {
   const pathname = rawPathname?.replace(/\/$/, "") ?? null;
   const links = [
-    { href: `/${lang}`, label: labels.home },
     { href: `/${lang}/articles`, label: labels.articles },
     { href: `/${lang}/about`, label: labels.about },
   ];
 
   // "page" on the page itself; "true" inside its section (an article under Articles).
   const current = (href: string) =>
-    pathname === href ? "page" : href !== `/${lang}` && pathname?.startsWith(`${href}/`) ? "true" : undefined;
+    pathname === href ? "page" : pathname?.startsWith(`${href}/`) ? "true" : undefined;
 
   return (
-    <nav aria-label={labels.label}>
-      <ul className={styles.list}>
+    <nav aria-label={labels.label} className={styles.nav}>
+      <ul className={styles.navList}>
         {links.map(({ href, label }) => (
           <li key={href}>
             <Link href={href} aria-current={current(href)} className={styles.navLink}>

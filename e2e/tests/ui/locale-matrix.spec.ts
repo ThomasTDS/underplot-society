@@ -58,7 +58,7 @@ test.describe("a choice in the switcher is remembered", () => {
 
     test(`choosing ${target} on a ${from} article`, async ({ page, site }) => {
       await site.article(from).goto(samples[from].slug);
-      await site.article(from).header.languages.link(target).click();
+      await site.article(from).header.languages.choose(target);
 
       await expect(page).toHaveURL(`/${target}/articles/${samples[target].slug}`);
       await expect(site.article(target).title).toHaveText(samples[target].title);
@@ -80,7 +80,7 @@ test.describe("an article missing in a language", () => {
       await article.goto(partialProbe[from]);
       await expect(article.header.languages.link(other)).toHaveAttribute("href", `/${other}/articles/${partialProbe[other]}`);
 
-      await article.header.languages.link("es").click();
+      await article.header.languages.choose("es");
       await expect(page).toHaveURL("/es/articles?unavailable=article");
       await expect(site.articles("es").notInLanguage).toBeVisible();
       await expect(site.articles("es").html).toHaveAttribute("lang", "es");
@@ -101,7 +101,7 @@ test("switching language on a missing article keeps its address", async ({ page,
   await site.notFound("en").openSettled(`/en/articles/${MISSING_ARTICLE}`);
   await expect(page).toHaveURL(`/en/articles/${MISSING_ARTICLE}`);
 
-  await site.any("en").header.languages.link("pt-br").click();
+  await site.any("en").header.languages.choose("pt-br");
   await expect(page).toHaveURL(`/pt-br/articles/${MISSING_ARTICLE}`);
   await expect(site.notFound("pt-br").heading).toBeVisible();
 });

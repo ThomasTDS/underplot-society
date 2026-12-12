@@ -11,7 +11,7 @@
 | Author | T.T.Ravenstone |
 | Tagline | *Beneath the Surface.* |
 | Colors | Obsidian `#111116`, Royal Purple `#5426A5`, Ancient Gold `#D9A441`, Ivory `#F5F3F7` |
-| Typefaces | Space Grotesk (headings), Inter (body) |
+| Typefaces | Fraunces (headings), Alegreya Sans (body). Until December 2026: Space Grotesk and Inter |
 | Symbol | A raven beneath a spinosaurus skull |
 
 ## Consequences

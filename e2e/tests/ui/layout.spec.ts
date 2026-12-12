@@ -19,8 +19,7 @@ async function focused(page: Page) {
   return page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
     if (!el || el === document.body) return "body";
-    const kind = el instanceof HTMLInputElement ? `radio:${el.value}` : el.tagName.toLowerCase();
-    return `${kind}: ${el.textContent?.trim() ?? ""}`.trim();
+    return `${el.tagName.toLowerCase()}: ${el.getAttribute("aria-label") ?? el.textContent?.trim() ?? ""}`;
   });
 }
 
@@ -37,7 +36,8 @@ for (const [device, viewport] of Object.entries(viewports)) {
         await expect(home.header.nav).toBeVisible();
         await expect(home.header.languages.root).toBeVisible();
         await expect(home.main).toBeVisible();
-        await expect(home.footer.theme.root).toBeVisible();
+        await expect(home.header.theme.button).toBeVisible();
+        await expect(home.footer.nav).toBeVisible();
         await expectNoHorizontalScroll(page);
       });
     }
@@ -48,31 +48,32 @@ test.describe("keyboard", () => {
   test("Tab reaches every control in reading order, starting with the skip link", async ({ page, site }) => {
     await site.home("en").goto();
 
-    // Tab through the whole page, until the footer's theme switcher.
+    // Tab through the whole page, until the newsletter button.
+    const last = `button: ${en.newsletter.heading}`;
     const order: string[] = [];
-    while (order.length < 50 && !order.at(-1)?.startsWith("radio:")) {
+    while (order.length < 50 && order.at(-1) !== last) {
       await page.keyboard.press("Tab");
       order.push(await focused(page));
     }
 
-    expect(order.slice(0, 8)).toEqual([
+    expect(order.slice(0, 6)).toEqual([
       `a: ${en.skipLink}`,
       "a: Underplot Society",
-      `a: ${en.nav.home}`,
+      `summary: EN ${localeNames.en}`,
+      `button: ${en.theme.legend}: ${en.theme.system}`,
       `a: ${en.nav.articles}`,
       `a: ${en.nav.about}`,
-      ...locales.map((l) => `a: ${localeNames[l]}`),
     ]);
-    // Then the page content, and last the theme switcher: the radio group is one
-    // Tab stop; arrow keys move inside it (see theme.spec.ts).
+    // Then the page content, the footer's links, and last the newsletter button.
     expect(order).toContain(`a: ${en.articles.all}`);
-    // The footer's links come right before the theme switcher.
-    expect(order.slice(-4, -1)).toEqual([
+    expect(order.slice(-6, -1)).toEqual([
+      `a: ${en.nav.articles}`,
+      `a: ${en.nav.about}`,
       `a: ${en.footerNav.privacy}`,
       `a: ${en.footerNav.accessibility}`,
       `a: ${en.newsletter.footer}`,
     ]);
-    expect(order.at(-1)).toBe("radio:system:");
+    expect(order.at(-1)).toBe(last);
     expect(order).not.toContain("body");
   });
 
@@ -93,7 +94,11 @@ test.describe("keyboard", () => {
   test("the language switcher works from the keyboard and is remembered", { tag: "@smoke" }, async ({ page, site }) => {
     const home = site.home("en");
     await home.goto();
-    await home.header.languages.link("pt-br").focus();
+    await home.header.languages.button.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(home.header.languages.link("pt-br")).toBeFocused();
     await page.keyboard.press("Enter");
 
     await expect(page).toHaveURL(/\/pt-br$/);

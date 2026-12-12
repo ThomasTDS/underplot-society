@@ -68,11 +68,10 @@ for (const { name, path } of pages) {
       // Links inside running text (a paragraph or a list item's sentence) are exempt;
       // everything else, navigation lists included, is checked.
       const small = await page
-        .locator("a, button, input, select, textarea, label:has(input)")
+        .locator("a, button, summary, input, select, textarea")
         .evaluateAll((els) =>
           els
             .filter((el) => !el.closest("p, li, [class*='prose']") || el.closest("nav, fieldset"))
-            .filter((el) => !el.matches("input[type=radio]")) // the label is the target
             .map((el) => ({ el, box: el.getBoundingClientRect() }))
             .filter(({ box }) => box.width > 0 && (box.width < 24 || box.height < 24))
             .map(({ el, box }) => `${el.outerHTML.slice(0, 70)} → ${Math.round(box.width)}×${Math.round(box.height)}`),
@@ -100,13 +99,12 @@ test("the focus indicator is visible on every control of the home page (2.4.7)",
     const focused = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
-      const target = el.matches("input[type=radio]") ? el.closest("label")! : el;
-      const style = getComputedStyle(target);
-      return { html: el.outerHTML.slice(0, 60), outline: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2 };
+      const style = getComputedStyle(el);
+      return { html: el.outerHTML.slice(0, 60), last: el.hasAttribute("popovertarget"), outline: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2 };
     });
     if (!focused) break;
     expect(focused.outline, focused.html).toBe(true);
-    if (focused.html.startsWith("<input")) break; // the theme switcher is the last stop
+    if (focused.last) break; // the newsletter button is the last stop
   }
 });
 

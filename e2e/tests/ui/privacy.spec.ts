@@ -36,7 +36,7 @@ for (const path of pages) {
 test("choosing a language sets only the locale cookie, for a year, readable by this site only", async ({ page, context, site }) => {
   const home = site.home("en");
   await home.goto();
-  await home.header.languages.link("es").click();
+  await home.header.languages.choose("es");
   await expect(page).toHaveURL(/\/es$/);
 
   const cookies = await context.cookies();

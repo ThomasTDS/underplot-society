@@ -36,7 +36,7 @@ Elsewhere:
 | 2.1.1 Keyboard, 2.4.1 Bypass blocks, 2.4.3 Focus order | [`e2e/tests/ui/layout.spec.ts`](../e2e/tests/ui/layout.spec.ts): the exact Tab order, and the skip link moving focus to the content |
 | 3.1.1 Language of page | `lang` on `<html>` for each language ([`e2e/tests/ui/locale-detection.spec.ts`](../e2e/tests/ui/locale-detection.spec.ts), [`seo.spec.ts`](../e2e/tests/ui/seo.spec.ts)) |
 | 2.4.2 Page titled | A distinct title for each page and language ([`seo.spec.ts`](../e2e/tests/ui/seo.spec.ts)) |
-| 4.1.2 Name, role, value | Components are tested with axe in unit tests. Theme and language controls use native radio buttons and links |
+| 4.1.2 Name, role, value | Components are tested with axe in unit tests. The theme button's name says the current choice; the language menu and the newsletter note are the browser's own `<details>` and popover |
 
 ## How the site meets the rest
 
@@ -44,7 +44,7 @@ Elsewhere:
 - **Links:** always underlined in text. Navigation marks the current page with `aria-current`.
 - **Status messages:** "unavailable" and the language fallback notice use `role="status"`.
 - **Errors:** when a page fails, focus moves to the error message, so keyboard and screen reader users land on it.
-- **Colour is never the only signal:** the API status is written in text, and the selected filter and theme are shown by colour and by `aria-current` or `checked`.
+- **Colour is never the only signal:** the API status is written in text, and the selected filter is also marked with `aria-current`, and the chosen theme by its icon and the button's name.
 - **No timing, no autoplay, no motion.**
 
 ## Left to people

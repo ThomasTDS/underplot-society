@@ -104,8 +104,8 @@ async function measure(browser, profile, path) {
   await page.waitForLoadState("networkidle");
 
   // Real interactions for INP: pick each theme, then move by keyboard.
-  const themes = page.getByRole("contentinfo").locator("label");
-  for (let i = 0; i < (await themes.count()); i++) await themes.nth(i).click();
+  const theme = page.getByRole("banner").getByRole("button");
+  for (let i = 0; i < 3; i++) await theme.click();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.waitForTimeout(500);

@@ -18,23 +18,26 @@ afterEach(() => {
 });
 
 describe("SiteHeader", () => {
-  it.each(locales)("links the wordmark and Home to the %s home page", (locale) => {
+  it.each(locales)("links the site name to the %s home page, and lists the sections", (locale) => {
     pathname.current = `/${locale}`;
     const messages = getMessages(locale);
     render(<SiteHeader lang={locale} messages={messages} />);
 
     expect(screen.getByRole("link", { name: "Underplot Society" }).getAttribute("href")).toBe(`/${locale}`);
     const nav = screen.getByRole("navigation", { name: messages.nav.label });
-    const home = within(nav).getByRole("link", { name: messages.nav.home });
-    expect(home.getAttribute("href")).toBe(`/${locale}`);
-    expect(home.getAttribute("aria-current")).toBe("page");
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("aria-current")])).toEqual([
+      [messages.nav.articles, `/${locale}/articles`, null],
+      [messages.nav.about, `/${locale}/about`, null],
+    ]);
   });
 
-  it("does not mark Home as current on another page", () => {
+  it("marks the section the page is in", () => {
     pathname.current = "/en/articles/some-slug";
     render(<SiteHeader lang="en" messages={getMessages("en")} />);
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false);
+    expect(within(nav).getByRole("link", { name: "Articles" }).getAttribute("aria-current")).toBe("true");
+    expect(within(nav).getByRole("link", { name: "About" }).hasAttribute("aria-current")).toBe(false);
   });
 
   it("offers the same page in every language, each name in its own language", () => {
@@ -42,7 +45,7 @@ describe("SiteHeader", () => {
     render(<SiteHeader lang="pt-br" messages={getMessages("pt-br")} />);
     const nav = screen.getByRole("navigation", { name: "Idioma" });
 
-    const links = within(nav).getAllByRole("link");
+    const links = within(nav).getAllByRole("link", { hidden: true });
     expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("lang")])).toEqual([
       ["English", "/en/articles/some-slug", "en"],
       ["Português", "/pt-br/articles/some-slug", "pt-BR"],
@@ -53,11 +56,28 @@ describe("SiteHeader", () => {
 
   it("remembers the chosen language in the locale cookie", () => {
     render(<SiteHeader lang="en" messages={getMessages("en")} />);
-    const link = within(screen.getByRole("navigation", { name: "Language" })).getByRole("link", { name: "Español" });
+    const link = within(screen.getByRole("navigation", { name: "Language" })).getByRole("link", { name: "Español", hidden: true });
     link.addEventListener("click", (event) => event.preventDefault()); // jsdom cannot navigate
 
     fireEvent.click(link);
     expect(document.cookie).toContain("locale=es");
+  });
+
+  it("closes the language menu with Esc, back on its button, and with a click elsewhere", () => {
+    render(<SiteHeader lang="en" messages={getMessages("en")} />);
+    const menu = screen.getByRole("navigation", { name: "Language" }).querySelector("details")!;
+
+    menu.open = true;
+    within(menu).getByRole("link", { name: "Español" }).focus();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(menu.querySelector("summary"));
+
+    menu.open = true;
+    fireEvent.pointerDown(menu.querySelector("summary")!);
+    expect(menu.open).toBe(true);
+    fireEvent.pointerDown(document.body);
+    expect(menu.open).toBe(false);
   });
 
   it("has no detectable accessibility problems", async () => {
