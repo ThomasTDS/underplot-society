@@ -22,6 +22,13 @@ async function flush(ms: number) {
   });
 }
 
+/** The text a screen reader gets: everything outside aria-hidden. */
+function spoken(el: Element) {
+  const copy = el.cloneNode(true) as Element;
+  copy.querySelectorAll("[aria-hidden]").forEach((n) => n.remove());
+  return copy.textContent;
+}
+
 describe("Typed", () => {
   it("keeps the whole text in place and in its name while it types, then shows it plainly", async () => {
     render(<Typed as="h1" text="Monster Rancher" />);
@@ -29,7 +36,7 @@ describe("Typed", () => {
     expect(document.documentElement.classList.contains("typing")).toBe(true);
     await flush(40);
     expect(heading.hasAttribute("data-typing")).toBe(true);
-    expect(heading.textContent).toBe("Monster Rancher");
+    expect(spoken(heading)).toBe("Monster Rancher");
     expect(screen.getByRole("heading", { name: "Monster Rancher" })).toBe(heading);
 
     await flush(5000);
@@ -51,13 +58,31 @@ describe("Typed", () => {
     await flush(40);
     expect(screen.getByRole("link", { name: "Underplot Society" }).hasAttribute("data-typing")).toBe(true);
     // Waiting for its turn, the paragraph is whole (globals.css only makes it transparent).
-    expect(screen.getByText("Beneath the Surface.").tagName).toBe("P");
+    const motto = screen.getByText("Beneath the Surface.").closest("p")!;
+    expect(motto.textContent).toBe("Beneath the Surface.");
     await flush(1600);
-    const motto = screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "Beneath the Surface.");
     expect(motto.hasAttribute("data-typing")).toBe(true);
+    expect(spoken(motto)).toBe("Beneath the Surface.");
     await flush(5000);
-    expect(screen.getByText("Beneath the Surface.").tagName).toBe("P");
+    expect(motto.hasAttribute("data-typing")).toBe(false);
+    expect(motto.textContent).toBe("Beneath the Surface.");
     delete document.body.dataset.home;
+  });
+
+  it("types a title that arrives while another types, and keeps the first one shown", async () => {
+    render(<Typed as="p" text="Beneath the Surface." />);
+    await flush(100);
+    const first = screen.getByText("Beneath the Surface.").closest("p")!;
+    expect(first.hasAttribute("data-typing")).toBe(true);
+
+    // The page streams in after the header: its title registers later.
+    render(<Typed as="h1" text="Latest articles" order={2} />);
+    const late = screen.getByRole("heading", { level: 1 });
+    await flush(5000);
+    // Only a title that was typed is marked done; one turned away is just shown.
+    expect(first.hasAttribute("data-typed-done")).toBe(true);
+    expect(late.hasAttribute("data-typed-done")).toBe(true);
+    expect(localStorage.getItem(pageKey("/en/articles/x"))).toBe("1");
   });
 
   it("does not type a page already seen", () => {
