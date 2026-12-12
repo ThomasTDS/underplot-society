@@ -11,7 +11,7 @@ export class HomePage extends SitePage {
   readonly apiStatus: Locator;
   readonly latest: Locator;
   readonly allArticles: Locator;
-  /** The raven button, and the note it opens. */
+  /** The skull button, and the note it opens. */
   readonly newsletterButton: Locator;
   readonly newsletter: Locator;
   readonly subscribe: Locator;

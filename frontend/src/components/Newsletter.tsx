@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import raven from "@/assets/raven.webp";
+import skull from "@/assets/skull.webp";
 import type { Messages } from "@/i18n/dictionaries";
 import { newsletterUrlFrom } from "@/lib/newsletter";
 import styles from "./Newsletter.module.css";
@@ -14,7 +14,7 @@ async function newsletterUrl() {
 }
 
 /**
- * The raven at the bottom of every page: a button that opens a note about the
+ * The skull at the bottom of every page: a button that opens a note about the
  * newsletter. The browser's own popover does the work, so it needs no script, closes
  * with Esc or a click elsewhere, and gives the focus back to the button.
  *
@@ -28,9 +28,9 @@ export async function NewsletterNote({ labels }: { labels: Labels }) {
 
   return (
     <>
-      <button type="button" popoverTarget={NOTE_ID} aria-label={labels.heading} title={labels.heading} className={styles.raven}>
+      <button type="button" popoverTarget={NOTE_ID} aria-label={labels.heading} title={labels.heading} className={styles.button}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={raven.src} alt="" width={raven.width} height={raven.height} className={styles.ravenImage} />
+        <img src={skull.src} alt="" width={skull.width} height={skull.height} className={styles.icon} />
       </button>
       <section id={NOTE_ID} popover="auto" aria-labelledby="newsletter" className={styles.note}>
         <h2 id="newsletter" className={styles.heading}>

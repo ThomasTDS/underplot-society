@@ -9,7 +9,7 @@ import { locales } from "../../support/locales";
 const SUBSTACK = "https://underplot-example.substack.com/";
 
 for (const locale of locales) {
-  test(`the raven button and the footer link to the newsletter on Substack (${locale})`, async ({ page, site }) => {
+  test(`the skull button and the footer link to the newsletter on Substack (${locale})`, async ({ page, site }) => {
     const home = site.home(locale);
     await home.goto();
 
