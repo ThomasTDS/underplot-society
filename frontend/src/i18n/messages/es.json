@@ -70,8 +70,7 @@
     "accessibility": "Accesibilidad"
   },
   "pages": {
-    "draft": "Borrador: este texto todavía está en revisión.",
-    "updated": "Actualizado el {date}"
+    "draft": "Borrador: este texto todavía está en revisión."
   },
   "error": {
     "title": "Algo salió mal",

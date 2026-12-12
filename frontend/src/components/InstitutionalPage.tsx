@@ -5,7 +5,6 @@ import { getInstitutionalPage, institutionalPath, type InstitutionalPageKey } fr
 import type { Block, Inline } from "@/content/pages/types";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
-import { formatDate } from "@/i18n/format";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 import { PageViewCounter } from "./PageViewCounter";
@@ -30,18 +29,12 @@ export async function institutionalMetadata(lang: string, key: InstitutionalPage
 export function InstitutionalPage({ lang, page: key }: { lang: Locale; page: InstitutionalPageKey }) {
   const page = getInstitutionalPage(lang, key);
   const labels = getMessages(lang).pages;
-  const [updatedBefore, updatedAfter = ""] = labels.updated.split("{date}");
 
   return (
     <article className={styles.page} data-page={key}>
       <PageViewCounter path={`/${lang}${institutionalPath[key]}`} />
       <header className={styles.header}>
         <h1 className={styles.title}>{page.title}</h1>
-        <p className={styles.meta}>
-          {updatedBefore}
-          <time dateTime={page.updated}>{formatDate(page.updated, lang)}</time>
-          {updatedAfter}
-        </p>
         {page.draft && (
           <p className={styles.draft} role="note">
             {labels.draft}

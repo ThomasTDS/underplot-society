@@ -29,7 +29,7 @@ export const pages: InstitutionalPages = {
       {
         heading: "O que você encontra aqui",
         blocks: [
-          "Artigos sobre como os jogos são feitos e vendidos, área por área:",
+          "Artigos sobre como os jogos são feitos e vendidos, em videogames, jogos de cartas e RPG de mesa, área por área:",
           {
             list: [
               "desenvolvimento, design e garantia de qualidade (QA);",
@@ -43,7 +43,7 @@ export const pages: InstitutionalPages = {
       {
         heading: "Quem escreve",
         blocks: [
-          "T.T.Ravenstone. Este próprio site é construído em público: o código é aberto e cada decisão fica registrada.",
+          "T.T.Ravenstone.",
         ],
       },
       {

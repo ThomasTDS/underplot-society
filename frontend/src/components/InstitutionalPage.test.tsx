@@ -53,10 +53,9 @@ describe("InstitutionalPage text", () => {
     expect(english).toEqual(["Underplot Society", "Underplot", "Beneath the Surface"]);
   });
 
-  it("shows the date of the last change in the reader's language", () => {
+  it("shows no date", () => {
     const { container } = render(<InstitutionalPage lang="pt-br" page="about" />);
-    const time = container.querySelector("time");
-    expect(time?.getAttribute("dateTime")).toBe("2026-12-01");
-    expect(time?.parentElement?.textContent).toBe("Atualizado em 1 de dezembro de 2026");
+    expect(container.querySelector("time")).toBeNull();
+    expect(container.textContent).not.toMatch(/Atualizado/);
   });
 });
