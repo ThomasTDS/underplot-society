@@ -33,9 +33,14 @@ export function ThemeSwitcher({ labels }: { labels: ThemeLabels }) {
 
   return (
     <button type="button" className={styles.button} aria-label={name} title={name} onClick={() => setThemeChoice(next)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
-        {icons[choice]}
-      </svg>
+      {/* All three are drawn; CSS shows the one for the saved theme, which the head
+          script marks on <html> before the first paint. React only knows it after
+          hydration, so picking the icon here made it flash on every page load. */}
+      {themeChoices.map((option) => (
+        <svg key={option} viewBox="0 0 24 24" aria-hidden="true" className={styles.icon} data-icon={option}>
+          {icons[option]}
+        </svg>
+      ))}
     </button>
   );
 }
