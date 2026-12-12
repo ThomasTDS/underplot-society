@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/articles/ArticleBody";
-import { ArticleMeta } from "@/components/articles/ArticleCard";
+import Link from "next/link";
+import { ArticleMeta, CoverImage } from "@/components/articles/ArticleCard";
 import { ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { LanguageAlternates } from "@/components/articles/LanguageAlternates";
 import styles from "@/components/articles/articles.module.css";
 import { articleAlternates } from "@/i18n/article-alternates";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages, type Messages } from "@/i18n/dictionaries";
-import { loadArticle } from "@/lib/content";
+import { loadArticle, loadArticles } from "@/lib/content";
+import type { ArticleSummary } from "@/lib/content-api";
+import { Typed } from "@/components/typed/Typed";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { baseMetadata, pageAlternates } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
@@ -59,7 +62,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/article
 }
 
 async function ArticleContent({ lang, slug, labels }: { lang: Locale; slug: string; labels: Messages["articles"] }) {
-  const result = await loadArticle(lang, slug);
+  const [result, latest] = await Promise.all([loadArticle(lang, slug), loadArticles(lang, { perPage: 3 })]);
   if (result.kind === "not-found") notFound();
   if (result.kind === "error") {
     return (
@@ -71,27 +74,39 @@ async function ArticleContent({ lang, slug, labels }: { lang: Locale; slug: stri
 
   const article = result.data;
   const alternates = articleAlternates(article.translations);
+  // Two other recent articles to go on with; none if the list cannot be read.
+  const others = latest.kind === "ok" ? latest.data.items.filter((a) => a.slug !== article.slug).slice(0, 2) : [];
 
   return (
-    <article className={styles.article}>
-      {/* Only an article that exists is counted. */}
-      <PageViewCounter path={`/${lang}/articles/${slug}`} />
-      <LanguageAlternates paths={alternates} />
-      <h1 className={styles.articleTitle}>{article.title}</h1>
-      <ArticleMeta article={article} lang={lang} labels={labels} />
-      {article.summary && <p className={styles.lead}>{article.summary}</p>}
-      {article.cover && (
-        // A plain <img>: covers are already resized WebP files from the backend.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={article.cover.url}
-          alt={article.cover.alt}
-          width={article.cover.width}
-          height={article.cover.height}
-          className={styles.cover}
-        />
-      )}
-      <ArticleBody html={article.bodyHtml} />
-    </article>
+    <div className={styles.article}>
+      <article>
+        {/* Only an article that exists is counted. */}
+        <PageViewCounter path={`/${lang}/articles/${slug}`} />
+        <LanguageAlternates paths={alternates} />
+        <header className={styles.opening}>
+          <div>
+            <Typed as="h1" className={styles.articleTitle} text={article.title} speed={40} />
+            {article.summary && <p className={styles.lead}>{article.summary}</p>}
+            <ArticleMeta article={article} lang={lang} labels={labels} />
+          </div>
+          {article.cover && <CoverImage cover={article.cover} className={styles.openingCover} />}
+        </header>
+        <ArticleBody html={article.bodyHtml} />
+      </article>
+      {others.length > 0 && <MoreArticles articles={others} lang={lang} labels={labels} />}
+    </div>
+  );
+}
+
+function MoreArticles({ articles, lang, labels }: { articles: ArticleSummary[]; lang: Locale; labels: Messages["articles"] }) {
+  return (
+    <nav aria-label={labels.more} className={styles.more}>
+      {articles.map((other) => (
+        <Link key={other.slug} href={`/${lang}/articles/${other.slug}`} className={styles.moreLink}>
+          {other.area && <span className={styles.moreArea}>{other.area.name}</span>}
+          <span className={styles.moreTitle}>{other.title}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }

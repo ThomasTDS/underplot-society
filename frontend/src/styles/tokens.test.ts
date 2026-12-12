@@ -78,6 +78,24 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     expect(contrast(theme[fg], theme[bg])).toBeGreaterThanOrEqual(min);
   });
 
+  it.each([
+    ["color-card-text", "color-card", TEXT],
+    ["color-card-muted", "color-card", TEXT],
+    ["color-card-label", "color-card", TEXT],
+    ["color-cover-text", "color-cover", TEXT],
+    ["color-card-border", "color-bg", NON_TEXT],
+  ] as const)("card: %s on %s reaches %s:1", (fg, bg, min) => {
+    expect(contrast(theme[fg], theme[bg])).toBeGreaterThanOrEqual(min);
+  });
+
+  it("the gold stamp stands out from the card by its fill or its dark edge (3:1)", () => {
+    const edge = Math.max(
+      contrast(theme["color-stamp"], theme["color-card"]),
+      contrast(theme["color-stamp-text"], theme["color-card"]),
+    );
+    expect(edge).toBeGreaterThanOrEqual(NON_TEXT);
+  });
+
   it("button text on the button reaches 4.5:1", () => {
     expect(contrast(theme["color-button-text"], theme["color-button"])).toBeGreaterThanOrEqual(TEXT);
   });

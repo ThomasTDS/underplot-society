@@ -113,7 +113,11 @@ The header and footer wrap instead of collapsing into a menu, so every control s
 |---|---|---|
 | Home | `/{lang}` | The 3 latest articles |
 | List | `/{lang}/articles` | Area filter (`?area=`) and pages (`?page=`), both plain links |
-| Article | `/{lang}/articles/{slug}` | The language switcher goes to the article's own slug in each language. A language the article is not published in goes to that language's list, which says why (`?unavailable=article`) |
+| Article | `/{lang}/articles/{slug}` | The language switcher goes to the article's own slug in each language. A language the article is not published in goes to that language's list, which says why (`?unavailable=article`). Ends with links to two other articles |
+
+**Cards.** Each card shows the cover (a hatched placeholder when there is none), the area and date, the title, the summary and "Read the article". The title link covers the whole card. On the home page, an article published in the last 14 days gets a "New" stamp. The cards in a row line up by subgrid, so titles and summaries start at the same height. The cover is decorative in a card, because the title says the same.
+
+**Typewriter.** On a first visit, page titles are typed out ([`src/components/typed/`](src/components/typed/)). A script in `<head>` adds `typing` to `<html>` before the first paint, unless the reader prefers reduced motion or has seen the page (localStorage key `typed:` plus the path without the language). Titles type in order, after the fonts load. A click or key press shows everything. The letters still to come are transparent, so screen readers and search engines always get the whole text. If the script fails, CSS shows the titles after 5 seconds.
 
 Content comes from the API at request time ([`src/lib/content-api.ts`](src/lib/content-api.ts), server only). Every response is checked against the expected shape; anything else shows "unavailable" instead of the content. A cover image only gets an `http(s)` address.
 

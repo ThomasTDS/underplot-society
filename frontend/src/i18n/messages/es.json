@@ -46,7 +46,10 @@
     "previous": "Página anterior",
     "next": "Página siguiente",
     "pageOf": "Página {page} de {total}",
-    "notInLanguage": "Este artículo no está disponible en español. Aquí están los demás artículos."
+    "notInLanguage": "Este artículo no está disponible en español. Aquí están los demás artículos.",
+    "read": "Leer el artículo",
+    "new": "Nuevo",
+    "more": "Otros artículos"
   },
   "newsletter": {
     "heading": "Boletín",
