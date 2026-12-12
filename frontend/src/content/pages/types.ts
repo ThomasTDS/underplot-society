@@ -18,7 +18,7 @@ export type InstitutionalPage = {
   description: string;
   /** Text still to be reviewed or written by the author: the page says so. */
   draft: boolean;
-  /** ISO date of the last change to the text. */
+  /** ISO date of the last change to the text: for the sitemap only, not shown on the page. */
   updated: string;
   /** Opening paragraphs, before the first heading. */
   intro: Block[];

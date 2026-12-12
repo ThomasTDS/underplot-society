@@ -8,7 +8,7 @@ import { LanguageLinks, LanguageSwitcher } from "./LanguageSwitcher";
 import { MainNav, MainNavLinks } from "./MainNav";
 import styles from "./SiteHeader.module.css";
 
-/** Tall on the home page, compact everywhere else (see SiteHeader.module.css). */
+/** The same size on every page (see SiteHeader.module.css). */
 export function SiteHeader({ lang, messages }: { lang: Locale; messages: Messages }) {
   return (
     <header className={styles.header}>

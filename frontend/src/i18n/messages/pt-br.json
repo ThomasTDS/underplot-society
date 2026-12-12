@@ -70,8 +70,7 @@
     "accessibility": "Acessibilidade"
   },
   "pages": {
-    "draft": "Rascunho: este texto ainda está em revisão.",
-    "updated": "Atualizado em {date}"
+    "draft": "Rascunho: este texto ainda está em revisão."
   },
   "error": {
     "title": "Algo deu errado",

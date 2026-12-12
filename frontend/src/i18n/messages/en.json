@@ -70,8 +70,7 @@
     "accessibility": "Accessibility"
   },
   "pages": {
-    "draft": "Draft: this text is still being reviewed.",
-    "updated": "Last updated on {date}"
+    "draft": "Draft: this text is still being reviewed."
   },
   "error": {
     "title": "Something went wrong",
