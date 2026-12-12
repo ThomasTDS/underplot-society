@@ -48,7 +48,7 @@ export type Typist = {
   run: (skip: () => boolean) => Promise<void>;
 };
 
-let queue: Typist[] = [];
+const queue: Typist[] = [];
 let scheduled = false;
 let skipping = false;
 
@@ -56,20 +56,25 @@ function finish() {
   skipping = true;
 }
 
-/** Joins the page's sequence; all titles registered in the same frame type in order. */
+/**
+ * Joins the page's sequence, which types in order. A title that hydrates later (the
+ * page streams in after the header) still joins while the others type. The page counts
+ * as seen only at the end, so a late title is not turned away by shouldType.
+ */
 export function enqueue(typist: Typist, pathname: string) {
   queue.push(typist);
   if (scheduled) return;
   scheduled = true;
   requestAnimationFrame(async () => {
-    markTyped(pathname);
     skipping = false;
     addEventListener("pointerdown", finish);
     addEventListener("keydown", finish);
     await document.fonts?.ready;
-    const run = queue.sort((a, b) => a.order - b.order);
-    queue = [];
-    for (const typist of run) await typist.run(() => skipping);
+    while (queue.length > 0) {
+      queue.sort((a, b) => a.order - b.order);
+      await queue.shift()!.run(() => skipping);
+    }
+    markTyped(pathname);
     removeEventListener("pointerdown", finish);
     removeEventListener("keydown", finish);
     // One frame for the last title to show plainly before the page counts as settled.

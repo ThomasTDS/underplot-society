@@ -1,3 +1,4 @@
+import { samples } from "../../support/content";
 import { expect, test } from "../../support/fixtures";
 
 /**
@@ -15,6 +16,10 @@ test("the home page types its titles on a first visit, and not on the next", asy
   await expect(home.heading).toHaveAccessibleName(home.text.articles.latest);
   await expect(page.locator("[data-typing]").first()).toBeAttached();
 
+  // The heading types last; by then the name and motto above it are back in view.
+  await expect(home.heading).toHaveAttribute("data-typing", { timeout: 10_000 });
+  for (const done of await page.locator('[data-typed="home"]').all()) await expect(done).toHaveCSS("opacity", "1");
+
   await expect(page.locator("html")).not.toHaveClass(/typing/, { timeout: 10_000 });
   await expect(page.locator("[data-typing]")).toHaveCount(0);
   await expect(home.heading).toHaveText(home.text.articles.latest);
@@ -22,6 +27,23 @@ test("the home page types its titles on a first visit, and not on the next", asy
   await page.reload();
   await expect(page.locator("html")).not.toHaveClass(/typing/);
   await expect(page.locator("[data-typing]")).toHaveCount(0);
+});
+
+test("typing a title moves nothing on the page", async ({ page, site }) => {
+  // Chrome counts a letter that moves as a layout shift even when it is transparent,
+  // which once cost an article page 0.12 of CLS on its first visit.
+  await page.addInitScript(() => {
+    const w = window as unknown as { shift: number };
+    w.shift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as unknown as { value: number }[]) w.shift += entry.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  const article = site.article("en");
+  await article.goto(samples.en.slug);
+  await expect(article.title).toHaveAttribute("data-typing");
+  await expect(page.locator("html")).not.toHaveClass(/typing/, { timeout: 10_000 });
+  expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.01);
 });
 
 test("a key finishes it at once", async ({ page, site }) => {

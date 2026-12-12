@@ -51,8 +51,8 @@ a {
 /* First visit: the titles that will be typed (components/typed) stay transparent until
    their turn; screen readers still have them. If the script never runs, they show
    after a few seconds anyway. */
-.typing [data-typed="page"]:not([data-typing]),
-.typing body:has([data-home]) [data-typed="home"]:not([data-typing]) {
+.typing [data-typed="page"]:not([data-typing], [data-typed-done]),
+.typing body:has([data-home]) [data-typed="home"]:not([data-typing], [data-typed-done]) {
   opacity: 0;
   animation: typed-fallback 0s 5s forwards;
 }

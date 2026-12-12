@@ -21,11 +21,13 @@ type Props = {
   lang?: string;
 };
 
-/** A title written letter by letter the first time a reader opens the page (see typed.ts). */
+/** A title written letter by letter the first time a reader opens the page (see typewriter.ts). */
 export function Typed({ as = "span", href, text, order = 0, speed = 32, scope = "page", className, id, lang }: Props) {
   // How many letters show; null when the whole text is shown as usual.
   const [shown, setShown] = useState<number | null>(null);
   const [blink, setBlink] = useState(false);
+  // Once typed, a title stays shown while the others still wait for their turn.
+  const [done, setDone] = useState(false);
   const started = useRef(false);
 
   // Before paint: on a client-side navigation the head script has not run, so the same
@@ -51,6 +53,7 @@ export function Typed({ as = "span", href, text, order = 0, speed = 32, scope = 
           setBlink(true);
           await pause(170, skip);
           setShown(null);
+          setDone(true);
         },
       },
       pathname,
@@ -58,18 +61,24 @@ export function Typed({ as = "span", href, text, order = 0, speed = 32, scope = 
   }, [order, scope, speed, text]);
 
   const typing = shown !== null;
-  // The letters still to come are only transparent: the whole text stays in place, in
-  // the element's name and for screen readers.
-  const content = typing ? (
-    <>
-      {text.slice(0, shown)}
-      <span className={blink ? `${styles.cursor} ${styles.blink}` : styles.cursor} aria-hidden="true" />
-      <span className={styles.rest}>{text.slice(shown)}</span>
-    </>
-  ) : (
-    text
+  // Two layers in one grid cell, so both break their lines alike. The whole text never
+  // moves: it is the element's name and what screen readers get, and it is only
+  // transparent while typing. Over it, hidden from screen readers, the letters typed so
+  // far, then the rest hidden by visibility: an unpainted letter that moves is not a
+  // layout shift, while a transparent one is.
+  const content = (
+    <span className={styles.stack}>
+      <span className={typing ? styles.waiting : undefined}>{text}</span>
+      {typing && (
+        <span aria-hidden="true">
+          {text.slice(0, shown)}
+          <span className={blink ? `${styles.cursor} ${styles.blink}` : styles.cursor} />
+          <span className={styles.later}>{text.slice(shown)}</span>
+        </span>
+      )}
+    </span>
   );
-  const props = { className, id, lang, "data-typed": scope, "data-typing": typing ? "" : undefined };
+  const props = { className, id, lang, "data-typed": scope, "data-typing": typing ? "" : undefined, "data-typed-done": done ? "" : undefined };
 
   if (href !== undefined) {
     return (
