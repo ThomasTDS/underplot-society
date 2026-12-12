@@ -29,9 +29,14 @@ test("the home page types its titles on a first visit, and not on the next", asy
   await expect(page.locator("[data-typing]")).toHaveCount(0);
 });
 
-test("typing a title moves nothing on the page", async ({ page, site }) => {
+test("typing a title moves nothing on the page, even on a slow load", async ({ page, site }) => {
   // Chrome counts a letter that moves as a layout shift even when it is transparent,
-  // which once cost an article page 0.12 of CLS on its first visit.
+  // which once cost an article page 0.12 of CLS on its first visit. On a slow load the
+  // page also streams in after the footer: a footer in view would then be pushed down.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 100_000 });
   await page.addInitScript(() => {
     const w = window as unknown as { shift: number };
     w.shift = 0;
@@ -41,8 +46,8 @@ test("typing a title moves nothing on the page", async ({ page, site }) => {
   });
   const article = site.article("en");
   await article.goto(samples.en.slug);
-  await expect(article.title).toHaveAttribute("data-typing");
-  await expect(page.locator("html")).not.toHaveClass(/typing/, { timeout: 10_000 });
+  await expect(article.title).toHaveAttribute("data-typing", { timeout: 15_000 });
+  await expect(page.locator("html")).not.toHaveClass(/typing/, { timeout: 15_000 });
   expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.01);
 });
 

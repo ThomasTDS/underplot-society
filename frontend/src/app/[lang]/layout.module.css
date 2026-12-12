@@ -5,8 +5,12 @@
   min-height: 100dvh;
 }
 
+/* At least a screen tall, so the footer starts below the fold. While a page streams
+   in, main is empty for a moment; a footer in view would then be pushed down, and that
+   is a layout shift (0.13 CLS on a slow article load). Out of view it does not count. */
 .content {
   flex: 1;
+  min-height: 100svh;
 }
 
 /* Focus moved here by the skip link: a container, not a control, so no ring. */
