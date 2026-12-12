@@ -49,7 +49,10 @@
     "notInLanguage": "Este artigo não está disponível em português. Veja os outros artigos.",
     "read": "Ler o artigo",
     "new": "Novo",
-    "more": "Outros artigos"
+    "more": "Outros artigos",
+    "number": "Artigo número",
+    "numberSign": "Nº",
+    "facts": "Ficha"
   },
   "newsletter": {
     "heading": "Newsletter",

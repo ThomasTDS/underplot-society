@@ -7,6 +7,9 @@ import { expect, test } from "../../support/fixtures";
  * from the start.
  */
 
+// The other tests run with reduced motion (playwright.config.ts); these need the effect.
+test.use({ reducedMotion: "no-preference" });
+
 test("the home page types its titles on a first visit, and not on the next", async ({ page, site }) => {
   const home = site.home("en");
   await home.goto();

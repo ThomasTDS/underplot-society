@@ -24,6 +24,22 @@ for (const locale of locales) {
       await expect(list.titles).toHaveText([sample.areaTitle]);
     });
 
+    test("cards and the article show the article's number and fact sheet", async ({ site }) => {
+      const list = site.articles(locale);
+      await list.goto();
+      const card = list.card(sample.title);
+      // "Nº 003" is read as words: the number label, then three digits.
+      await expect(card.getByText(new RegExp(`^${list.text.articles.number}\\s*\\S+\\s*\\d{3}$`))).toBeVisible();
+      await expect(card.getByRole("term").first()).toHaveText(sample.fact.label);
+      await expect(card.getByRole("definition").first()).toHaveText(sample.fact.value);
+
+      const article = site.article(locale);
+      await article.goto(sample.slug);
+      // The sheet beside the text ends with the article's area.
+      await expect(article.factSheet.getByRole("term").first()).toHaveText(sample.fact.label);
+      await expect(article.factSheet.getByRole("term").last()).toHaveText(list.text.articles.area);
+    });
+
     test("an article opens with its formatted body, and the switcher follows its translations", { tag: "@smoke" }, async ({ site }) => {
       await site.articles(locale).goto();
       await site.articles(locale).articleLink(sample.title).click();
@@ -31,7 +47,8 @@ for (const locale of locales) {
       const article = site.article(locale);
       await expect(article.page).toHaveURL(`/${locale}/articles/${sample.slug}`);
       await expect(article.title).toHaveText(sample.title);
-      await expect(article.article.getByRole("heading", { level: 2 })).toBeVisible();
+      // A heading of the body, not the fact sheet's.
+      await expect(article.article.getByRole("heading", { level: 2 }).filter({ hasNotText: article.text.articles.facts }).first()).toBeVisible();
       await expect(article.article.locator("blockquote")).toBeVisible();
       await expect(article.published).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T/);
 

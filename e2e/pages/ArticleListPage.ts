@@ -30,6 +30,11 @@ export class ArticleListPage extends SitePage {
     return this.filter.getByRole("link", { name });
   }
 
+  /** The card of the article with this title. */
+  card(title: string): Locator {
+    return this.main.getByRole("article").filter({ has: this.page.getByRole("heading", { name: title }) });
+  }
+
   articleLink(title: string): Locator {
     return this.page.getByRole("link", { name: title });
   }

@@ -7,9 +7,9 @@ import { locales, type Locale } from "./locales";
 
 /** SampleContentSeeder: an article in every language, and an area with one article. */
 export const samples = {
-  en: { slug: "sample-reading-the-fine-print", title: "Sample: reading the fine print of the tools we use", area: "Culture", areaSlug: "culture", areaTitle: "Sample: stories beneath the surface" },
-  "pt-br": { slug: "exemplo-lendo-as-letras-miudas", title: "Exemplo: lendo as letras miúdas das ferramentas que usamos", area: "Cultura", areaSlug: "cultura", areaTitle: "Exemplo: histórias sob a superfície" },
-  es: { slug: "ejemplo-leyendo-la-letra-pequena", title: "Ejemplo: leyendo la letra pequeña de las herramientas que usamos", area: "Cultura", areaSlug: "cultura", areaTitle: "Ejemplo: historias bajo la superficie" },
+  en: { slug: "sample-reading-the-fine-print", title: "Sample: reading the fine print of the tools we use", area: "Culture", areaSlug: "culture", areaTitle: "Sample: stories beneath the surface", fact: { label: "Topic", value: "Terms of service" } },
+  "pt-br": { slug: "exemplo-lendo-as-letras-miudas", title: "Exemplo: lendo as letras miúdas das ferramentas que usamos", area: "Cultura", areaSlug: "cultura", areaTitle: "Exemplo: histórias sob a superfície", fact: { label: "Tema", value: "Termos de uso" } },
+  es: { slug: "ejemplo-leyendo-la-letra-pequena", title: "Ejemplo: leyendo la letra pequeña de las herramientas que usamos", area: "Cultura", areaSlug: "cultura", areaTitle: "Ejemplo: historias bajo la superficie", fact: { label: "Tema", value: "Términos de uso" } },
 } as const satisfies Record<Locale, unknown>;
 
 /** XssProbeSeeder: an article made of script attempts, the same slug in every language. */

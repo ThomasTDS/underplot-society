@@ -11,6 +11,7 @@ function respond(status: number, body: unknown) {
 }
 
 const summary = {
+  number: 3,
   slug: "hello",
   locale: "en",
   title: "Hello",
@@ -18,6 +19,7 @@ const summary = {
   published_at: "2026-11-18T12:00:00+00:00",
   area: { slug: "tech", name: "Tech" },
   cover: { url: "https://site.test/storage/media/a.webp", alt: "Alt", width: 800, height: 600 },
+  facts: [{ label: "Game", value: "Monster Rancher" }],
 };
 
 const article = {
@@ -42,12 +44,14 @@ describe("listArticles", () => {
       data: {
         items: [
           {
+            number: 3,
             slug: "hello",
             title: "Hello",
             summary: "Short",
             publishedAt: "2026-11-18T12:00:00+00:00",
             area: { slug: "tech", name: "Tech" },
             cover: { url: "https://site.test/storage/media/a.webp", alt: "Alt", width: 800, height: 600 },
+            facts: [{ label: "Game", value: "Monster Rancher" }],
           },
         ],
         page: 1,
@@ -60,6 +64,18 @@ describe("listArticles", () => {
   it("accepts articles without area or cover", async () => {
     const result = await listArticles("en", {}, { baseUrl, fetchFn: respond(200, { ...page, data: [{ ...summary, area: null, cover: null }] }) });
     expect(result.kind === "ok" && result.data.items[0]).toMatchObject({ area: null, cover: null });
+  });
+
+  it("reads a missing or odd number and fact sheet as none, keeping the article", async () => {
+    const odd = { ...summary, number: "3", facts: [{ label: "Game" }, "x", { label: "Year", value: "1997" }] };
+    const { number, facts, ...older } = summary;
+    void number;
+    void facts;
+    const result = await listArticles("en", {}, { baseUrl, fetchFn: respond(200, { ...page, data: [odd, older] }) });
+    expect(result.kind === "ok" && result.data.items).toMatchObject([
+      { number: null, facts: [{ label: "Year", value: "1997" }] },
+      { number: null, facts: [] },
+    ]);
   });
 
   it.each([404, 422])("treats a %s (unknown area or page) as not found", async (status) => {

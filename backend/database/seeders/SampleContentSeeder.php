@@ -59,11 +59,19 @@ class SampleContentSeeder extends Seeder
     }
 
     /**
-     * @param  array<string, array{slug: string, title: string, summary: string, body: string}>  $texts
+     * @param  array<string, array{slug: string, title: string, summary: string, body: string, facts?: list<array{label: string, value: string}>}>  $texts
      */
     private function article(Area $area, array $texts, CarbonInterface $publishedAt): void
     {
-        if (ArticleTranslation::where('locale', Locale::En)->where('slug', $texts['en']['slug'])->exists()) {
+        $existing = ArticleTranslation::where('locale', Locale::En)->where('slug', $texts['en']['slug'])->first();
+        if ($existing !== null) {
+            // Samples seeded before the fact sheet existed get it now.
+            foreach ($existing->article->translations as $translation) {
+                if ($translation->facts === null && isset($texts[$translation->locale->value]['facts'])) {
+                    $translation->update(['facts' => $texts[$translation->locale->value]['facts']]);
+                }
+            }
+
             return;
         }
 
@@ -80,7 +88,7 @@ class SampleContentSeeder extends Seeder
     }
 
     /**
-     * @return list<array{string, array<string, array{slug: string, title: string, summary: string, body: string}>}>
+     * @return list<array{string, array<string, array{slug: string, title: string, summary: string, body: string, facts?: list<array{label: string, value: string}>}>}>
      */
     private function articles(): array
     {
@@ -101,9 +109,9 @@ class SampleContentSeeder extends Seeder
 
         return [
             ['technology', [
-                'en' => ['slug' => 'sample-reading-the-fine-print', 'title' => 'Sample: reading the fine print of the tools we use', 'summary' => 'A sample article to check the list, the filter and the article page.', 'body' => $body('This is sample text for staging.', 'What to look for', 'Who owns the data', 'What happens when the service ends', 'Every tool is also a decision.')],
-                'pt-br' => ['slug' => 'exemplo-lendo-as-letras-miudas', 'title' => 'Exemplo: lendo as letras miúdas das ferramentas que usamos', 'summary' => 'Um artigo de exemplo para conferir a lista, o filtro e a página do artigo.', 'body' => $body('Este é um texto de exemplo para o staging.', 'O que observar', 'Quem é dono dos dados', 'O que acontece quando o serviço acaba', 'Toda ferramenta também é uma decisão.', 'Exemplo de código')],
-                'es' => ['slug' => 'ejemplo-leyendo-la-letra-pequena', 'title' => 'Ejemplo: leyendo la letra pequeña de las herramientas que usamos', 'summary' => 'Un artículo de ejemplo para revisar la lista, el filtro y la página del artículo.', 'body' => $body('Este es un texto de ejemplo para staging.', 'Qué observar', 'Quién es dueño de los datos', 'Qué pasa cuando el servicio termina', 'Toda herramienta también es una decisión.', 'Código de ejemplo')],
+                'en' => ['slug' => 'sample-reading-the-fine-print', 'title' => 'Sample: reading the fine print of the tools we use', 'summary' => 'A sample article to check the list, the filter and the article page.', 'body' => $body('This is sample text for staging.', 'What to look for', 'Who owns the data', 'What happens when the service ends', 'Every tool is also a decision.'), 'facts' => [['label' => 'Topic', 'value' => 'Terms of service'], ['label' => 'Format', 'value' => 'Essay']]],
+                'pt-br' => ['slug' => 'exemplo-lendo-as-letras-miudas', 'title' => 'Exemplo: lendo as letras miúdas das ferramentas que usamos', 'summary' => 'Um artigo de exemplo para conferir a lista, o filtro e a página do artigo.', 'body' => $body('Este é um texto de exemplo para o staging.', 'O que observar', 'Quem é dono dos dados', 'O que acontece quando o serviço acaba', 'Toda ferramenta também é uma decisão.', 'Exemplo de código'), 'facts' => [['label' => 'Tema', 'value' => 'Termos de uso'], ['label' => 'Formato', 'value' => 'Ensaio']]],
+                'es' => ['slug' => 'ejemplo-leyendo-la-letra-pequena', 'title' => 'Ejemplo: leyendo la letra pequeña de las herramientas que usamos', 'summary' => 'Un artículo de ejemplo para revisar la lista, el filtro y la página del artículo.', 'body' => $body('Este es un texto de ejemplo para staging.', 'Qué observar', 'Quién es dueño de los datos', 'Qué pasa cuando el servicio termina', 'Toda herramienta también es una decisión.', 'Código de ejemplo'), 'facts' => [['label' => 'Tema', 'value' => 'Términos de uso'], ['label' => 'Formato', 'value' => 'Ensayo']]],
             ]],
             ['culture', [
                 'en' => ['slug' => 'sample-stories-beneath-the-surface', 'title' => 'Sample: stories beneath the surface', 'summary' => 'A second sample, in another area, to test the filter.', 'body' => $body('Sample text in the Culture area.', 'Layers', 'What is said', 'What is left out', 'The plot is rarely where it seems.')],

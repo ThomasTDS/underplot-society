@@ -27,6 +27,12 @@ class ArticleForm
             ->components([
                 Section::make('Article')
                     ->schema([
+                        TextInput::make('number')
+                            ->label('Number')
+                            ->integer()
+                            ->minValue(1)
+                            ->unique(ignoreRecord: true)
+                            ->helperText('Shown as Nº 003. Empty: the next number, given when the article is first published.'),
                         Select::make('area_id')
                             ->label('Area')
                             ->required()
@@ -60,6 +66,17 @@ class ArticleForm
                         ->helperText('Markdown. Start sections at ##. For an image inside the text, copy its address under Images and write ![alternative text](address), with the alternative text in this language.')
                         // Uploads come with item 6.3, with type checks and alternative text.
                         ->fileAttachments(false),
+                    Repeater::make('facts')
+                        ->label('Fact sheet')
+                        ->helperText('Short pairs shown in the cards and beside the article, such as Game: Monster Rancher. The area is added on its own.')
+                        ->schema([
+                            TextInput::make('label')->required()->maxLength(40),
+                            TextInput::make('value')->required()->maxLength(120),
+                        ])
+                        ->columns(2)
+                        ->maxItems(6)
+                        ->default([])
+                        ->addActionLabel('Add a line'),
                     Select::make('status')
                         ->options([
                             PublicationStatus::Draft->value => 'Draft',

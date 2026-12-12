@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use App\Models\Article;
 use App\Models\ArticleTranslation;
 use Database\Seeders\PartialTranslationSeeder;
 use Database\Seeders\SampleContentSeeder;
@@ -23,6 +24,9 @@ class SampleContentSeederTest extends TestCase
             $this->getJson("/api/v1/{$locale}/articles")->assertOk()->assertJsonPath('meta.total', 3);
             $this->getJson("/api/v1/{$locale}/areas")->assertOk()->assertJsonCount(2, 'data');
         }
+        $this->assertSame([1, 2, 3], Article::orderBy('number')->pluck('number')->all());
+        $this->getJson('/api/v1/en/articles/sample-reading-the-fine-print')
+            ->assertJsonPath('data.facts.0', ['label' => 'Topic', 'value' => 'Terms of service']);
     }
 
     public function test_the_xss_probe_is_published_and_reaches_the_api_harmless(): void

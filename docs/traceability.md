@@ -54,6 +54,7 @@ The [threat model](security/threat-model.md) uses these IDs as the proof of each
 | CONT-7 | Article bodies are Markdown turned into sanitized HTML. No script, event handler or `javascript:` link survives; hostile text shows as text. | E2E: `ui/articles.spec.ts` ("hostile article content"). Backend: `Unit/MarkdownPreviewTest.php`, `Feature/Api/ArticlesApiTest.php`, `Feature/Database/SampleContentSeederTest.php` |
 | CONT-8 | Images are re-encoded as WebP under a random name and scaled to at most 2400 px. Their metadata is dropped. They have alternative text in every language. Disguised files, GIFs, files over 5 MB and images over 16 megapixels are refused. | Backend: `Feature/Media/MediaLibraryTest.php`, `Feature/Admin/MediaAdminTest.php` |
 | CONT-9 | Database changes can be rolled back. | Backend: `Feature/Content/ContentMigrationsTest.php` |
+| CONT-10 | An article gets the next number ("Nº 003") when first published, and keeps it. Drafts take none, a number set in the panel is kept, and two articles cannot share one. Each language has its own fact sheet. The API sends both, and the site shows them in the cards and beside the article. | Backend: `Feature/Content/PublishingRulesTest.php`, `Feature/Content/ContentMigrationsTest.php`, `Feature/Admin/ArticleAuthoringTest.php`, `Feature/Api/ArticlesApiTest.php`. Frontend: `lib/content-api.test.ts`. E2E: `ui/articles.spec.ts` |
 
 ## Reading the site
 

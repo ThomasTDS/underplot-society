@@ -317,6 +317,34 @@ class ArticlesApiTest extends TestCase
         $this->putJson('/api/v1/en/articles/hello', [])->assertMethodNotAllowed();
     }
 
+    public function test_the_number_and_fact_sheet_come_in_the_list_and_the_article(): void
+    {
+        $article = Article::factory()->create(['number' => 3]);
+        $this->translation('monster-rancher', article: $article, attributes: [
+            'facts' => [
+                ['label' => 'Game', 'value' => 'Monster Rancher'],
+                // Half-filled rows are left out.
+                ['label' => 'Platform', 'value' => ' '],
+                ['label' => ' Platform ', 'value' => ' PlayStation '],
+            ],
+        ]);
+        $facts = [['label' => 'Game', 'value' => 'Monster Rancher'], ['label' => 'Platform', 'value' => 'PlayStation']];
+
+        $this->getJson('/api/v1/en/articles')
+            ->assertJsonPath('data.0.number', 3)
+            ->assertJsonPath('data.0.facts', $facts);
+        $this->getJson('/api/v1/en/articles/monster-rancher')
+            ->assertJsonPath('data.number', 3)
+            ->assertJsonPath('data.facts', $facts);
+    }
+
+    public function test_an_article_without_a_fact_sheet_has_an_empty_one(): void
+    {
+        $this->translation('no-facts', article: Article::factory()->create());
+
+        $this->getJson('/api/v1/en/articles/no-facts')->assertJsonPath('data.facts', []);
+    }
+
     private function articleWithAreaAndCover(string $slug): void
     {
         $area = AreaTranslation::factory()->create(['locale' => Locale::En])->area;

@@ -344,6 +344,13 @@
             "ArticleResource": {
                 "type": "object",
                 "properties": {
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The article's number (\"N\u00ba 003\"), the same in every language. Null until\nthe article is first published."
+                    },
                     "slug": {
                         "type": "string"
                     },
@@ -382,6 +389,25 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "facts": {
+                        "type": "array",
+                        "description": "The fact sheet: short label and value pairs, in this language. The area is\nnot repeated here.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "label",
+                                "value"
+                            ]
+                        }
                     },
                     "body": {
                         "type": "string",
@@ -422,6 +448,7 @@
                     }
                 },
                 "required": [
+                    "number",
                     "slug",
                     "locale",
                     "title",
@@ -429,6 +456,7 @@
                     "published_at",
                     "area",
                     "cover",
+                    "facts",
                     "body",
                     "body_html",
                     "seo",
@@ -440,6 +468,13 @@
             "ArticleSummaryResource": {
                 "type": "object",
                 "properties": {
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The article's number (\"N\u00ba 003\"), the same in every language. Null until\nthe article is first published."
+                    },
                     "slug": {
                         "type": "string"
                     },
@@ -478,16 +513,37 @@
                                 "type": "null"
                             }
                         ]
+                    },
+                    "facts": {
+                        "type": "array",
+                        "description": "The fact sheet: short label and value pairs, in this language. The area is\nnot repeated here.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "label",
+                                "value"
+                            ]
+                        }
                     }
                 },
                 "required": [
+                    "number",
                     "slug",
                     "locale",
                     "title",
                     "summary",
                     "published_at",
                     "area",
-                    "cover"
+                    "cover",
+                    "facts"
                 ],
                 "title": "ArticleSummaryResource"
             },
