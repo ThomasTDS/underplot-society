@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/articles/ArticleBody";
 import Link from "next/link";
-import { ArticleMeta, CoverImage } from "@/components/articles/ArticleCard";
+import { ArticleMeta, ArticleTag, CoverImage, FactList } from "@/components/articles/ArticleCard";
 import { ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { LanguageAlternates } from "@/components/articles/LanguageAlternates";
 import styles from "@/components/articles/articles.module.css";
@@ -85,13 +85,26 @@ async function ArticleContent({ lang, slug, labels }: { lang: Locale; slug: stri
         <LanguageAlternates paths={alternates} />
         <header className={styles.opening}>
           <div>
+            <ArticleTag article={article} lang={lang} labels={labels} />
             <Typed as="h1" className={styles.articleTitle} text={article.title} speed={40} />
             {article.summary && <p className={styles.lead}>{article.summary}</p>}
             <ArticleMeta article={article} lang={lang} labels={labels} />
           </div>
           {article.cover && <CoverImage cover={article.cover} className={styles.openingCover} />}
         </header>
-        <ArticleBody html={article.bodyHtml} />
+        {article.facts.length > 0 ? (
+          <div className={styles.reading}>
+            <aside className={styles.factSheet} aria-labelledby="fact-sheet">
+              <h2 id="fact-sheet" className={styles.factSheetTitle}>
+                {labels.facts}
+              </h2>
+              <FactList facts={article.area ? [...article.facts, { label: labels.area, value: article.area.name }] : article.facts} />
+            </aside>
+            <ArticleBody html={article.bodyHtml} />
+          </div>
+        ) : (
+          <ArticleBody html={article.bodyHtml} />
+        )}
       </article>
       {others.length > 0 && <MoreArticles articles={others} lang={lang} labels={labels} />}
     </div>

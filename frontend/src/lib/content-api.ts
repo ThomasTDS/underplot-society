@@ -10,14 +10,19 @@ import { DEFAULT_TIMEOUT_MS } from "./api-status";
 
 export type Area = { slug: string; name: string };
 export type Cover = { url: string; alt: string; width: number; height: number };
+/** One line of an article's fact sheet, in the page's language: "Game: Monster Rancher". */
+export type Fact = { label: string; value: string };
 
 export type ArticleSummary = {
+  /** "Nº 003"; null until the article is first published. */
+  number: number | null;
   slug: string;
   title: string;
   summary: string;
   publishedAt: string;
   area: Area | null;
   cover: Cover | null;
+  facts: Fact[];
 };
 
 export type Article = ArticleSummary & {
@@ -147,6 +152,21 @@ function parseCover(value: unknown): Cover | null {
   return { url, alt, width, height };
 }
 
+/** Optional extras: a missing or odd value means none, not an unusable article. */
+function parseNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : null;
+}
+
+function parseFacts(value: unknown): Fact[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isObj(item)) return [];
+    const label = str(item.label);
+    const factValue = str(item.value);
+    return label && factValue ? [{ label, value: factValue }] : [];
+  });
+}
+
 function parseSummary(value: unknown): ArticleSummary | null {
   if (!isObj(value)) return null;
   const slug = str(value.slug);
@@ -159,7 +179,7 @@ function parseSummary(value: unknown): ArticleSummary | null {
   const cover = value.cover === null ? null : parseCover(value.cover);
   if ((value.area !== null && !area) || (value.cover !== null && !cover)) return null;
 
-  return { slug, title, summary, publishedAt, area, cover };
+  return { number: parseNumber(value.number), slug, title, summary, publishedAt, area, cover, facts: parseFacts(value.facts) };
 }
 
 function parseArticle(value: unknown): Article | null {

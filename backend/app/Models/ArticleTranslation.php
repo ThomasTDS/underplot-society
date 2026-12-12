@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $title
  * @property string $summary
  * @property string $body Markdown
+ * @property list<array<string, mixed>>|null $facts The fact sheet as stored (see factSheet())
  * @property PublicationStatus $status
  * @property CarbonImmutable|null $published_at
  * @property string|null $seo_title
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Article $article
  */
 #[Fillable([
-    'locale', 'slug', 'title', 'summary', 'body', 'status', 'published_at',
+    'locale', 'slug', 'title', 'summary', 'body', 'facts', 'status', 'published_at',
     'seo_title', 'seo_description',
 ])]
 class ArticleTranslation extends Model
@@ -47,6 +48,13 @@ class ArticleTranslation extends Model
         static::saving(function (self $translation) {
             if ($translation->status === PublicationStatus::Published && $translation->published_at === null) {
                 $translation->published_at = CarbonImmutable::now();
+            }
+        });
+
+        // The first publication numbers the article.
+        static::saved(function (self $translation) {
+            if ($translation->status === PublicationStatus::Published) {
+                $translation->article->assignNumber();
             }
         });
     }
@@ -67,6 +75,7 @@ class ArticleTranslation extends Model
             'locale' => Locale::class,
             'status' => PublicationStatus::class,
             'published_at' => 'immutable_datetime',
+            'facts' => 'array',
         ];
     }
 
@@ -91,6 +100,25 @@ class ArticleTranslation extends Model
     protected function inLocale(Builder $query, Locale $locale): void
     {
         $query->where('locale', $locale);
+    }
+
+    /**
+     * The fact sheet as label and value pairs, skipping any half-filled row.
+     *
+     * @return list<array{label: string, value: string}>
+     */
+    public function factSheet(): array
+    {
+        $facts = [];
+        foreach ($this->facts ?? [] as $fact) {
+            $label = trim((string) ($fact['label'] ?? ''));
+            $value = trim((string) ($fact['value'] ?? ''));
+            if ($label !== '' && $value !== '') {
+                $facts[] = ['label' => $label, 'value' => $value];
+            }
+        }
+
+        return $facts;
     }
 
     /**

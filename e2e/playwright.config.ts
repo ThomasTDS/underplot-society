@@ -48,6 +48,10 @@ export default defineConfig({
     ? [["list"], ["html", { open: "never" }], ["json", { outputFile: `reports/${reportName}.json` }]]
     : [["list"]],
   use: {
+    // Titles type out on a first visit, and a test reading one mid-way would see half of
+    // it. Readers who ask for less motion get them whole; tests/ui/typewriter.spec.ts
+    // turns the effect back on to test it.
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

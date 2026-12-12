@@ -20,6 +20,11 @@ class ArticleSummaryResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            /**
+             * The article's number ("Nº 003"), the same in every language. Null until
+             * the article is first published.
+             */
+            'number' => $this->article->number,
             'slug' => $this->slug,
             'locale' => $this->locale,
             'title' => $this->title,
@@ -28,6 +33,13 @@ class ArticleSummaryResource extends JsonResource
             'published_at' => $this->published_at?->toIso8601String(),
             'area' => AreaResource::forLanguage($this->article->area),
             'cover' => CoverResource::forLanguage($this->article->cover),
+            /**
+             * The fact sheet: short label and value pairs, in this language. The area is
+             * not repeated here.
+             *
+             * @var list<array{label: string, value: string}>
+             */
+            'facts' => $this->factSheet(),
         ];
     }
 }

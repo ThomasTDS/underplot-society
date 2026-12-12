@@ -25,6 +25,10 @@ class ArticlesTable
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['translations', 'area.translations']))
             ->defaultSort('updated_at', 'desc')
             ->columns([
+                TextColumn::make('number')
+                    ->label('Nº')
+                    ->placeholder('—')
+                    ->sortable(),
                 TextColumn::make('title')
                     ->label('Title (English)')
                     ->state(fn (Article $record) => self::english($record)->title ?? '—')

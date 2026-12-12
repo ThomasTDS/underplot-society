@@ -108,6 +108,55 @@ class PublishingRulesTest extends TestCase
         $this->assertNull($translation->published_at);
     }
 
+    public function test_the_first_publication_numbers_the_article_in_order(): void
+    {
+        $first = $this->article();
+        $draft = $this->article();
+        $second = $this->article();
+
+        $first->publish();
+        $second->publish(now()->addWeek());
+
+        $this->assertSame(1, $first->refresh()->number);
+        // Scheduling counts as going out: the number is fixed now.
+        $this->assertSame(2, $second->refresh()->number);
+        // A draft that never goes out leaves no gap.
+        $this->assertNull($draft->refresh()->number);
+    }
+
+    public function test_an_article_keeps_its_number_when_unpublished_and_published_again(): void
+    {
+        $article = $this->article();
+        $article->publish();
+        $this->article()->publish();
+
+        $article->unpublish();
+        $article->publish();
+
+        $this->assertSame(1, $article->refresh()->number);
+    }
+
+    public function test_a_number_set_by_hand_is_kept(): void
+    {
+        $article = $this->article();
+        $article->update(['number' => 7]);
+
+        $article->publish();
+        $this->article()->publish();
+
+        $this->assertSame(7, $article->refresh()->number);
+        $this->assertSame(8, Article::max('number'));
+    }
+
+    public function test_publishing_one_translation_in_the_form_numbers_the_article(): void
+    {
+        $article = $this->article();
+
+        $article->translations()->firstOrFail()->update(['status' => PublicationStatus::Published]);
+
+        $this->assertSame(1, $article->refresh()->number);
+    }
+
     private function article(): Article
     {
         $article = Article::factory()->create();

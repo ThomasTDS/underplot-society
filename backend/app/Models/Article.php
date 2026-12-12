@@ -17,16 +17,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 /**
- * What the language versions of an article share: its area and cover image.
+ * What the language versions of an article share: its number, area and cover image.
  * Text, slug and publication state live in ArticleTranslation.
  *
  * @property int $id
+ * @property int|null $number "Nº 003"; given on the first publication
  * @property int $area_id
  * @property int|null $cover_media_id
  * @property-read Area $area
  * @property-read Media|null $cover
  */
-#[Fillable(['area_id', 'cover_media_id'])]
+#[Fillable(['number', 'area_id', 'cover_media_id'])]
 class Article extends Model
 {
     /** @use HasFactory<ArticleFactory> */
@@ -96,6 +97,26 @@ class Article extends Model
                 $translation->published_at = $keepsDate ? $translation->published_at : CarbonImmutable::instance($at ?? $now);
                 $translation->save();
             }
+        });
+    }
+
+    /**
+     * Gives the article the next number, unless it has one. Called when a translation
+     * is published, so numbers follow the order articles first go out.
+     */
+    public function assignNumber(): void
+    {
+        if ($this->number !== null) {
+            return;
+        }
+
+        DB::transaction(function () {
+            // Locks the row with the highest number, so two publications at once wait for
+            // each other (Postgres refuses FOR UPDATE with max()). The unique index is the
+            // last guard.
+            $last = static::query()->whereNotNull('number')->orderByDesc('number')->lockForUpdate()->value('number');
+            $this->number = ((int) $last) + 1;
+            $this->save();
         });
     }
 

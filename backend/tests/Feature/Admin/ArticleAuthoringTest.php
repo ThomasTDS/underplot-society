@@ -191,6 +191,34 @@ class ArticleAuthoringTest extends TestCase
             ->assertHasFormErrors(['translations.2.title' => 'required', 'translations.2.body' => 'required']);
     }
 
+    public function test_the_number_and_fact_sheet_are_saved(): void
+    {
+        $data = $this->formData();
+        $data['number'] = 12;
+        $data['translations'][0]['facts'] = [['label' => 'Game', 'value' => 'Monster Rancher']];
+
+        Livewire::test(CreateArticle::class)
+            ->fillForm($data)
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $article = Article::sole();
+        $this->assertSame(12, $article->number);
+        $this->assertSame([['label' => 'Game', 'value' => 'Monster Rancher']], $article->translations()->where('locale', Locale::En)->sole()->facts);
+    }
+
+    public function test_a_number_already_taken_is_refused(): void
+    {
+        Article::factory()->create(['number' => 4]);
+        $data = $this->formData();
+        $data['number'] = 4;
+
+        Livewire::test(CreateArticle::class)
+            ->fillForm($data)
+            ->call('create')
+            ->assertHasFormErrors(['number' => 'unique']);
+    }
+
     /**
      * @return array{area_id: int, translations: list<array<string, string>>}
      */
