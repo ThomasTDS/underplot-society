@@ -1,8 +1,8 @@
 .header {
-  --logo-width: 11rem;
+  --logo-width: 9.5rem;
   --logo-gap: 0.125rem;
-  --name-size: 2rem;
-  --motto-size: 1.125rem;
+  --name-size: 1.75rem;
+  --motto-size: 1rem;
   --header-space: 1rem;
 
   /* The theme's focus color could vanish on the purple; gold does not. */
@@ -14,11 +14,11 @@
 
 /* The home page marks itself with data-home; there the logo shows in full size. */
 :global(body:has([data-home])) .header {
-  --logo-width: clamp(14.375rem, 23vw, 20rem);
+  --logo-width: clamp(12.25rem, 19.5vw, 17rem);
   --logo-gap: 0;
-  --name-size: clamp(2.125rem, 3.5vw, 3.125rem);
-  --motto-size: clamp(1.25rem, 1.7vw, 1.5rem);
-  --header-space: 1.5rem;
+  --name-size: clamp(1.875rem, 3vw, 2.625rem);
+  --motto-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  --header-space: 1.25rem;
 }
 
 .inner {
@@ -185,16 +185,16 @@
 
 @media (max-width: 45rem) {
   .header {
-    --logo-width: 7rem;
-    --name-size: 1.4375rem;
-    --motto-size: 1rem;
+    --logo-width: 6rem;
+    --name-size: 1.3125rem;
+    --motto-size: 0.9375rem;
     --header-space: 0.625rem;
   }
 
   :global(body:has([data-home])) .header {
-    --logo-width: min(18rem, 78vw);
-    --name-size: clamp(1.75rem, 9vw, 2.375rem);
-    --motto-size: 1.25rem;
+    --logo-width: min(14.5rem, 64vw);
+    --name-size: clamp(1.625rem, 8vw, 2.125rem);
+    --motto-size: 1.125rem;
     --header-space: 0.75rem;
   }
 

@@ -103,7 +103,8 @@ Every page under `[lang]` shares the layout in `src/app/[lang]/layout.tsx` ([`sr
 - **Header:** the logo and the site's name (link to the home page), the language menu, the theme button and the main navigation. It is tall on the home page, which marks itself with `data-home`, and compact on the others. The navigation lists only pages that exist, and marks the current one with `aria-current="page"`.
 - **Language menu:** a `<details>` with plain links to the same page in each language, so it works without JavaScript. Each name is in its own language and has its own `lang`. A click also sets the `locale` cookie, so `/` opens in that language next time.
 - **Footer:** links to the site's pages and to the newsletter.
-- **Newsletter button:** the raven at the bottom of the screen (see [Newsletter](#newsletter)).
+- **Icons:** `src/app/favicon.ico`, `icon.png` and `apple-icon.png`, the white spinosaurus skull on the header's purple, so it shows on light and dark browser tabs.
+- **Newsletter button:** the spinosaurus skull at the bottom of the screen (see [Newsletter](#newsletter)).
 
 The header and footer wrap instead of collapsing into a menu, so every control stays visible on a phone. Playwright checks the layout at phone and desktop widths in every language, the absence of sideways scrolling, and the Tab order.
 
@@ -160,7 +161,7 @@ The local stack runs as production (`SITE_INDEXING=on`), so the end-to-end tests
 
 ## Newsletter
 
-The newsletter runs on Substack, and the site only links to it: a note that the raven button opens on every page, and a link in the footer. The note is the browser's own popover, so it opens without JavaScript, closes with Esc and gives the focus back to the button. There is no form, so the site never sees an email address. An embedded Substack form would load Substack's scripts and cookies on every page.
+The newsletter runs on Substack, and the site only links to it: a note that the skull button opens on every page, and a link in the footer. The note is the browser's own popover, so it opens without JavaScript, closes with Esc and gives the focus back to the button. There is no form, so the site never sees an email address. An embedded Substack form would load Substack's scripts and cookies on every page.
 
 `NEWSLETTER_URL` (https only) is read at request time. Until it is set, nothing about the newsletter shows. The local stack uses a placeholder.
 
