@@ -48,6 +48,7 @@ export const pages: InstitutionalPages = {
       },
       {
         heading: "Manifesto",
+        aside: true,
         blocks: [
           "Videogames vão além do que vemos na tela enquanto jogamos. Cada decisão no desenvolvimento de um jogo tem um porquê, seja na direção de arte, nas mecânicas, nos limites de escopo ou no orçamento. O processo lembra o de um pintor, que reflete, projeta, administra o tempo e tenta várias formas antes de concluir a obra, com uma diferença: num jogo, essa obra é coletiva. É uma composição complexa e fascinante.",
           "Nascemos da crença de que vale a pena conhecer os bastidores desse espetáculo. Nosso propósito é aprender sobre os jogos por dentro: o que aconteceu durante a produção e quais eventos externos podem tê-la afetado.",
