@@ -1,36 +1,63 @@
 .footer {
-  border-top: 1px solid var(--color-divider);
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
 }
 
 .inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  max-width: var(--layout-width);
-  margin: 0 auto;
-  padding: var(--space-6);
+  display: grid;
+  grid-template-columns: 1.5fr 3fr;
+  gap: var(--space-8);
+  padding-block: 2.5rem 3rem;
+  border-top: 2px solid var(--color-text);
 }
 
-.copyright {
+.name {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: 1.5625rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.author {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8);
+}
+
+.heading {
+  margin: 0 0 var(--space-1);
+  font-size: 1.1875rem;
+  font-weight: 600;
 }
 
 .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--text-sm);
 }
 
 /* Tall enough to tap comfortably (target size, WCAG 2.5.8). */
 .links a {
   display: inline-block;
   padding-block: var(--space-1);
+}
+
+@media (max-width: 45rem) {
+  .inner {
+    grid-template-columns: 1fr;
+    /* Room for the newsletter button, which stays at the bottom of the screen. */
+    padding-bottom: 6.5rem;
+  }
+
+  .columns {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
 }

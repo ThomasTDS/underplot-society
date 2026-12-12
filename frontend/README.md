@@ -67,7 +67,7 @@ Colors, type, spacing and shape are CSS variables in [`src/styles/tokens.css`](s
 
 ### Theme switching
 
-The footer offers three modes: **Automatic** (the default), **Light** and **Dark** ([`src/theme/`](src/theme/)).
+A button in the header goes through three modes: **Automatic** (the default), **Light** and **Dark** ([`src/theme/`](src/theme/)).
 
 | Mode | How it works |
 |---|---|
@@ -76,7 +76,7 @@ The footer offers three modes: **Automatic** (the default), **Light** and **Dark
 
 A small inline script in `<head>` applies a saved theme before the body is parsed, so the page never flashes the wrong theme, even before the app's JavaScript loads. If storage is blocked, the site follows the system. The light values appear twice in `tokens.css` (saved choice and light system); a test fails if the two copies differ.
 
-The control is a group of native radio buttons, so arrow keys move between modes and screen readers announce the group.
+The button's name says the current mode ("Theme: Dark"), and its icon changes with it.
 
 The palette starts from the brand colors and adjusts them where they fall short of WCAG AA:
 - Royal Purple on Obsidian is 1.97:1, so the dark theme uses a lighter purple for links and focus, and a mid purple for buttons.
@@ -88,21 +88,22 @@ The palette starts from the brand colors and adjusts them where they fall short 
 | Pairing | Minimum ratio |
 |---|---|
 | Text, secondary text, links, accent and status colors on the background and on both surfaces | 4.5:1 |
-| Button text on the button | 4.5:1 |
+| Button text on the button, and the text of the header, the gold stamps and the newsletter note | 4.5:1 |
 | Borders, the focus indicator, and the button against the page | 3:1 |
 
 A color change that breaks one of these pairings fails CI.
 
-Fonts are Space Grotesk (headings) and Inter (text), served from the site itself through `next/font/local` from the Fontsource packages (OFL-1.1). No request goes to Google or any other host. The Latin subset covers English, Portuguese and Spanish.
+Fonts are Fraunces (headings) and Alegreya Sans (text), served from the site itself through `next/font/local` from the Fontsource packages (OFL-1.1). No request goes to Google or any other host. The Latin subset covers English, Portuguese and Spanish.
 
 ## Base layout
 
 Every page under `[lang]` shares the layout in `src/app/[lang]/layout.tsx` ([`src/components/layout/`](src/components/layout/)):
 
 - **Skip link:** the first Tab stop. It is off screen until focused, then moves focus to `<main id="content">`.
-- **Header:** the provisional wordmark (links to the home page), the main navigation and the language switcher. The navigation lists only pages that exist, and marks the current one with `aria-current="page"`.
-- **Language switcher:** plain links to the same page in each language, so it works without JavaScript. Each name is in its own language and has its own `lang`. A click also sets the `locale` cookie, so `/` opens in that language next time.
-- **Footer:** the theme switcher.
+- **Header:** the logo and the site's name (link to the home page), the language menu, the theme button and the main navigation. It is tall on the home page, which marks itself with `data-home`, and compact on the others. The navigation lists only pages that exist, and marks the current one with `aria-current="page"`.
+- **Language menu:** a `<details>` with plain links to the same page in each language, so it works without JavaScript. Each name is in its own language and has its own `lang`. A click also sets the `locale` cookie, so `/` opens in that language next time.
+- **Footer:** links to the site's pages and to the newsletter.
+- **Newsletter button:** the raven at the bottom of the screen (see [Newsletter](#newsletter)).
 
 The header and footer wrap instead of collapsing into a menu, so every control stays visible on a phone. Playwright checks the layout at phone and desktop widths in every language, the absence of sideways scrolling, and the Tab order.
 
@@ -155,7 +156,7 @@ The local stack runs as production (`SITE_INDEXING=on`), so the end-to-end tests
 
 ## Newsletter
 
-The newsletter runs on Substack, and the site only links to it: a section on the home page and a link in the footer. There is no form, so the site never sees an email address. An embedded Substack form would load Substack's scripts and cookies on every page.
+The newsletter runs on Substack, and the site only links to it: a note that the raven button opens on every page, and a link in the footer. The note is the browser's own popover, so it opens without JavaScript, closes with Esc and gives the focus back to the button. There is no form, so the site never sees an email address. An embedded Substack form would load Substack's scripts and cookies on every page.
 
 `NEWSLETTER_URL` (https only) is read at request time. Until it is set, nothing about the newsletter shows. The local stack uses a placeholder.
 

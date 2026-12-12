@@ -12,7 +12,7 @@ test.describe("theme", () => {
       await page.emulateMedia({ colorScheme: system });
       await page.goto("/en");
 
-      await expect(site.any("en").footer.theme.radio("system")).toBeChecked();
+      await site.any("en").header.theme.expectChoice("system");
       await expect(page.locator("html")).not.toHaveAttribute("data-theme");
       await expectBackground(page, system);
     });
@@ -26,11 +26,11 @@ test.describe("theme", () => {
       await page.emulateMedia({ colorScheme: system });
       await page.goto("/en");
 
-      await site.any("en").footer.theme.radio(chosen).check();
+      await site.any("en").header.theme.choose(chosen);
       await expectBackground(page, chosen);
 
       await page.reload();
-      await expect(site.any("en").footer.theme.radio(chosen)).toBeChecked();
+      await site.any("en").header.theme.expectChoice(chosen);
       await expectBackground(page, chosen);
 
       // Same choice on another page and language.
@@ -45,13 +45,13 @@ test.describe("theme", () => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/en");
 
-    await site.any("en").footer.theme.radio("dark").check();
+    await site.any("en").header.theme.choose("dark");
     await expectBackground(page, "dark");
-    await site.any("en").footer.theme.radio("system").check();
+    await site.any("en").header.theme.choose("system");
     await expectBackground(page, "light");
 
     await page.reload();
-    await expect(site.any("en").footer.theme.radio("system")).toBeChecked();
+    await site.any("en").header.theme.expectChoice("system");
     await expectBackground(page, "light");
   });
 
@@ -59,10 +59,12 @@ test.describe("theme", () => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/en");
 
-    await site.any("en").footer.theme.radio("system").focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(site.any("en").footer.theme.radio("light")).toBeChecked();
-    await expect(site.any("en").footer.theme.radio("light")).toBeFocused();
+    const { theme } = site.any("en").header;
+    await theme.expectChoice("system");
+    await theme.button.focus();
+    await page.keyboard.press("Enter");
+    await theme.expectChoice("light");
+    await expect(theme.button).toBeFocused();
     await expectBackground(page, "light");
   });
 

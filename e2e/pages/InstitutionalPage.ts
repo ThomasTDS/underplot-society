@@ -14,7 +14,7 @@ export class InstitutionalPage extends SitePage {
     readonly key: InstitutionalKey,
   ) {
     super(page, locale);
-    this.sectionHeadings = page.getByRole("heading", { level: 2 });
+    this.sectionHeadings = this.main.getByRole("heading", { level: 2 });
     this.draftNote = page.getByRole("note");
   }
 

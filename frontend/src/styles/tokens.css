@@ -28,14 +28,14 @@
   /* Text */
   --color-text: #f5f3f7;
   --color-text-muted: #ada7b8;
-  --color-link: #ae8fe5;
+  --color-link: #b89bea;
   --color-accent: #d9a441;
 
   /* Components */
   --color-button: #743ed3;
   --color-button-text: #f5f3f7;
   --color-border: #757087;
-  --color-focus: #ae8fe5;
+  --color-focus: #b89bea;
 
   /* Status */
   --color-success: #3fb27f;
@@ -45,19 +45,35 @@
   --color-divider: #2c2a36;
   --color-accent-decorative: #d9a441;
 
-  /* Type: self-hosted variable fonts (see src/styles/fonts.ts) */
-  --font-display: var(--font-space-grotesk), "Segoe UI", system-ui, sans-serif;
-  --font-text: var(--font-inter), "Segoe UI", system-ui, sans-serif;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
+  /* Brand pieces, the same in both themes: the purple header, gold stamps and the
+     newsletter note. Text on them is checked in tokens.test.ts. */
+  --color-header: #240f4a;
+  --color-header-text: #f5f3f7;
+  --color-header-muted: #d9c8f5;
+  --color-header-border: #8a6fbb;
+  --color-header-hover: #3a2167;
+  --color-stamp: #d9a441;
+  --color-stamp-text: #111116;
+  --color-note: #f5f3f7;
+  --color-note-text: #111116;
+  --color-note-button: #5426a5;
+  --color-note-button-text: #f5f3f7;
+
+  /* Type: self-hosted fonts (see src/styles/fonts.ts) */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display-italic: var(--font-fraunces-italic), Georgia, serif;
+  --font-text: var(--font-alegreya-sans), "Segoe UI", system-ui, sans-serif;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
   --text-2xl: 2rem;
-  --text-3xl: clamp(2.25rem, 5vw, 3rem);
+  --text-3xl: clamp(2rem, 4vw, 3.25rem);
   --leading-tight: 1.2;
-  --leading-body: 1.65;
+  --leading-body: 1.55;
   --measure: 68ch;
-  --layout-width: 64rem;
+  --layout-width: 86rem;
+  --gutter: clamp(1.125rem, 5vw, 4rem);
 
   /* Space, on a 4px grid */
   --space-1: 0.25rem;
@@ -69,9 +85,9 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Shape */
-  --radius-sm: 0.375rem;
-  --radius: 0.625rem;
+  /* Shape: square corners everywhere */
+  --radius-sm: 0;
+  --radius: 0;
   --focus-ring: 3px solid var(--color-focus);
   --focus-offset: 2px;
 
@@ -99,6 +115,18 @@
   --color-divider: #e2dee8;
   --color-accent-decorative: #d9a441;
 
+  --color-header: #240f4a;
+  --color-header-text: #f5f3f7;
+  --color-header-muted: #d9c8f5;
+  --color-header-border: #8a6fbb;
+  --color-header-hover: #3a2167;
+  --color-stamp: #d9a441;
+  --color-stamp-text: #111116;
+  --color-note: #f5f3f7;
+  --color-note-text: #111116;
+  --color-note-button: #5426a5;
+  --color-note-button-text: #f5f3f7;
+
   color-scheme: light;
 }
 
@@ -124,6 +152,18 @@
 
     --color-divider: #e2dee8;
     --color-accent-decorative: #d9a441;
+
+    --color-header: #240f4a;
+    --color-header-text: #f5f3f7;
+    --color-header-muted: #d9c8f5;
+    --color-header-border: #8a6fbb;
+    --color-header-hover: #3a2167;
+    --color-stamp: #d9a441;
+    --color-stamp-text: #111116;
+    --color-note: #f5f3f7;
+    --color-note-text: #111116;
+    --color-note-button: #5426a5;
+    --color-note-button-text: #f5f3f7;
 
     color-scheme: light;
   }

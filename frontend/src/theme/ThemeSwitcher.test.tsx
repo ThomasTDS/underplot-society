@@ -15,43 +15,42 @@ afterEach(() => {
   delete html.dataset.theme;
 });
 
-function radio(name: string) {
-  return screen.getByRole<HTMLInputElement>("radio", { name });
+function current() {
+  return screen.getByRole("button").getAttribute("aria-label");
 }
 
 describe("ThemeSwitcher", () => {
-  it.each(locales)("offers the three modes as a named group in %s", (locale) => {
+  it.each(locales)("says the current choice and goes through the three in %s", (locale) => {
     const localized = getMessages(locale).theme;
     render(<ThemeSwitcher labels={localized} />);
 
-    expect(screen.getByRole("group", { name: localized.legend })).toBeTruthy();
-    expect(screen.getAllByRole("radio").map((r) => r.getAttribute("value"))).toEqual(["system", "light", "dark"]);
-    for (const key of ["system", "light", "dark"] as const) {
-      expect(radio(localized[key])).toBeTruthy();
-    }
-  });
-
-  it("starts on automatic when nothing is saved", () => {
-    render(<ThemeSwitcher labels={labels} />);
-    expect(radio(labels.system).checked).toBe(true);
+    const seen = [0, 1, 2, 3].map(() => {
+      const name = current();
+      fireEvent.click(screen.getByRole("button"));
+      return name;
+    });
+    expect(seen).toEqual(
+      (["system", "light", "dark", "system"] as const).map((choice) => `${localized.legend}: ${localized[choice]}`),
+    );
   });
 
   it("shows the saved choice", () => {
     localStorage.setItem(THEME_STORAGE_KEY, "dark");
     render(<ThemeSwitcher labels={labels} />);
-    expect(radio(labels.dark).checked).toBe(true);
+    expect(current()).toBe("Theme: Dark");
   });
 
-  it("applies and saves the chosen theme, and automatic clears it", () => {
+  it("applies and saves each choice, and automatic clears it", () => {
     render(<ThemeSwitcher labels={labels} />);
+    const button = screen.getByRole("button");
 
-    fireEvent.click(radio(labels.light));
-    expect(radio(labels.light).checked).toBe(true);
-    expect(html.dataset.theme).toBe("light");
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
+    for (const theme of ["light", "dark"]) {
+      fireEvent.click(button);
+      expect(html.dataset.theme).toBe(theme);
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(theme);
+    }
 
-    fireEvent.click(radio(labels.system));
-    expect(radio(labels.system).checked).toBe(true);
+    fireEvent.click(button);
     expect(html.hasAttribute("data-theme")).toBe(false);
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
   });
@@ -59,7 +58,7 @@ describe("ThemeSwitcher", () => {
   it("updates when the choice changes elsewhere", () => {
     render(<ThemeSwitcher labels={labels} />);
     act(() => setThemeChoice("dark"));
-    expect(radio(labels.dark).checked).toBe(true);
+    expect(current()).toBe("Theme: Dark");
   });
 
   it("has no detectable accessibility problems", async () => {

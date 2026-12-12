@@ -24,7 +24,6 @@
   "skipLink": "Pular para o conteúdo",
   "nav": {
     "label": "Principal",
-    "home": "Início",
     "articles": "Artigos",
     "about": "Sobre"
   },
@@ -33,7 +32,7 @@
   },
   "articles": {
     "heading": "Artigos",
-    "latest": "Artigos recentes",
+    "latest": "Últimos artigos",
     "all": "Todos os artigos",
     "filterLabel": "Filtrar por área",
     "allAreas": "Todas as áreas",
@@ -53,10 +52,14 @@
     "heading": "Newsletter",
     "text": "Novos artigos no seu e-mail, pelo Substack. A inscrição é feita no site do Substack: este site nunca vê nem guarda o seu endereço de e-mail.",
     "cta": "Assinar no Substack",
-    "footer": "Newsletter (Substack)"
+    "footer": "Newsletter (Substack)",
+    "close": "Fechar"
   },
   "footerNav": {
     "label": "Informações do site",
+    "explore": "Explorar",
+    "legal": "Legal",
+    "follow": "Redes",
     "privacy": "Privacidade",
     "accessibility": "Acessibilidade"
   },

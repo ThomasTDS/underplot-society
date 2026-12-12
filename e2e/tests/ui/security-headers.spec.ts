@@ -67,7 +67,7 @@ for (const path of pages) {
     const segment = path.split("/")[1];
     const current = site.any(locales.find((l) => l === segment) ?? "en");
     if (await current.footer.root.count()) {
-      await current.footer.theme.radio("dark").check({ force: true });
+      await current.header.theme.choose("dark");
       await current.header.navLink("articles").click();
       await page.waitForLoadState("networkidle");
     }

@@ -1,36 +1,86 @@
-.section {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin-top: var(--space-8);
-  padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+.raven {
+  position: fixed;
+  z-index: 5;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--color-stamp-text);
+  background: var(--color-stamp);
+  cursor: pointer;
+}
+
+.ravenImage {
+  position: absolute;
+  top: 0.25rem;
+  left: -0.375rem;
+  width: 4.25rem;
+  max-width: none;
+  height: auto;
+}
+
+/* Nothing but position and colors: the browser shows and hides it. */
+.note {
+  position: fixed;
+  inset: auto 1.25rem 6.125rem auto;
+  width: min(22rem, calc(100vw - 2.5rem));
+  margin: 0;
+  padding: 1.25rem 1.375rem 1.375rem;
+  border: 2px solid var(--color-note-text);
+  background: var(--color-note);
+  color: var(--color-note-text);
+  --focus-ring: 3px solid var(--color-note-button);
 }
 
 .heading {
-  margin: 0;
-  font-size: 1.125rem;
+  margin: 0 2.5rem var(--space-2) 0;
+  font-size: 1.5625rem;
 }
 
 .text {
-  margin: 0;
-  color: var(--color-text-muted);
+  margin: 0 0 var(--space-4);
+  font-size: 1.0625rem;
+  line-height: 1.4;
 }
 
 /* A link that looks like a button: it still goes somewhere, so it stays a link. */
 .cta {
   display: inline-block;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-button);
-  color: var(--color-button-text);
-  font-weight: 600;
+  padding: 0.625rem 1.125rem;
+  background: var(--color-note-button);
+  color: var(--color-note-button-text);
+  font-weight: 700;
   text-decoration: none;
 }
 
 .cta:hover {
   text-decoration: underline;
+}
+
+.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 1.875rem/1 var(--font-text);
+  cursor: pointer;
+}
+
+@media (max-width: 45rem) {
+  .raven {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .note {
+    right: 0.75rem;
+    bottom: 5.5rem;
+  }
 }

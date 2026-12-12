@@ -24,7 +24,6 @@
   "skipLink": "Skip to content",
   "nav": {
     "label": "Main",
-    "home": "Home",
     "articles": "Articles",
     "about": "About"
   },
@@ -53,10 +52,14 @@
     "heading": "Newsletter",
     "text": "New articles in your inbox, through Substack. You subscribe on Substack's site: this site never sees or stores your email address.",
     "cta": "Subscribe on Substack",
-    "footer": "Newsletter (Substack)"
+    "footer": "Newsletter (Substack)",
+    "close": "Close"
   },
   "footerNav": {
     "label": "Site information",
+    "explore": "Explore",
+    "legal": "Legal",
+    "follow": "Follow",
     "privacy": "Privacy",
     "accessibility": "Accessibility"
   },

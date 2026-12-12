@@ -1,11 +1,14 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { getAlternates, subscribeAlternates, type Alternates } from "@/i18n/alternates";
 import { htmlLang, LOCALE_COOKIE, localeNames, locales, type Locale } from "@/i18n/config";
 import { localizedPath } from "@/i18n/paths";
 import styles from "./SiteHeader.module.css";
+
+/** What the closed menu shows. */
+const localeCodes: Record<Locale, string> = { en: "EN", "pt-br": "BR", es: "ES" };
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -16,7 +19,8 @@ function rememberLocale(locale: Locale) {
 }
 
 /**
- * Plain links to the same page in each language: they work without JavaScript.
+ * A menu of plain links to the same page in each language. <details> opens and closes
+ * it without JavaScript; with it, Esc and a click elsewhere close it too.
  * Each name is in its own language and marked with its own `lang`.
  */
 type Props = { current: Locale; label: string };
@@ -39,25 +43,52 @@ export function LanguageLinks({
   pathname,
   alternates = null,
 }: Props & { pathname: string | null; alternates?: Alternates | null }) {
+  const menu = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !menu.current?.open) return;
+      // Focus inside the menu would be lost with it: back to its button.
+      if (menu.current.contains(document.activeElement)) menu.current.querySelector("summary")?.focus();
+      menu.current.open = false;
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   return (
     <nav aria-label={label}>
-      <ul className={styles.list}>
-        {locales.map((locale) => (
-          <li key={locale}>
-            <a
-              href={alternates?.[locale] ?? (pathname ? localizedPath(pathname, locale) : `/${locale}`)}
-              hrefLang={htmlLang[locale]}
-              lang={htmlLang[locale]}
-              aria-current={locale === current ? "true" : undefined}
-              className={styles.navLink}
-              onClick={() => rememberLocale(locale)}
-            >
-              {localeNames[locale]}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <details ref={menu} className={styles.language}>
+        <summary className={styles.languageButton}>
+          {localeCodes[current]}
+          <span className="visually-hidden" lang={htmlLang[current]}>
+            {" "}
+            {localeNames[current]}
+          </span>
+        </summary>
+        <ul className={styles.languageList}>
+          {locales.map((locale) => (
+            <li key={locale}>
+              <a
+                href={alternates?.[locale] ?? (pathname ? localizedPath(pathname, locale) : `/${locale}`)}
+                hrefLang={htmlLang[locale]}
+                lang={htmlLang[locale]}
+                aria-current={locale === current ? "true" : undefined}
+                onClick={() => rememberLocale(locale)}
+              >
+                {localeNames[locale]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </nav>
   );
 }
