@@ -39,6 +39,7 @@ export const pages: InstitutionalPages = {
       },
       {
         heading: "Manifesto",
+        aside: true,
         blocks: [
           "Video games go beyond what we see on the screen while we play. Every decision in a game's development has a reason, whether in art direction, mechanics, scope limits, or budget. The process resembles that of a painter, who reflects, plans, manages their time, and tries different approaches before finishing the work, with one difference: in a game, that work is collective. It is a complex and fascinating composition.",
           "We started from the belief that it is worth learning what happens behind the scenes of this spectacle. Our purpose is to learn about games from the inside: what happened during production and which outside events may have affected it.",

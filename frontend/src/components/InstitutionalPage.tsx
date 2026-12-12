@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getInstitutionalPage, institutionalPath, type InstitutionalPageKey } from "@/content/pages";
-import type { Block, Inline } from "@/content/pages/types";
+import type { Block, Inline, Section } from "@/content/pages/types";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
@@ -42,13 +42,15 @@ export function InstitutionalPage({ lang, page: key }: { lang: Locale; page: Ins
         )}
       </header>
       <div className={styles.body}>
-        <Blocks blocks={page.intro} />
-        {page.sections.map((section) => (
-          <section key={section.heading} className={styles.section}>
-            <h2 className={styles.heading}>{section.heading}</h2>
-            <Blocks blocks={section.blocks} />
-          </section>
-        ))}
+        <div className={styles.column}>
+          <Blocks blocks={page.intro} />
+          <Sections sections={page.sections.filter((section) => !section.aside)} />
+        </div>
+        {page.sections.some((section) => section.aside) && (
+          <div className={styles.column}>
+            <Sections sections={page.sections.filter((section) => section.aside)} />
+          </div>
+        )}
       </div>
       {/* The layout's metadata is read per request (site URL, indexing); a page with
           no other request-time part needs this marker to say so. */}
@@ -62,6 +64,15 @@ export function InstitutionalPage({ lang, page: key }: { lang: Locale; page: Ins
 async function RequestTime() {
   await connection();
   return null;
+}
+
+function Sections({ sections }: { sections: Section[] }) {
+  return sections.map((section) => (
+    <section key={section.heading} className={styles.section}>
+      <h2 className={styles.heading}>{section.heading}</h2>
+      <Blocks blocks={section.blocks} />
+    </section>
+  ));
 }
 
 function Blocks({ blocks }: { blocks: Block[] }) {

@@ -28,7 +28,8 @@
   background: var(--color-raised);
 }
 
-.body {
+.body,
+.column {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -58,41 +59,30 @@
   padding-left: var(--space-6);
 }
 
-/* About reads like a book: on wide screens the text runs in two columns, under a title
-   that spans both. Spacing moves from flex gaps to margins, which columns can split. */
-.page[data-page="about"] {
-  max-width: 68rem;
-}
-
+/* A page with a side section (About, with the Manifesto) reads like an open book on
+   wide screens: the page on the left, the side section on the right, divided by a rule. */
 @media (min-width: 60rem) {
-  .page[data-page="about"] .body {
-    display: block;
-    columns: 2;
-    column-gap: 3.5rem;
-    column-rule: 1px solid var(--color-divider);
+  .page:has(.column + .column) {
+    max-width: var(--layout-width);
+    padding-inline: var(--gutter);
   }
 
-  .page[data-page="about"] .section {
-    display: block;
-    margin-top: var(--space-8);
+  .body:has(.column + .column) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
   }
 
-  .page[data-page="about"] .body > :first-child,
-  .page[data-page="about"] .section:first-child {
+  .column:has(+ .column) {
+    padding-right: 3.5rem;
+  }
+
+  .column + .column {
+    padding-left: 3.5rem;
+    border-left: 1px solid var(--color-divider);
+  }
+
+  .column > .section:first-child {
     margin-top: 0;
-  }
-
-  .page[data-page="about"] .body > * + *,
-  .page[data-page="about"] .section > * + * {
-    margin-top: var(--space-4);
-  }
-
-  .page[data-page="about"] .heading {
-    break-after: avoid;
-  }
-
-  .page[data-page="about"] .paragraph {
-    orphans: 3;
-    widows: 3;
   }
 }
