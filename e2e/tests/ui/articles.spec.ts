@@ -106,9 +106,16 @@ test("the home page shows the latest articles, in a row that scrolls past three"
   await page.keyboard.press("Enter");
   await expect(next).toHaveAttribute("aria-disabled", "true");
   await expect(next, "the focus stays on the arrow at the end").toBeFocused();
-  // Back to the start, one screenful at a time (Playwright will not click it once disabled).
-  while ((await previous.getAttribute("aria-disabled")) === "false") await previous.click();
-  await expect.poll(scrolled).toBe(0);
+  // Back to the start, one screenful at a time, by keyboard: Playwright will not click
+  // an arrow once it is disabled, and it can turn disabled between a check and a click.
+  await previous.focus();
+  await expect
+    .poll(async () => {
+      await page.keyboard.press("Enter");
+      return scrolled();
+    })
+    .toBe(0);
+  await expect(previous).toHaveAttribute("aria-disabled", "true");
 });
 
 test.describe("hostile article content", () => {
