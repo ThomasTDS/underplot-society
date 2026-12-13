@@ -94,6 +94,37 @@ block
         $this->assertStringContainsString('<h3>Three</h3>', $html);
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function boldWithTrailingSpace(): iterable
+    {
+        yield 'line break before the closing mark' => ["**Heading\n**\n\nText.", '<p><strong>Heading</strong></p>'];
+        yield 'line break, then the next line' => ["**Heading\n**\nText.", '<strong>Heading</strong>'];
+        yield 'space before the closing mark' => ['A **bold **word.', 'A <strong>bold</strong> word.'];
+        yield 'underscores' => ["__Heading\n__\n\nText.", '<p><strong>Heading</strong></p>'];
+        yield 'accented text' => ["**O jogo não ouve a música\n**", '<strong>O jogo não ouve a música</strong>'];
+    }
+
+    #[DataProvider('boldWithTrailingSpace')]
+    public function test_bold_ending_in_a_space_or_break_is_still_bold(string $markdown, string $expected): void
+    {
+        $html = Markdown::toHtml($markdown)->toHtml();
+
+        $this->assertStringContainsString($expected, $html);
+        $this->assertStringNotContainsString('**', $html);
+        $this->assertStringNotContainsString('__', $html);
+    }
+
+    public function test_correct_bold_and_code_are_left_as_written(): void
+    {
+        $this->assertSame('**a** b **c**', Markdown::closeBold('**a** b **c**'));
+        $this->assertSame('`**x **`', Markdown::closeBold('`**x **`'));
+        $this->assertSame("```\n**x\n**\n```", Markdown::closeBold("```\n**x\n**\n```"));
+        $this->assertSame("**a\n\n**b", Markdown::closeBold("**a\n\n**b"), 'never across a blank line');
+        $this->assertSame("- **two** \n- three", Markdown::closeBold("- **two **\n- three"));
+    }
+
     public function test_the_preview_keeps_the_levels_as_written(): void
     {
         $this->assertStringContainsString('<h1>One</h1>', Markdown::toHtml('# One')->toHtml());
