@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import styles from "@/components/articles/articles.module.css";
+import { Thinking } from "@/components/thinking/Thinking";
 import { isLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
 
@@ -13,6 +13,6 @@ export default async function ArticlesLayout({ children, params }: LayoutProps<"
   const labels = getMessages(isLocale(lang) ? lang : "en").articles;
 
   return (
-    <Suspense fallback={<p className={styles.article}>{labels.loadingArticle}</p>}>{children}</Suspense>
+    <Suspense fallback={<Thinking label={labels.thinking} />}>{children}</Suspense>
   );
 }

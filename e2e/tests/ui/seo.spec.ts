@@ -97,6 +97,14 @@ test("a partly translated article lists only the languages it is published in", 
   });
 });
 
+test("the share image and the loading art are served", async ({ request }) => {
+  for (const [path, type] of [["/og-default.png", "image/png"], ["/thinking-white.webp", "image/webp"], ["/thinking-black.webp", "image/webp"]]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).toBe(type);
+  }
+});
+
 test("robots.txt allows crawling and lists one sitemap per language", async ({ request }) => {
   const text = await (await request.get("/robots.txt")).text();
   expect(text).toContain("Allow: /");

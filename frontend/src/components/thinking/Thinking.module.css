@@ -1,0 +1,72 @@
+.thinking {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 60vh;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.art {
+  width: min(11rem, 45vw);
+  height: auto;
+}
+
+/* White art on the dark theme (the default), black on the light one, following the
+   same rules as the colour tokens. A hidden lazy image is never downloaded. */
+.onLight {
+  display: none;
+}
+
+:global(:root[data-theme="light"]) .onLight {
+  display: block;
+}
+
+:global(:root[data-theme="light"]) .onDark {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(:root:not([data-theme="dark"])) .onLight {
+    display: block;
+  }
+
+  :global(:root:not([data-theme="dark"])) .onDark {
+    display: none;
+  }
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 1.25rem;
+}
+
+/* ".", "..", "...", then back to one. All three show when nothing moves. */
+.dots span:nth-child(2) {
+  animation: dot-two 1.5s steps(1, end) infinite;
+}
+
+.dots span:nth-child(3) {
+  animation: dot-three 1.5s steps(1, end) infinite;
+}
+
+@keyframes dot-two {
+  0% {
+    opacity: 0;
+  }
+  33.33% {
+    opacity: 1;
+  }
+}
+
+@keyframes dot-three {
+  0% {
+    opacity: 0;
+  }
+  66.66% {
+    opacity: 1;
+  }
+}

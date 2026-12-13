@@ -21,9 +21,11 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 
-# Only the traced standalone output and static assets; no source or dev dependencies.
+# Only the traced standalone output, static assets and public files; no source or dev dependencies.
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
+# Files served as they are (share image, loading art): the standalone output leaves them out.
+COPY --from=build --chown=node:node /app/public ./public
 
 USER node
 

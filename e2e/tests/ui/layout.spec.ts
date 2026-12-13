@@ -59,7 +59,7 @@ test("under the cursor, a link's underline turns the brand's gold, in the footer
   await home.footer.instagram.hover();
   await expect.poll(() => home.footer.instagram.evaluate(decoration)).toBe(gold);
 
-  const card = home.latest.getByRole("article").first();
+  const card = home.latestCards.first();
   await card.hover();
   await expect.poll(() => card.getByRole("heading").getByRole("link").evaluate(decoration)).toBe(gold);
 });

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AreaFilter } from "@/components/articles/AreaFilter";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { Pagination } from "@/components/articles/Pagination";
+import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import styles from "@/components/articles/articles.module.css";
@@ -52,7 +53,7 @@ export default async function ArticlesPage({ params, searchParams }: PageProps<"
     <div className={styles.page}>
       <PageViewCounter path={`/${lang}/articles`} />
       <Typed as="h1" className={styles.pageTitle} text={labels.heading} />
-      <Suspense fallback={<p className={styles.notice}>{labels.loading}</p>}>
+      <Suspense fallback={<Thinking label={labels.thinking} />}>
         <Articles lang={lang} labels={labels} searchParams={searchParams} />
       </Suspense>
     </div>
