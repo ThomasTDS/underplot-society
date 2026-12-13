@@ -28,7 +28,8 @@
 }
 
 .headingRow a:hover {
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
 }
 
 .title {

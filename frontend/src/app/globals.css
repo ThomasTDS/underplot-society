@@ -32,6 +32,12 @@ a {
   text-underline-offset: 0.2em;
 }
 
+/* Under the cursor, every link's underline turns the brand's gold (the hover rules
+   in the components say the same). */
+a:hover {
+  text-decoration-color: var(--color-stamp);
+}
+
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);

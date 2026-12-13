@@ -112,7 +112,8 @@
 }
 
 .card:hover .cardTitle a {
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.15em;
 }
@@ -149,6 +150,10 @@
   color: var(--color-card-text);
   font-size: 1.0625rem;
   font-weight: 700;
+}
+
+.card:hover .read {
+  border-bottom-color: var(--color-stamp);
 }
 
 /* The fact sheet, in a card and beside an article. */
@@ -227,7 +232,8 @@
 }
 
 .filterLink:hover {
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
 }
 
 .filterLink[aria-current] {
@@ -250,7 +256,8 @@
 }
 
 .pagination a:hover {
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
 }
 
 .pagination a[rel="next"] {
@@ -303,7 +310,8 @@
 }
 
 .tag a:hover {
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
 }
 
 .articleTitle {
@@ -506,7 +514,8 @@
 }
 
 .moreLink:hover .moreTitle {
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.15em;
 }

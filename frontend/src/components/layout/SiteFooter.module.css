@@ -54,7 +54,8 @@
 
 /* A list of links, not text: they need no underline until pointed at. */
 .links a:hover {
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
 }
 
 @media (max-width: 45rem) {
