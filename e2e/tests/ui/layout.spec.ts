@@ -50,6 +50,20 @@ for (const [device, viewport] of Object.entries(viewports)) {
   });
 }
 
+test("under the cursor, a link's underline turns the brand's gold, in the footer and the cards", async ({ site }) => {
+  const gold = "rgb(217, 164, 65)";
+  const home = site.home("en");
+  await home.goto();
+  const decoration = (el: Element) => getComputedStyle(el).textDecorationColor;
+
+  await home.footer.instagram.hover();
+  await expect.poll(() => home.footer.instagram.evaluate(decoration)).toBe(gold);
+
+  const card = home.latest.getByRole("article").first();
+  await card.hover();
+  await expect.poll(() => card.getByRole("heading").getByRole("link").evaluate(decoration)).toBe(gold);
+});
+
 test.describe("keyboard", () => {
   test("Tab reaches every control in reading order, starting with the skip link", async ({ page, site }) => {
     await site.home("en").goto();
