@@ -7,6 +7,7 @@ import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleL
 import { Carousel } from "@/components/articles/Carousel";
 import { ComingSoon } from "@/components/articles/ComingSoon";
 import { PageViewCounter } from "@/components/PageViewCounter";
+import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
 import { SystemStatus } from "@/components/SystemStatus";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -49,7 +50,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Typed as="h1" id="latest-articles" className={styles.title} text={messages.articles.latest} order={2} />
           <Link href={`/${lang}/articles`}>{messages.articles.all}</Link>
         </div>
-        <Suspense fallback={<p>{messages.articles.loading}</p>}>
+        <Suspense fallback={<Thinking label={messages.articles.thinking} />}>
           <LatestArticles lang={lang} messages={messages} />
         </Suspense>
       </section>
