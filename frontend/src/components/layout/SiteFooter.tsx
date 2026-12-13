@@ -44,6 +44,9 @@ export function SiteFooter({ lang, messages }: { lang: Locale; messages: Message
               <li>
                 <a href={links.instagram}>Instagram</a>
               </li>
+              <li>
+                <a href={links.youtube}>YouTube</a>
+              </li>
               <Suspense fallback={null}>
                 <NewsletterFooterLink labels={messages.newsletter} />
               </Suspense>

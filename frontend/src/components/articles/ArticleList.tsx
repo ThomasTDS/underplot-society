@@ -10,6 +10,7 @@ export function ArticleList({
   labels,
   headingLevel,
   stampNewest = false,
+  carousel = false,
 }: {
   articles: ArticleSummary[];
   lang: Locale;
@@ -17,12 +18,14 @@ export function ArticleList({
   headingLevel?: 2 | 3;
   /** Stamp "New" on the first article if it came out in the last two weeks. */
   stampNewest?: boolean;
+  /** One row that scrolls sideways (inside a Carousel) instead of a grid. */
+  carousel?: boolean;
 }) {
   if (articles.length === 0) {
     return <p className={styles.notice}>{labels.empty}</p>;
   }
   return (
-    <ul className={styles.list}>
+    <ul className={carousel ? `${styles.list} ${styles.row}` : styles.list}>
       {articles.map((article, i) => (
         <li key={article.slug} className={styles.item}>
           <ArticleCard

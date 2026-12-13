@@ -549,3 +549,90 @@
     margin-top: 3rem;
   }
 }
+
+/* The home page's carousel: one row of cards, three to a screen on wide screens, two
+   on medium ones, and most of one on phones so the next card shows at the edge. The
+   track's padding leaves room for the cards' shadow and the "New" stamp, which a
+   scrolling box would otherwise cut. */
+.carousel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.track {
+  margin: -1rem -1rem -0.5rem;
+  padding: 1rem 1rem 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  /* Cards scrolled past would show in the side padding: only the top and bottom keep it. */
+  clip-path: inset(0 1rem);
+}
+
+/* With the arrows there, the scrollbar is only clutter; without the script it stays. */
+.track[data-arrows] {
+  scrollbar-width: none;
+}
+
+.row {
+  --row-gap: 2.25rem;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--row-gap)) / 3);
+  column-gap: var(--row-gap);
+}
+
+.row > .item {
+  margin-bottom: 0;
+  scroll-snap-align: start;
+}
+
+.arrows {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.arrows[data-hidden] {
+  visibility: hidden;
+}
+
+.arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-card-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.arrow:hover:not([aria-disabled="true"]) {
+  background: var(--color-raised);
+}
+
+.arrow[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (max-width: 67.5rem) {
+  .row {
+    --row-gap: 1.75rem;
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% - var(--row-gap)) / 2);
+  }
+}
+
+@media (max-width: 45rem) {
+  .row {
+    --row-gap: 1rem;
+    grid-template-columns: none;
+    grid-auto-columns: 85%;
+  }
+}
