@@ -56,7 +56,7 @@ class ArticlesTable
                         DateTimePicker::make('at')
                             ->label('Publication date')
                             ->seconds(false)
-                            ->helperText('Empty: now. A future date schedules the three languages.'),
+                            ->helperText('Brasília time. Empty: now. A future date schedules the three languages.'),
                     ])
                     ->action(function (Article $record, array $data) {
                         $at = isset($data['at']) ? Carbon::parse($data['at']) : null;

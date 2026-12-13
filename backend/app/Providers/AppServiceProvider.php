@@ -10,6 +10,7 @@ use App\Models\ArticleTranslation;
 use App\Models\Media;
 use App\Models\MediaTranslation;
 use App\Support\SiteCache;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -19,6 +20,8 @@ use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public const PANEL_TIMEZONE = 'America/Sao_Paulo';
+
     /**
      * Register any application services.
      */
@@ -35,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The panel reads and writes dates in the author's time (Brasília); the
+        // database and the API stay in UTC.
+        FilamentTimezone::set(self::PANEL_TIMEZONE);
         // Behind Cloudflare the app receives plain HTTP from the tunnel, but visitors use
         // HTTPS: links and asset URLs must say https, or the browser blocks them.
         if (str_starts_with((string) config('app.url'), 'https://')) {
