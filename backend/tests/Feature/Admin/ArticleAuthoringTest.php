@@ -12,6 +12,7 @@ use App\Models\AreaTranslation;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Closure;
 use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Repeater;
@@ -111,7 +112,7 @@ class ArticleAuthoringTest extends TestCase
         $article = $this->articleInThreeLanguages();
 
         Livewire::test(ListArticles::class)
-            ->callAction(TestAction::make('publish')->table($article), data: ['at' => now()->addDay()->toDateTimeString()])
+            ->callAction(TestAction::make('publish')->table($article), data: ['at' => now()->addDay()->setTimezone(AppServiceProvider::PANEL_TIMEZONE)->toDateTimeString()])
             ->assertNotified('Scheduled');
 
         $this->getJson('/api/v1/es/articles/bajo-la-superficie')->assertNotFound();
@@ -119,6 +120,34 @@ class ArticleAuthoringTest extends TestCase
         $this->travel(1)->days();
 
         $this->getJson('/api/v1/es/articles/bajo-la-superficie')->assertOk();
+    }
+
+    public function test_the_panel_takes_dates_in_brasilia_time_and_stores_them_in_utc(): void
+    {
+        $article = $this->articleInThreeLanguages();
+
+        Livewire::test(ListArticles::class)
+            ->callAction(TestAction::make('publish')->table($article), data: ['at' => '2030-01-15 18:00:00'])
+            ->assertNotified('Scheduled');
+
+        // 18:00 in Brasília (UTC-3) is 21:00 UTC.
+        $this->assertSame(
+            '2030-01-15T21:00:00+00:00',
+            $article->translations()->firstOrFail()->published_at?->utc()->toIso8601String(),
+        );
+
+        $data = $this->formData();
+        $data['translations'][0]['status'] = PublicationStatus::Published->value;
+        $data['translations'][0]['published_at'] = '2030-02-01 09:30:00';
+        $data['translations'][0]['slug'] = 'brasilia-time';
+        $data['translations'][1]['slug'] = 'hora-de-brasilia';
+        $data['translations'][2]['slug'] = 'hora-de-brasilia';
+        Livewire::test(CreateArticle::class)->fillForm($data)->call('create')->assertHasNoFormErrors();
+
+        $this->assertSame(
+            '2030-02-01T12:30:00+00:00',
+            ArticleTranslation::where('slug', 'brasilia-time')->firstOrFail()->published_at?->utc()->toIso8601String(),
+        );
     }
 
     public function test_an_article_missing_a_language_is_not_published(): void

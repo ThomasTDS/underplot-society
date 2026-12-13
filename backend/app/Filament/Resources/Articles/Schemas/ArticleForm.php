@@ -88,7 +88,7 @@ class ArticleForm
                     DateTimePicker::make('published_at')
                         ->label('Publication date')
                         ->seconds(false)
-                        ->helperText('Empty: now, when published. A future date schedules it.'),
+                        ->helperText('Brasília time. Empty: now, when published. A future date schedules it.'),
                     TextInput::make('seo_title')
                         ->label('SEO title')
                         ->maxLength(70)
