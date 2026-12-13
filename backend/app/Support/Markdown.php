@@ -31,7 +31,7 @@ final class Markdown
      */
     public static function toHtml(string $markdown, int $topHeading = 1): HtmlString
     {
-        $html = Str::markdown($markdown, [
+        $html = Str::markdown(self::closeBold($markdown), [
             'html_input' => 'escape',
             'allow_unsafe_links' => false,
             'max_nesting_level' => 50,
@@ -51,6 +51,34 @@ final class Markdown
         }
 
         return new HtmlString($html);
+    }
+
+    /**
+     * Bold that ends in a space or a line break, as "**Heading\n**". The panel's editor
+     * writes it when the selection made bold includes the end of the line, and
+     * Markdown then shows the asterisks as text. The space or break moves outside, so
+     * "**Heading\n**" reads as "**Heading**\n". Code, in blocks or inline, is left
+     * as written; bold never reaches across a blank line.
+     */
+    public static function closeBold(string $markdown): string
+    {
+        $bold = fn (string $m) => $m.$m.'(?=[^\s'.$m.'])((?:(?!\n[ \t]*\n)[^'.$m.'])*?[^\s'.$m.'])((?:[ \t]+\n?|\n)[ \t]*)'.$m.$m.'(?!'.$m.')';
+
+        return (string) preg_replace_callback(
+            '/(?<code>^(?<fence>`{3,}|~{3,})[^\n]*\n.*?^\k<fence>[`~]*[ \t]*$|(?<ticks>`+)(?!`).*?(?<!`)\k<ticks>(?!`))'
+                .'|(?<star>'.$bold('\*').')|(?<under>'.$bold('_').')/ms',
+            function (array $m): string {
+                if (($m['code'] ?? '') !== '') {
+                    return $m[0];
+                }
+                $mark = ($m['star'] ?? '') !== '' ? '**' : '__';
+                $inner = substr($m[0], 2, -2);
+                $text = rtrim($inner);
+
+                return $mark.$text.$mark.substr($inner, strlen($text));
+            },
+            $markdown,
+        );
     }
 
     private static function sanitizer(): HtmlSanitizer
