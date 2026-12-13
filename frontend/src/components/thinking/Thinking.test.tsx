@@ -13,7 +13,9 @@ describe("Thinking", () => {
     render(<Thinking label={label} />);
 
     const status = screen.getByRole("status");
-    expect(status.querySelector("img")?.getAttribute("alt")).toBe("");
+    const art = [...status.querySelectorAll("img")];
+    expect(art.map((img) => img.getAttribute("src"))).toEqual(["/thinking-white.webp", "/thinking-black.webp"]);
+    expect(art.map((img) => img.getAttribute("alt"))).toEqual(["", ""]);
     expect(status.querySelector("[aria-hidden='true']")?.textContent).toBe("...");
     expect(status.textContent).toBe(`${label}...`);
   });

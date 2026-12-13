@@ -10,8 +10,32 @@
 }
 
 .art {
-  width: min(10rem, 40vw);
+  width: min(11rem, 45vw);
   height: auto;
+}
+
+/* White art on the dark theme (the default), black on the light one, following the
+   same rules as the colour tokens. A hidden lazy image is never downloaded. */
+.onLight {
+  display: none;
+}
+
+:global(:root[data-theme="light"]) .onLight {
+  display: block;
+}
+
+:global(:root[data-theme="light"]) .onDark {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(:root:not([data-theme="dark"])) .onLight {
+    display: block;
+  }
+
+  :global(:root:not([data-theme="dark"])) .onDark {
+    display: none;
+  }
 }
 
 .label {
