@@ -10,6 +10,10 @@ export class HomePage extends SitePage {
   readonly statusRegion: Locator;
   readonly apiStatus: Locator;
   readonly latest: Locator;
+  /** The latest articles' cards, without the "coming soon" card beside them. */
+  readonly latestCards: Locator;
+  /** The "coming soon" card: the next scheduled articles, not links. */
+  readonly upcoming: Locator;
   readonly allArticles: Locator;
   /** The skull button, and the note it opens. */
   readonly newsletterButton: Locator;
@@ -24,6 +28,8 @@ export class HomePage extends SitePage {
     // The marker element carries the machine-readable status; the text is for people.
     this.apiStatus = this.statusRegion.locator("[data-status]");
     this.latest = page.getByRole("region", { name: text.articles.latest });
+    this.latestCards = this.latest.getByRole("list").getByRole("article");
+    this.upcoming = page.getByRole("region", { name: text.upcoming.label });
     this.allArticles = this.latest.getByRole("link", { name: text.articles.all });
     this.newsletterButton = page.getByRole("button", { name: text.newsletter.heading });
     this.newsletter = page.getByRole("region", { name: text.newsletter.heading });

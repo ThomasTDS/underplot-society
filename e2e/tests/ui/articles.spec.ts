@@ -89,7 +89,7 @@ test("the home page shows the latest articles, in a row that scrolls past three"
   await home.goto();
   const total: number = (await (await request.get(`${API_URL}/api/v1/en/articles?per_page=1`)).json()).meta.total;
   expect(total, "the sample data has more than one row of articles").toBeGreaterThan(3);
-  await expect(home.latest.getByRole("article")).toHaveCount(Math.min(total, 9));
+  await expect(home.latestCards).toHaveCount(Math.min(total, 9));
   await expect(home.allArticles).toHaveAttribute("href", "/en/articles");
 
   const previous = home.latest.getByRole("button", { name: home.text.articles.carouselPrevious });

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { HealthApi } from "../../api/HealthApi";
-import { AREAS, ARTICLE, ARTICLES, ContentApi, HEALTH } from "../../api/ContentApi";
+import { AREAS, ARTICLE, ARTICLES, ContentApi, HEALTH, UPCOMING } from "../../api/ContentApi";
 import { documentedStatuses, expectDocumented } from "../../api/contract";
 import { samples } from "../../support/content";
 import { locales } from "../../support/locales";
@@ -27,6 +27,7 @@ test.describe("the API matches openapi.json", () => {
 
       await expectDocumented(await api.articles(locale, { area: samples[locale].areaSlug, page: 1, per_page: 2 }), ARTICLES);
       await expectDocumented(await api.article(locale, samples[locale].slug), ARTICLE);
+      await expectDocumented(await api.upcoming(locale), UPCOMING);
     });
   }
 
@@ -39,6 +40,7 @@ test.describe("the API matches openapi.json", () => {
 
   for (const [name, call, path] of [
     ["an unknown language", (api: ContentApi) => api.areas("xx"), AREAS],
+    ["an unknown language, coming soon", (api: ContentApi) => api.upcoming("xx"), UPCOMING],
     ["an unknown article", (api: ContentApi) => api.article("en", "no-such-article"), ARTICLE],
     ["a malformed slug", (api: ContentApi) => api.article("en", "Not_A-Slug"), ARTICLE],
   ] as const) {
@@ -94,5 +96,6 @@ test.describe("the API matches openapi.json", () => {
     expect(documentedStatuses(AREAS).sort()).toEqual(["200", "404", "429"]);
     expect(documentedStatuses(ARTICLES).sort()).toEqual(["200", "404", "422", "429"]);
     expect(documentedStatuses(ARTICLE).sort()).toEqual(["200", "404", "429"]);
+    expect(documentedStatuses(UPCOMING).sort()).toEqual(["200", "404", "429"]);
   });
 });

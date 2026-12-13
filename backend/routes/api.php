@@ -27,6 +27,8 @@ Route::prefix('v1/{locale}')
     ->group(function () {
         Route::get('/areas', [AreaController::class, 'index'])->name('areas.index');
         Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
+        // The next scheduled article, as a teaser: no slug and no text.
+        Route::get('/upcoming', [ArticleController::class, 'upcoming'])->name('upcoming');
         Route::get('/articles/{slug}', [ArticleController::class, 'show'])
             ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
             ->name('articles.show');

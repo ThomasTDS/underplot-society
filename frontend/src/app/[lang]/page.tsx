@@ -5,14 +5,16 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { Carousel } from "@/components/articles/Carousel";
+import { ComingSoon } from "@/components/articles/ComingSoon";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { Typed } from "@/components/typed/Typed";
 import { SystemStatus } from "@/components/SystemStatus";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages, type Messages } from "@/i18n/dictionaries";
-import { loadArticles } from "@/lib/content";
+import { loadArticles, loadUpcoming } from "@/lib/content";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage, SITE_NAME } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
+import articleStyles from "@/components/articles/articles.module.css";
 import styles from "./page.module.css";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -48,7 +50,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <Link href={`/${lang}/articles`}>{messages.articles.all}</Link>
         </div>
         <Suspense fallback={<p>{messages.articles.loading}</p>}>
-          <LatestArticles lang={lang} labels={messages.articles} />
+          <LatestArticles lang={lang} messages={messages} />
         </Suspense>
       </section>
 
@@ -61,21 +63,35 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
 /** Up to this many of the latest articles; more than fit on one row turn into a carousel. */
 const LATEST = 9;
-const ONE_ROW = 3;
 
-async function LatestArticles({ lang, labels }: { lang: Locale; labels: Messages["articles"] }) {
+async function LatestArticles({ lang, messages }: { lang: Locale; messages: Messages }) {
   await connection();
-  const result = await loadArticles(lang, { perPage: LATEST });
-  if (result.kind !== "ok") return <ArticlesUnavailable labels={labels} />;
+  const labels = messages.articles;
+  const [result, upcoming] = await Promise.all([loadArticles(lang, { perPage: LATEST }), loadUpcoming(lang)]);
+  // A failed "coming soon" only hides the card; the articles still show.
+  const soon = upcoming.kind === "ok" ? upcoming.data : [];
 
-  const articles = result.data.items;
-  // The newest article gets the "New" stamp for its first two weeks.
-  if (articles.length <= ONE_ROW) {
-    return <ArticleList articles={articles} lang={lang} labels={labels} stampNewest />;
+  // The "coming soon" card takes one of the row's three places.
+  const onePage = soon.length > 0 ? 2 : 3;
+  let latest;
+  if (result.kind !== "ok") {
+    latest = <ArticlesUnavailable labels={labels} />;
+  } else if (result.data.items.length <= onePage) {
+    // The newest article gets the "New" stamp for its first two weeks.
+    latest = <ArticleList articles={result.data.items} lang={lang} labels={labels} stampNewest />;
+  } else {
+    latest = (
+      <Carousel previous={labels.carouselPrevious} next={labels.carouselNext}>
+        <ArticleList articles={result.data.items} lang={lang} labels={labels} stampNewest carousel />
+      </Carousel>
+    );
   }
+
+  if (soon.length === 0) return latest;
   return (
-    <Carousel previous={labels.carouselPrevious} next={labels.carouselNext}>
-      <ArticleList articles={articles} lang={lang} labels={labels} stampNewest carousel />
-    </Carousel>
+    <div className={articleStyles.withUpcoming}>
+      <ComingSoon items={soon} lang={lang} labels={messages.upcoming} articleLabels={labels} />
+      <div>{latest}</div>
+    </div>
   );
 }

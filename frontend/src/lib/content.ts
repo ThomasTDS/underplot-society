@@ -1,7 +1,17 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/config";
-import { getArticle, listAreas, listArticles, type Area, type Article, type ArticlePage, type Result } from "./content-api";
+import {
+  getArticle,
+  listAreas,
+  listArticles,
+  listUpcoming,
+  type Area,
+  type Article,
+  type ArticlePage,
+  type Result,
+  type Upcoming,
+} from "./content-api";
 import { contentTags } from "./content-tags";
 
 /**
@@ -42,6 +52,17 @@ async function cachedArticle(locale: Locale, slug: string) {
   return cachedOrThrow(await getArticle(locale, slug));
 }
 
+/** Refreshed every minute: the card must leave soon after its article comes out. */
+const UPCOMING_LIFE = { ...CONTENT_LIFE, revalidate: 60 };
+
+async function cachedUpcoming(locale: Locale) {
+  "use cache";
+  cacheLife(UPCOMING_LIFE);
+  // Any change to the articles of a language may change what is coming next.
+  cacheTag(...contentTags.list(locale));
+  return cachedOrThrow(await listUpcoming(locale));
+}
+
 async function cachedAreas(locale: Locale) {
   "use cache";
   cacheLife(CONTENT_LIFE);
@@ -70,4 +91,14 @@ export function loadArticle(locale: Locale, slug: string): Promise<Result<Articl
 
 export function loadAreas(locale: Locale): Promise<Result<Area[]>> {
   return orError(() => cachedAreas(locale));
+}
+
+/**
+ * The next scheduled articles. One whose time has come is dropped here, even if the
+ * cache has not caught up yet: the card never shows a date in the past.
+ */
+export async function loadUpcoming(locale: Locale, now = Date.now()): Promise<Result<Upcoming[]>> {
+  const result = await orError(() => cachedUpcoming(locale));
+  if (result.kind !== "ok") return result;
+  return { kind: "ok", data: result.data.filter((item) => Date.parse(item.publishedAt) > now) };
 }

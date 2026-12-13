@@ -13,6 +13,17 @@ export function formatDate(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: "long", timeZone }).format(date);
 }
 
+/** A release moment, in Brasília time: "18 de dezembro de 2026 às 18:30". */
+export function formatDateTime(iso: string, locale: Locale): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(htmlLang[locale], {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "America/Sao_Paulo",
+  }).format(date);
+}
+
 /** Fills "{name}" placeholders in a message. */
 export function fill(message: string, values: Record<string, string | number>): string {
   return message.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
