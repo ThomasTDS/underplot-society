@@ -83,6 +83,8 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     ["color-card-muted", "color-card", TEXT],
     ["color-card-label", "color-card", TEXT],
     ["color-cover-text", "color-cover", TEXT],
+    ["color-upcoming-text", "color-upcoming", TEXT],
+    ["color-upcoming-muted", "color-upcoming", TEXT],
     // No check of the card's edge against the page: a card is a sheet of paper marked
     // by its shadow, not a control. What a reader acts on is its title, a text link
     // held to 4.5:1 above.

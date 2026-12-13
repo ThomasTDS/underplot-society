@@ -199,6 +199,70 @@
                 }
             }
         },
+        "/v1/{locale}/upcoming": {
+            "get": {
+                "operationId": "v1.upcoming",
+                "summary": "The next articles scheduled in this language, as teasers for the home page's\n\"coming soon\" card: number, area, cover, title, summary and release time, but no\nslug and no text, so nothing can be read before it is out. Only the earliest\nrelease time counts: the articles due then, in alphabetical order of title (the\ncard rotates among them). Empty when nothing is scheduled",
+                "tags": [
+                    "Article"
+                ],
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "description": "The locale ID",
+                        "schema": {
+                            "$ref": "#/components/schemas/Locale"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UpcomingArticleResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests from this visitor; retry after the number of seconds in Retry-After.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
         "/v1/{locale}/articles/{slug}": {
             "get": {
                 "operationId": "v1.articles.show",
@@ -586,6 +650,65 @@
                     "es"
                 ],
                 "title": "Locale"
+            },
+            "UpcomingArticleResource": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The number it will have (\"N\u00ba 004\"); null if it has none yet."
+                    },
+                    "locale": {
+                        "$ref": "#/components/schemas/Locale"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "published_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "When it comes out, as set in the panel."
+                    },
+                    "area": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AreaResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "cover": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CoverResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "number",
+                    "locale",
+                    "title",
+                    "summary",
+                    "published_at",
+                    "area",
+                    "cover"
+                ],
+                "title": "UpcomingArticleResource"
             }
         },
         "responses": {

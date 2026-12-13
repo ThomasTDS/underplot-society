@@ -25,6 +25,9 @@ export type ArticleSummary = {
   facts: Fact[];
 };
 
+/** A scheduled article, as the "coming soon" card shows it: no slug, no text. */
+export type Upcoming = Pick<ArticleSummary, "number" | "title" | "summary" | "publishedAt" | "area" | "cover">;
+
 export type Article = ArticleSummary & {
   /** Sanitized by the API (two layers, see the backend's App\Support\Markdown). */
   bodyHtml: string;
@@ -70,6 +73,11 @@ export async function getArticle(locale: Locale, slug: string, options?: Content
 
 export async function listAreas(locale: Locale, options?: ContentOptions): Promise<Result<Area[]>> {
   return request(`/api/v1/${locale}/areas`, (body) => list(data(body), parseArea), options, []);
+}
+
+/** The next scheduled articles (all due at the same, earliest time), in title order. */
+export async function listUpcoming(locale: Locale, options?: ContentOptions): Promise<Result<Upcoming[]>> {
+  return request(`/api/v1/${locale}/upcoming`, (body) => list(data(body), parseUpcoming), options, []);
 }
 
 async function request<T>(
@@ -180,6 +188,20 @@ function parseSummary(value: unknown): ArticleSummary | null {
   if ((value.area !== null && !area) || (value.cover !== null && !cover)) return null;
 
   return { number: parseNumber(value.number), slug, title, summary, publishedAt, area, cover, facts: parseFacts(value.facts) };
+}
+
+function parseUpcoming(value: unknown): Upcoming | null {
+  if (!isObj(value)) return null;
+  const title = str(value.title);
+  const summary = str(value.summary);
+  const publishedAt = str(value.published_at);
+  if (!title || summary === null || !publishedAt || Number.isNaN(Date.parse(publishedAt))) return null;
+
+  const area = value.area === null ? null : parseArea(value.area);
+  const cover = value.cover === null ? null : parseCover(value.cover);
+  if ((value.area !== null && !area) || (value.cover !== null && !cover)) return null;
+
+  return { number: parseNumber(value.number), title, summary, publishedAt, area, cover };
 }
 
 function parseArticle(value: unknown): Article | null {

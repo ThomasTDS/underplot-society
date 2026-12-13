@@ -63,6 +63,14 @@
     "footer": "Newsletter (Substack)",
     "close": "Close"
   },
+  "upcoming": {
+    "label": "Coming soon",
+    "release": "Release",
+    "timeZone": "Brasília time",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "{current} of {total}"
+  },
   "footerNav": {
     "label": "Site information",
     "explore": "Explore",

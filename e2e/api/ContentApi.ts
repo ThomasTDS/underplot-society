@@ -5,6 +5,7 @@ import type { Locale } from "../support/locales";
 export const AREAS = "/v1/{locale}/areas";
 export const ARTICLES = "/v1/{locale}/articles";
 export const ARTICLE = "/v1/{locale}/articles/{slug}";
+export const UPCOMING = "/v1/{locale}/upcoming";
 export const HEALTH = "/health";
 
 /** Client for the public content API (/api/v1). */
@@ -21,6 +22,10 @@ export class ContentApi {
 
   article(locale: Locale | string, slug: string): Promise<APIResponse> {
     return this.get(`/api/v1/${locale}/articles/${slug}`);
+  }
+
+  upcoming(locale: Locale | string): Promise<APIResponse> {
+    return this.get(`/api/v1/${locale}/upcoming`);
   }
 
   private get(path: string, query: Record<string, string | number> = {}, headers: Record<string, string> = {}) {

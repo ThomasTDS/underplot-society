@@ -63,6 +63,14 @@
     "footer": "Newsletter (Substack)",
     "close": "Fechar"
   },
+  "upcoming": {
+    "label": "Em breve",
+    "release": "Lançamento",
+    "timeZone": "horário de Brasília",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "position": "{current} de {total}"
+  },
   "footerNav": {
     "label": "Informações do site",
     "explore": "Explorar",
