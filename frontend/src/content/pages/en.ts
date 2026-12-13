@@ -8,34 +8,32 @@ export const pages: InstitutionalPages = {
     draft: false,
     updated: "2026-12-01",
     intro: [
-      "Every game has two stories: the one on the screen, and the one that got it there. Underplot Society exists to tell the second.",
+      "Every game has two stories. The one on the screen, and the one that happened for it to get there. Underplot Society exists to tell the second.",
     ],
     sections: [
       {
         heading: "The name",
         blocks: [
-          "An underplot is the secondary plot, the one running beneath the main story. That is what this site looks for in games: the decisions, mistakes and wins nobody sees from the outside. Hence the motto, Beneath the Surface.",
+          "An underplot is the secondary plot, the one running beneath the main story. It is what this site looks for in games: the decisions, mistakes and successes nobody sees from the outside. Hence the motto, Beneath the Surface.",
         ],
       },
       {
-        heading: "What you will find here",
+        heading: "What you'll find here",
         blocks: [
-          "Articles on how games are made and sold, one area at a time:",
+          "Articles on how games are made and sold, across video games, card games and tabletop RPGs, area by area:",
           {
             list: [
               "development, design and quality assurance (QA);",
               "product, marketing and sales;",
-              "managing teams and projects.",
+              "team and project management.",
             ],
           },
-          "Everything in English, Portuguese and Spanish.",
+          "Everything in Portuguese, English and Spanish.",
         ],
       },
       {
-        heading: "Who writes it",
-        blocks: [
-          "T.T.Ravenstone. The site itself is built in public: the code is open and every decision is on record.",
-        ],
+        heading: "Who writes",
+        blocks: ["T.T.Ravenstone."],
       },
       {
         heading: "Manifesto",
