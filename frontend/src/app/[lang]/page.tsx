@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
+import { Carousel } from "@/components/articles/Carousel";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { Typed } from "@/components/typed/Typed";
 import { SystemStatus } from "@/components/SystemStatus";
@@ -58,11 +59,23 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   );
 }
 
+/** Up to this many of the latest articles; more than fit on one row turn into a carousel. */
+const LATEST = 9;
+const ONE_ROW = 3;
+
 async function LatestArticles({ lang, labels }: { lang: Locale; labels: Messages["articles"] }) {
   await connection();
-  const result = await loadArticles(lang, { perPage: 3 });
+  const result = await loadArticles(lang, { perPage: LATEST });
   if (result.kind !== "ok") return <ArticlesUnavailable labels={labels} />;
 
+  const articles = result.data.items;
   // The newest article gets the "New" stamp for its first two weeks.
-  return <ArticleList articles={result.data.items} lang={lang} labels={labels} stampNewest />;
+  if (articles.length <= ONE_ROW) {
+    return <ArticleList articles={articles} lang={lang} labels={labels} stampNewest />;
+  }
+  return (
+    <Carousel previous={labels.carouselPrevious} next={labels.carouselNext}>
+      <ArticleList articles={articles} lang={lang} labels={labels} stampNewest carousel />
+    </Carousel>
+  );
 }

@@ -1,3 +1,4 @@
+import { API_URL } from "../../playwright.config";
 import { MISSING_ARTICLE, samples, XSS_PROBE } from "../../support/content";
 import { expect, test } from "../../support/fixtures";
 import { locales } from "../../support/locales";
@@ -83,11 +84,31 @@ test("navigating inside the site to an unknown article shows the message in plac
   expect(documents, "no full page load").toEqual([]);
 });
 
-test("the home page shows the latest articles", async ({ site }) => {
+test("the home page shows the latest articles, in a row that scrolls past three", async ({ page, site, request }) => {
   const home = site.home("en");
   await home.goto();
-  await expect(home.latest.getByRole("article")).toHaveCount(3);
+  const total: number = (await (await request.get(`${API_URL}/api/v1/en/articles?per_page=1`)).json()).meta.total;
+  expect(total, "the sample data has more than one row of articles").toBeGreaterThan(3);
+  await expect(home.latest.getByRole("article")).toHaveCount(Math.min(total, 9));
   await expect(home.allArticles).toHaveAttribute("href", "/en/articles");
+
+  const previous = home.latest.getByRole("button", { name: home.text.articles.carouselPrevious });
+  const next = home.latest.getByRole("button", { name: home.text.articles.carouselNext });
+  const track = home.latest.locator("ul").locator("..");
+  const scrolled = () => track.evaluate((el) => el.scrollLeft);
+
+  await expect(previous).toHaveAttribute("aria-disabled", "true");
+  await expect(next).toHaveAttribute("aria-disabled", "false");
+  await next.click();
+  await expect.poll(scrolled).toBeGreaterThan(0);
+  await expect(previous).toHaveAttribute("aria-disabled", "false");
+  await next.focus();
+  await page.keyboard.press("Enter");
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await expect(next, "the focus stays on the arrow at the end").toBeFocused();
+  // Back to the start, one screenful at a time (Playwright will not click it once disabled).
+  while ((await previous.getAttribute("aria-disabled")) === "false") await previous.click();
+  await expect.poll(scrolled).toBe(0);
 });
 
 test.describe("hostile article content", () => {

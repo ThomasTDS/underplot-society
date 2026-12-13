@@ -52,7 +52,9 @@
     "more": "Otros artículos",
     "number": "Artículo número",
     "numberSign": "N.º",
-    "facts": "Ficha"
+    "facts": "Ficha",
+    "carouselPrevious": "Artículos anteriores",
+    "carouselNext": "Artículos siguientes"
   },
   "newsletter": {
     "heading": "Boletín",
