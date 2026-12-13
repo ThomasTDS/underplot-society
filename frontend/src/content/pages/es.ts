@@ -9,7 +9,7 @@ export const pages: InstitutionalPages = {
     updated: "2026-12-01",
     intro: [
       [
-        "Todo juego tiene dos historias: la que aparece en la pantalla y la que ocurrió para que llegara allí. ",
+        "Todo juego tiene dos historias. La que aparece en la pantalla y la que ocurrió para que llegara hasta allí. ",
         { text: "Underplot Society", lang: "en" },
         " existe para contar la segunda.",
       ],
@@ -20,31 +20,29 @@ export const pages: InstitutionalPages = {
         blocks: [
           [
             { text: "Underplot", lang: "en" },
-            " es la trama secundaria, la que corre por debajo de la historia principal. Es lo que este sitio busca en los juegos: las decisiones, los errores y los aciertos que nadie ve desde fuera. De ahí el lema, ",
+            " es la trama secundaria, la que corre por debajo de la historia principal. Es lo que este sitio busca en los juegos: las decisiones, los errores y los aciertos que nadie ve desde afuera. De ahí el lema, ",
             { text: "Beneath the Surface", lang: "en" },
             ".",
           ],
         ],
       },
       {
-        heading: "Qué encontrarás aquí",
+        heading: "Qué hay aquí",
         blocks: [
-          "Artículos sobre cómo se hacen y se venden los juegos, área por área:",
+          "Artículos sobre cómo se hacen y se venden los juegos, en videojuegos, juegos de cartas y juegos de rol de mesa, área por área:",
           {
             list: [
-              "desarrollo, diseño y aseguramiento de la calidad (QA);",
+              "desarrollo, diseño y control de calidad (QA);",
               "producto, marketing y ventas;",
-              "gestión de equipos y proyectos.",
+              "gestión de equipos y de proyectos.",
             ],
           },
-          "Todo en español, inglés y portugués.",
+          "Todo en portugués, inglés y español.",
         ],
       },
       {
         heading: "Quién escribe",
-        blocks: [
-          "T.T.Ravenstone. El propio sitio se construye en público: el código es abierto y cada decisión queda registrada.",
-        ],
+        blocks: ["T.T.Ravenstone."],
       },
       {
         heading: "Manifiesto",
