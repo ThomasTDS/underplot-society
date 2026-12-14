@@ -1,6 +1,6 @@
 // Renders the default share image (1200x630) with the site's own fonts and colors.
 // Run from the e2e directory against the local stack, then commit the result:
-//   node scripts/og-image.mjs ../frontend/public/og-default.png
+//   node scripts/og-image.mjs ../frontend/public/share.png
 import { chromium } from "@playwright/test";
 
 const out = process.argv[2];
