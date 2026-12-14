@@ -32,7 +32,7 @@ for (const locale of locales) {
       });
       await expect(site.head.meta("robots")).toHaveAttribute("content", "index, follow");
       await expect(site.head.meta("og:locale")).toHaveAttribute("content", OG_LOCALE[locale]);
-      await expect(site.head.meta("og:image")).toHaveAttribute("content", abs("/share.png"));
+      await expect(site.head.meta("og:image")).toHaveAttribute("content", abs("/share-card.png"));
       await expect(page.locator("html")).toHaveAttribute("lang", htmlLang[locale]);
     });
 
@@ -98,7 +98,7 @@ test("a partly translated article lists only the languages it is published in", 
 });
 
 test("the share image and the loading art are served", async ({ request }) => {
-  for (const [path, type] of [["/share.png", "image/png"], ["/thinking-white.webp", "image/webp"], ["/thinking-black.webp", "image/webp"]]) {
+  for (const [path, type] of [["/share-card.png", "image/png"], ["/thinking-white.webp", "image/webp"], ["/thinking-black.webp", "image/webp"]]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     expect(response.headers()["content-type"], path).toBe(type);

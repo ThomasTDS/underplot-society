@@ -5,7 +5,7 @@ import type { SiteConfig } from "./config";
 export const SITE_NAME = "Underplot Society";
 // Renamed from og-default.png: the CDN had kept that name's old 404 (missing files
 // are cached for a year), so a file that once 404ed needs a new name.
-export const DEFAULT_SHARE_IMAGE = { url: "/share.png", width: 1200, height: 630 } as const;
+export const DEFAULT_SHARE_IMAGE = { url: "/share-card.png", width: 1200, height: 630 } as const;
 
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", "pt-br": "pt_BR", es: "es_ES" };
 
