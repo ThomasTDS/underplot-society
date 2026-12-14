@@ -25,7 +25,7 @@
 .item {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-row: span 6;
+  grid-row: span 5;
   grid-template-rows: subgrid;
   margin-bottom: 2.25rem;
 }
@@ -35,7 +35,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
-  grid-row: span 6;
+  grid-row: span 5;
   grid-template-rows: subgrid;
   border: 1px solid var(--color-card-border);
   box-shadow: var(--shadow-card);
@@ -118,16 +118,6 @@
   text-underline-offset: 0.15em;
 }
 
-.cardFacts {
-  margin-bottom: 1rem;
-  font-size: 1rem;
-}
-
-/* An empty sheet still holds its row in the grid, without taking room. */
-.cardFacts:empty {
-  margin-bottom: 0;
-}
-
 .cardSummary {
   margin-block: 0 1.125rem;
   color: var(--color-card-muted);
@@ -156,14 +146,14 @@
   border-bottom-color: var(--color-stamp);
 }
 
-/* The fact sheet, in a card and beside an article. */
+/* The fact sheet beside an article. */
 .facts {
   margin: 0;
 }
 
 .facts > div {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-columns: 7.5rem minmax(0, 1fr);
   gap: var(--space-3);
   padding: 0.375rem 0;
   border-top: 1px solid var(--color-card-line);
@@ -334,7 +324,7 @@
 /* The fact sheet beside the text, staying in view while the text scrolls. */
 .reading {
   display: grid;
-  grid-template-columns: minmax(0, 16.5rem) minmax(0, 42.5rem);
+  grid-template-columns: minmax(0, 22rem) minmax(0, 42.5rem);
   justify-content: center;
   align-items: start;
   gap: 3.5rem;
@@ -653,7 +643,6 @@
   /* The card is exactly one of the row's three columns, so it lines up with them. */
   grid-template-columns: calc((100% - 2 * 2.25rem) / 3) minmax(0, 1fr);
   gap: 2.25rem;
-  align-items: start;
 }
 
 .withUpcoming .list:not(.row) {
@@ -665,10 +654,20 @@
   grid-auto-columns: calc((100% - var(--row-gap)) / 2);
 }
 
+/* Like the carousel beside it: the card, then a row of arrows (kept, empty, with one
+   card), so the card stretches to the height of the articles' cards. */
 .upcoming {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: var(--space-4);
+}
+
+.upcomingSlide:not([hidden]) {
+  display: flex;
+}
+
+.upcomingSlide > * {
+  flex: 1;
 }
 
 .upcomingCard {
@@ -729,8 +728,9 @@
   text-wrap: pretty;
 }
 
+/* Title at the top, summary and date at the bottom, as in the articles' cards. */
 .upcomingSummary {
-  margin-block: 0 1.125rem;
+  margin-block: auto 1.125rem;
   color: var(--color-upcoming-muted);
 }
 
@@ -743,6 +743,7 @@
 
 .upcomingControls {
   display: flex;
+  min-height: 2.75rem;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
