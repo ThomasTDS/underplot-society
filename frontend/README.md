@@ -153,7 +153,7 @@ Two environment variables, read at request time (the same image runs on staging 
 | `robots.txt` | Allows everything except the fallback notice, and lists `/sitemap/{en,pt-br,es}.xml` | `Disallow: /` |
 | Pages | `index, follow` | `noindex, nofollow`, and an `X-Robots-Tag` header from the proxy |
 
-Every page gets a title, a description, `canonical`, `hreflang` for each language it exists in plus `x-default`, and Open Graph and Twitter card tags. Articles use their SEO title and description from the panel. Each language links to the article's slug in that language, and the cover is the share image. The other pages share `public/og-default.png`, rendered with the site's fonts by `e2e/scripts/og-image.mjs`. A filtered or later page of the list is its own canonical page without hreflang, because area slugs differ per language. The fallback notice points back to the plain list.
+Every page gets a title, a description, `canonical`, `hreflang` for each language it exists in plus `x-default`, and Open Graph and Twitter card tags. Articles use their SEO title and description from the panel. Each language links to the article's slug in that language, and the cover is the share image. The other pages share `public/share-card.png`, rendered with the site's fonts by `e2e/scripts/og-image.mjs`. A filtered or later page of the list is its own canonical page without hreflang, because area slugs differ per language. The fallback notice points back to the plain list.
 
 Browsers get the metadata streamed. Crawlers get it in `<head>` before the page: Next's list of such bots plus Googlebot (`htmlLimitedBots` in `next.config.ts`), since Google ignores a canonical in `<body>`. Playwright checks this for Googlebot, Bingbot and a link preview.
 
