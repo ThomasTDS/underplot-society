@@ -6,6 +6,8 @@ use App\Enums\Locale;
 use App\Models\Area;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\Walkthrough;
+use App\Models\WalkthroughTranslation;
 use App\Support\SiteCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -112,6 +114,36 @@ class SiteCacheTest extends TestCase
         $log->shouldHaveReceived('warning')->once()->withArgs(fn (string $message) => str_contains($message, 'refused'));
     }
 
+    public function test_publishing_a_walkthrough_drops_its_pages_and_the_walkthrough_lists(): void
+    {
+        $walkthrough = $this->draftWalkthrough();
+
+        $walkthrough->publish();
+        $calls = $this->sendAndRecord();
+
+        $this->assertCount(1, $calls);
+        foreach (['walkthrough:en:guide', 'walkthrough:pt-br:guia', 'walkthrough:es:guia-es', 'walkthroughs:en', 'walkthroughs:pt-br', 'walkthroughs:es'] as $tag) {
+            $this->assertContains($tag, $calls[0]['tags']);
+        }
+        $this->assertNotContains('articles:en', $calls[0]['tags']);
+    }
+
+    public function test_walkthrough_slug_changes_unpublishing_and_deleting_drop_its_pages(): void
+    {
+        $walkthrough = $this->draftWalkthrough();
+
+        $walkthrough->translations()->where('locale', Locale::En)->firstOrFail()->update(['slug' => 'guide-2']);
+        $tags = $this->sendAndRecord()[0]['tags'];
+        $this->assertContains('walkthrough:en:guide', $tags);
+        $this->assertContains('walkthrough:en:guide-2', $tags);
+
+        $walkthrough->unpublish();
+        $this->assertContains('walkthrough:es:guia-es', $this->sendAndRecord()[0]['tags']);
+
+        $walkthrough->delete();
+        $this->assertContains('walkthrough:pt-br:guia', $this->sendAndRecord()[0]['tags']);
+    }
+
     public function test_it_is_off_without_a_long_enough_secret(): void
     {
         foreach ([null, 'short'] as $i => $secret) {
@@ -164,5 +196,17 @@ class SiteCacheTest extends TestCase
         $this->sendAndRecord();
 
         return $article;
+    }
+
+    /** A walkthrough draft in all three languages; what creating it sent is already counted. */
+    private function draftWalkthrough(): Walkthrough
+    {
+        $walkthrough = Walkthrough::factory()->create();
+        foreach (['en' => 'guide', 'pt-br' => 'guia', 'es' => 'guia-es'] as $locale => $slug) {
+            WalkthroughTranslation::factory()->for($walkthrough)->create(['locale' => $locale, 'slug' => $slug]);
+        }
+        $this->sendAndRecord();
+
+        return $walkthrough;
     }
 }

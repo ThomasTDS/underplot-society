@@ -5,6 +5,8 @@ namespace App\Support;
 use App\Enums\Locale;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\Walkthrough;
+use App\Models\WalkthroughTranslation;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -95,6 +97,42 @@ final class SiteCache
         $this->forgetArticle($translation->article, $previous);
     }
 
+    /**
+     * Everything a walkthrough appears in: its page in every language (also under
+     * the slugs it had before this change) and the walkthrough lists.
+     *
+     * @param  list<array{Locale, string}>  $previousSlugs
+     */
+    public function forgetWalkthrough(Walkthrough $walkthrough, array $previousSlugs = []): void
+    {
+        $tags = [];
+        foreach (Locale::cases() as $locale) {
+            $tags[] = "walkthroughs:{$locale->value}";
+        }
+
+        foreach ($walkthrough->translations()->get(['locale', 'slug']) as $translation) {
+            $tags[] = $this->walkthroughTag($translation->locale, $translation->slug);
+        }
+        foreach ($previousSlugs as [$locale, $slug]) {
+            $tags[] = $this->walkthroughTag($locale, $slug);
+        }
+
+        $this->forget(...$tags);
+    }
+
+    public function forgetWalkthroughTranslation(WalkthroughTranslation $translation): void
+    {
+        $previous = [];
+        $oldSlug = $translation->getOriginal('slug');
+        $oldLocale = $translation->getOriginal('locale');
+        if (is_string($oldSlug) && $oldLocale instanceof Locale) {
+            $previous[] = [$oldLocale, $oldSlug];
+        }
+        $previous[] = [$translation->locale, $translation->slug];
+
+        $this->forgetWalkthrough($translation->walkthrough, $previous);
+    }
+
     /** Sends the pending tags now. Called after the response; public for tests. */
     public function flush(): void
     {
@@ -116,6 +154,11 @@ final class SiteCache
                 Log::warning('Site cache revalidation failed.', ['error' => $e->getMessage(), 'tags' => $chunk]);
             }
         }
+    }
+
+    private function walkthroughTag(Locale $locale, string $slug): string
+    {
+        return "walkthrough:{$locale->value}:{$slug}";
     }
 
     private function articleTag(Locale $locale, string $slug): string

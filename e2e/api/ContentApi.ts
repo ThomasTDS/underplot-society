@@ -6,6 +6,9 @@ export const AREAS = "/v1/{locale}/areas";
 export const ARTICLES = "/v1/{locale}/articles";
 export const ARTICLE = "/v1/{locale}/articles/{slug}";
 export const UPCOMING = "/v1/{locale}/upcoming";
+export const WALKTHROUGHS = "/v1/{locale}/walkthroughs";
+export const WALKTHROUGH = "/v1/{locale}/walkthroughs/{slug}";
+export const UPCOMING_WALKTHROUGHS = "/v1/{locale}/upcoming/walkthroughs";
 export const HEALTH = "/health";
 
 /** Client for the public content API (/api/v1). */
@@ -26,6 +29,18 @@ export class ContentApi {
 
   upcoming(locale: Locale | string): Promise<APIResponse> {
     return this.get(`/api/v1/${locale}/upcoming`);
+  }
+
+  walkthroughs(locale: Locale | string, query: Record<string, string | number> = {}): Promise<APIResponse> {
+    return this.get(`/api/v1/${locale}/walkthroughs`, query);
+  }
+
+  walkthrough(locale: Locale | string, slug: string): Promise<APIResponse> {
+    return this.get(`/api/v1/${locale}/walkthroughs/${slug}`);
+  }
+
+  upcomingWalkthroughs(locale: Locale | string): Promise<APIResponse> {
+    return this.get(`/api/v1/${locale}/upcoming/walkthroughs`);
   }
 
   private get(path: string, query: Record<string, string | number> = {}, headers: Record<string, string> = {}) {

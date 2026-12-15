@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AreaController;
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\PageViewController;
+use App\Http\Controllers\Api\WalkthroughController;
 use App\Http\Middleware\PruneExpiredCache;
 use Illuminate\Support\Facades\Route;
 
@@ -32,4 +33,10 @@ Route::prefix('v1/{locale}')
         Route::get('/articles/{slug}', [ArticleController::class, 'show'])
             ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
             ->name('articles.show');
+        Route::get('/walkthroughs', [WalkthroughController::class, 'index'])->name('walkthroughs.index');
+        // The next scheduled walkthrough, as a teaser: no slug and no text.
+        Route::get('/upcoming/walkthroughs', [WalkthroughController::class, 'upcoming'])->name('upcoming.walkthroughs');
+        Route::get('/walkthroughs/{slug}', [WalkthroughController::class, 'show'])
+            ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+            ->name('walkthroughs.show');
     });

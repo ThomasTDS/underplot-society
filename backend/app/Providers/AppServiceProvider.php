@@ -9,6 +9,8 @@ use App\Models\Article;
 use App\Models\ArticleTranslation;
 use App\Models\Media;
 use App\Models\MediaTranslation;
+use App\Models\Walkthrough;
+use App\Models\WalkthroughTranslation;
 use App\Support\SiteCache;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -95,6 +97,10 @@ class AppServiceProvider extends ServiceProvider
         Article::saved(fn (Article $a) => $cache()->forgetArticle($a));
         // Before the delete, while its translations (removed with it) can still be read.
         Article::deleting(fn (Article $a) => $cache()->forgetArticle($a));
+        WalkthroughTranslation::saved(fn (WalkthroughTranslation $t) => $cache()->forgetWalkthroughTranslation($t));
+        WalkthroughTranslation::deleted(fn (WalkthroughTranslation $t) => $cache()->forgetWalkthroughTranslation($t));
+        Walkthrough::saved(fn (Walkthrough $w) => $cache()->forgetWalkthrough($w));
+        Walkthrough::deleting(fn (Walkthrough $w) => $cache()->forgetWalkthrough($w));
 
         foreach ([Area::class, AreaTranslation::class, Media::class, MediaTranslation::class] as $model) {
             $model::saved(fn () => $cache()->forget(SiteCache::ALL));

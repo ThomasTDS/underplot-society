@@ -68,7 +68,7 @@ class PageViewTest extends TestCase
     /** @return iterable<string, array{string}> */
     public static function countablePaths(): iterable
     {
-        foreach (['/en', '/pt-br/articles', '/es/articles/un-articulo-2', '/en/about', '/pt-br/privacy', '/es/accessibility'] as $path) {
+        foreach (['/en', '/pt-br/articles', '/es/articles/un-articulo-2', '/pt-br/walkthroughs', '/en/walkthroughs/a-guide', '/en/about', '/pt-br/privacy', '/es/accessibility'] as $path) {
             yield $path => [$path];
         }
     }

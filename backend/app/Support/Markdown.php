@@ -54,6 +54,58 @@ final class Markdown
     }
 
     /**
+     * The HTML of a long text with a table of contents: every h2 (a chapter) and h3
+     * (a part of the chapter before it) gets an id made from its words, and the
+     * contents list them in order, with no limit. Headings start at h2, as on the
+     * public pages. Ids are lowercase words and hyphens; a repeated one gets -2, -3...,
+     * and none takes an id the page itself uses.
+     *
+     * @return array{html: HtmlString, toc: list<array{id: string, title: string, children: list<array{id: string, title: string}>}>}
+     */
+    public static function withContents(string $markdown): array
+    {
+        $html = self::toHtml($markdown, topHeading: 2)->toHtml();
+        $taken = array_fill_keys(self::RESERVED_IDS, true);
+        /** @var list<array{level: string, id: string, title: string}> $headings */
+        $headings = [];
+
+        $html = (string) preg_replace_callback(
+            '#<h([23])>(.*?)</h\1>#s',
+            function (array $m) use (&$taken, &$headings): string {
+                $title = trim(html_entity_decode(strip_tags($m[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $base = Str::slug($title);
+                $base = $base === '' ? 'section' : $base;
+                $id = $base;
+                for ($n = 2; isset($taken[$id]); $n++) {
+                    $id = "{$base}-{$n}";
+                }
+                $taken[$id] = true;
+                $headings[] = ['level' => $m[1], 'id' => $id, 'title' => $title];
+
+                return "<h{$m[1]} id=\"{$id}\">{$m[2]}</h{$m[1]}>";
+            },
+            $html,
+        );
+
+        // A part before any chapter is listed as a chapter of its own.
+        $toc = [];
+        foreach ($headings as $heading) {
+            $entry = ['id' => $heading['id'], 'title' => $heading['title']];
+            $last = array_key_last($toc);
+            if ($heading['level'] === '3' && $last !== null) {
+                $toc[$last]['children'][] = $entry;
+            } else {
+                $toc[] = $entry + ['children' => []];
+            }
+        }
+
+        return ['html' => new HtmlString($html), 'toc' => $toc];
+    }
+
+    /** Ids the public pages already use; a heading never takes one of them. */
+    private const RESERVED_IDS = ['content', 'contents', 'game', 'game-details', 'fact-sheet', 'coming-soon', 'latest-articles', 'latest-walkthroughs'];
+
+    /**
      * Bold that ends in a space or a line break, as "**Heading\n**". The panel's editor
      * writes it when the selection made bold includes the end of the line, and
      * Markdown then shows the asterisks as text. The space or break moves outside, so

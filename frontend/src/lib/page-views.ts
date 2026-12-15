@@ -10,7 +10,7 @@
  */
 
 /** The same list of pages the API accepts (PageView::PATH in the backend). */
-const PAGE = /^\/(en|pt-br|es)(?:\/(?:articles(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?|about|privacy|accessibility))?$/;
+const PAGE = /^\/(en|pt-br|es)(?:\/(?:(?:articles|walkthroughs)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?|about|privacy|accessibility))?$/;
 
 /** Bots, crawlers, link previews, monitors and scripts, by their usual names. */
 const NOT_A_PERSON =
