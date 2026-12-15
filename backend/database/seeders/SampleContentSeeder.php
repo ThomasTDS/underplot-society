@@ -6,13 +6,16 @@ use App\Enums\Locale;
 use App\Models\Area;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\Walkthrough;
+use App\Models\WalkthroughTranslation;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Sample articles for staging and the end-to-end tests, in all three languages.
+ * Sample articles and a sample walkthrough for staging and the end-to-end tests, in
+ * all three languages.
  * Every title starts with "Sample", so they are easy to find and delete before
  * launch. Safe to run again: existing samples are left alone.
  *
@@ -37,6 +40,8 @@ class SampleContentSeeder extends Seeder
             foreach ($this->articles() as $index => [$area, $texts]) {
                 $this->article($areas[$area], $texts, now()->subDays(10 - $index));
             }
+
+            $this->walkthrough(now()->subDays(5));
         });
     }
 
@@ -80,6 +85,53 @@ class SampleContentSeeder extends Seeder
             $article->translations()->create(['locale' => $locale] + $text);
         }
         $article->publish($publishedAt);
+    }
+
+    /**
+     * A walkthrough with chapters and parts, for the table of contents, and a game
+     * with some details left empty, which the page must not show.
+     */
+    private function walkthrough(CarbonInterface $publishedAt): void
+    {
+        if (WalkthroughTranslation::where('locale', Locale::En)->where('slug', 'sample-a-first-walkthrough')->exists()) {
+            return;
+        }
+
+        $body = fn (string $intro, array $h) => <<<MD
+            {$intro}
+
+            ## {$h[0]}
+
+            {$intro}
+
+            ### {$h[1]}
+
+            - {$h[2]}
+            - {$h[3]}
+
+            ### {$h[4]}
+
+            {$intro}
+
+            ## {$h[5]}
+
+            {$intro}
+            MD;
+
+        $walkthrough = Walkthrough::create([
+            'platform' => 'PlayStation',
+            'developer' => 'Sample Studio',
+            'release_year' => 1998,
+            'franchise' => 'Sample Saga',
+        ]);
+        foreach ([
+            'en' => ['slug' => 'sample-a-first-walkthrough', 'title' => 'Sample: a first walkthrough', 'summary' => 'A sample game synopsis, to check the walkthrough card, list and page.', 'genres' => ['RPG', 'Adventure'], 'body' => $body('Sample walkthrough text.', ['Getting started', 'The first town', 'Buy a map', 'Talk to everyone', 'Shops', 'The forest'])],
+            'pt-br' => ['slug' => 'exemplo-um-primeiro-guia', 'title' => 'Exemplo: um primeiro guia', 'summary' => 'Uma sinopse de jogo de exemplo, para conferir o card, a lista e a página do guia.', 'genres' => ['RPG', 'Aventura'], 'body' => $body('Texto de guia de exemplo.', ['Começando', 'A primeira cidade', 'Compre um mapa', 'Fale com todos', 'Lojas', 'A floresta'])],
+            'es' => ['slug' => 'ejemplo-una-primera-guia', 'title' => 'Ejemplo: una primera guía', 'summary' => 'Una sinopsis de juego de ejemplo, para revisar la tarjeta, la lista y la página de la guía.', 'genres' => ['RPG', 'Aventura'], 'body' => $body('Texto de guía de ejemplo.', ['Empezando', 'El primer pueblo', 'Compra un mapa', 'Habla con todos', 'Tiendas', 'El bosque'])],
+        ] as $locale => $text) {
+            $walkthrough->translations()->create(['locale' => $locale] + $text);
+        }
+        $walkthrough->publish($publishedAt);
     }
 
     private function slug(string $name): string

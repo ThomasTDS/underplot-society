@@ -14,6 +14,8 @@ describe("countablePath", () => {
     ["/pt-br/", "/pt-br"],
     ["/es/articles", "/es/articles"],
     ["/en/articles/sample-reading-the-fine-print", "/en/articles/sample-reading-the-fine-print"],
+    ["/es/walkthroughs", "/es/walkthroughs"],
+    ["/pt-br/walkthroughs/uma-guia", "/pt-br/walkthroughs/uma-guia"],
     ["/pt-br/about", "/pt-br/about"],
     ["/es/privacy", "/es/privacy"],
     ["/en/accessibility/", "/en/accessibility"],
@@ -21,7 +23,7 @@ describe("countablePath", () => {
     expect(countablePath(path)).toBe(expected);
   });
 
-  it.each(["/", "/fr", "/en/missing", "/en/admin", "/en/articles/a/b", "/en/articles/Upper", `/en/articles/${"a".repeat(200)}`])(
+  it.each(["/", "/fr", "/en/missing", "/en/admin", "/en/articles/a/b", "/en/articles/Upper", "/en/walkthroughs/a/b", "/en/guides", `/en/articles/${"a".repeat(200)}`])(
     "ignores %s",
     (path) => {
       expect(countablePath(path)).toBeNull();

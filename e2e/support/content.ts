@@ -12,6 +12,13 @@ export const samples = {
   es: { slug: "ejemplo-leyendo-la-letra-pequena", title: "Ejemplo: leyendo la letra pequeña de las herramientas que usamos", area: "Cultura", areaSlug: "cultura", areaTitle: "Ejemplo: historias bajo la superficie", fact: { label: "Tema", value: "Términos de uso" } },
 } as const satisfies Record<Locale, unknown>;
 
+/** SampleContentSeeder: a walkthrough in every language. */
+export const walkthroughSamples = {
+  en: { slug: "sample-a-first-walkthrough", title: "Sample: a first walkthrough" },
+  "pt-br": { slug: "exemplo-um-primeiro-guia", title: "Exemplo: um primeiro guia" },
+  es: { slug: "ejemplo-una-primera-guia", title: "Ejemplo: una primera guía" },
+} as const satisfies Record<Locale, unknown>;
+
 /** XssProbeSeeder: an article made of script attempts, the same slug in every language. */
 export const XSS_PROBE = "xss-probe";
 

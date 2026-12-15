@@ -27,6 +27,16 @@ class SampleContentSeederTest extends TestCase
         $this->assertSame([1, 2, 3], Article::orderBy('number')->pluck('number')->all());
         $this->getJson('/api/v1/en/articles/sample-reading-the-fine-print')
             ->assertJsonPath('data.facts.0', ['label' => 'Topic', 'value' => 'Terms of service']);
+
+        foreach (['en' => 'sample-a-first-walkthrough', 'pt-br' => 'exemplo-um-primeiro-guia', 'es' => 'ejemplo-una-primera-guia'] as $locale => $slug) {
+            $this->getJson("/api/v1/{$locale}/walkthroughs")->assertJsonPath('meta.total', 1);
+            $this->getJson("/api/v1/{$locale}/walkthroughs/{$slug}")
+                ->assertOk()
+                ->assertJsonPath('data.number', 1)
+                ->assertJsonPath('data.game.publisher', null)
+                ->assertJsonCount(2, 'data.toc')
+                ->assertJsonCount(2, 'data.toc.0.children');
+        }
     }
 
     public function test_the_xss_probe_is_published_and_reaches_the_api_harmless(): void

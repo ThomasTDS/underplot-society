@@ -385,6 +385,246 @@
                     }
                 }
             }
+        },
+        "/v1/{locale}/walkthroughs": {
+            "get": {
+                "operationId": "v1.walkthroughs.index",
+                "tags": [
+                    "Walkthrough"
+                ],
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "description": "The locale ID",
+                        "schema": {
+                            "$ref": "#/components/schemas/Locale"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/WalkthroughSummaryResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests from this visitor; retry after the number of seconds in Retry-After.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/{locale}/upcoming/walkthroughs": {
+            "get": {
+                "operationId": "v1.upcoming.walkthroughs",
+                "summary": "The next walkthroughs scheduled in this language, as teasers for the home page's\n\"coming soon\" card, with no slug and no text. Only the earliest release time\ncounts, in alphabetical order of title. Empty when nothing is scheduled",
+                "tags": [
+                    "Walkthrough"
+                ],
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "description": "The locale ID",
+                        "schema": {
+                            "$ref": "#/components/schemas/Locale"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UpcomingWalkthroughResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests from this visitor; retry after the number of seconds in Retry-After.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/{locale}/walkthroughs/{slug}": {
+            "get": {
+                "operationId": "v1.walkthroughs.show",
+                "tags": [
+                    "Walkthrough"
+                ],
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "description": "The locale ID",
+                        "schema": {
+                            "$ref": "#/components/schemas/Locale"
+                        }
+                    },
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`WalkthroughResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WalkthroughResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests from this visitor; retry after the number of seconds in Retry-After.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -709,6 +949,330 @@
                     "cover"
                 ],
                 "title": "UpcomingArticleResource"
+            },
+            "UpcomingWalkthroughResource": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The number it will have (\"N\u00ba 002\"); null if it has none yet."
+                    },
+                    "locale": {
+                        "$ref": "#/components/schemas/Locale"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "The game's synopsis."
+                    },
+                    "published_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "When it comes out, as set in the panel."
+                    },
+                    "cover": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CoverResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "platform": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "genres": {
+                        "type": "array",
+                        "description": "One or two genres, in this language.",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "number",
+                    "locale",
+                    "title",
+                    "summary",
+                    "published_at",
+                    "cover",
+                    "platform",
+                    "genres"
+                ],
+                "title": "UpcomingWalkthroughResource"
+            },
+            "WalkthroughResource": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The walkthrough's number (\"N\u00ba 001\"), the same in every language and\ncounted apart from the articles. Null until it is first published."
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "locale": {
+                        "$ref": "#/components/schemas/Locale"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "The game's synopsis."
+                    },
+                    "published_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "cover": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CoverResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "game": {
+                        "type": "object",
+                        "description": "The game's details. Any of them may be null (not filled in the panel):\nthe page shows only the ones that are set.",
+                        "properties": {
+                            "platform": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "genres": {
+                                "type": "array",
+                                "description": "One or two genres, in this language.",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "developer": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "publisher": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "release_year": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "franchise": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "alternative_names": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Other names the game is known by, as written in the panel."
+                            }
+                        },
+                        "required": [
+                            "platform",
+                            "genres",
+                            "developer",
+                            "publisher",
+                            "release_year",
+                            "franchise",
+                            "alternative_names"
+                        ]
+                    },
+                    "body": {
+                        "type": "string",
+                        "description": "Markdown."
+                    },
+                    "body_html": {
+                        "type": "string",
+                        "description": "The body as HTML, sanitized on the server (App\\Support\\Markdown).\nHeadings start at h2; every h2 and h3 has an id, the one used in toc."
+                    },
+                    "toc": {
+                        "type": "array",
+                        "description": "The table of contents, in order and with no limit: each h2 of the body\nis a chapter, and the h3 that follow it are its parts. Ids point at the\nheadings in body_html.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "children": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "string"
+                                            },
+                                            "title": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "title"
+                                        ]
+                                    }
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "title",
+                                "children"
+                            ]
+                        }
+                    },
+                    "seo": {
+                        "type": "object",
+                        "properties": {
+                            "title": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "description"
+                        ]
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "translations": {
+                        "type": "object",
+                        "description": "Slug of this walkthrough in each language it is published in, keyed by\nlanguage, for the language switcher and hreflang links.",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "number",
+                    "slug",
+                    "locale",
+                    "title",
+                    "summary",
+                    "published_at",
+                    "cover",
+                    "game",
+                    "body",
+                    "body_html",
+                    "toc",
+                    "seo",
+                    "updated_at",
+                    "translations"
+                ],
+                "title": "WalkthroughResource"
+            },
+            "WalkthroughSummaryResource": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The walkthrough's number (\"N\u00ba 001\"), the same in every language and\ncounted apart from the articles. Null until it is first published."
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "locale": {
+                        "$ref": "#/components/schemas/Locale"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "The game's synopsis."
+                    },
+                    "published_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "cover": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CoverResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "platform": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "genres": {
+                        "type": "array",
+                        "description": "One or two genres, in this language.",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "number",
+                    "slug",
+                    "locale",
+                    "title",
+                    "summary",
+                    "published_at",
+                    "cover",
+                    "platform",
+                    "genres"
+                ],
+                "title": "WalkthroughSummaryResource"
             }
         },
         "responses": {

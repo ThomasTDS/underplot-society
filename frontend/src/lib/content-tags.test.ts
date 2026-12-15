@@ -6,13 +6,15 @@ describe("content tags", () => {
     expect(contentTags.list("pt-br")).toEqual(["content", "articles:pt-br"]);
     expect(contentTags.areas("es")).toEqual(["content", "areas:es"]);
     expect(contentTags.article("en", "my-slug")).toEqual(["content", "article:en:my-slug"]);
+    expect(contentTags.walkthroughs("en")).toEqual(["content", "walkthroughs:en"]);
+    expect(contentTags.walkthrough("es", "una-guia")).toEqual(["content", "walkthrough:es:una-guia"]);
   });
 
-  it.each(["content", "articles:en", "areas:pt-br", "article:es:un-articulo", "article:pt-br:a1"])("accepts %s", (tag) => {
+  it.each(["content", "articles:en", "areas:pt-br", "article:es:un-articulo", "article:pt-br:a1", "walkthroughs:es", "walkthrough:pt-br:guia-1"])("accepts %s", (tag) => {
     expect(isContentTag(tag)).toBe(true);
   });
 
-  it.each(["", "Content", "articles:fr", "article:en:", "article:en:Bad_Slug", "article:en:a--b", "articles:en;drop", 42, null, `article:en:${"a".repeat(260)}`])(
+  it.each(["", "Content", "articles:fr", "article:en:", "article:en:Bad_Slug", "article:en:a--b", "articles:en;drop", "walkthroughs:fr", "walkthrough:en:", "guides:en", 42, null, `article:en:${"a".repeat(260)}`])(
     "rejects %j",
     (tag) => {
       expect(isContentTag(tag)).toBe(false);

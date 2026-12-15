@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { HealthApi } from "../../api/HealthApi";
-import { AREAS, ARTICLE, ARTICLES, ContentApi, HEALTH, UPCOMING } from "../../api/ContentApi";
+import { AREAS, ARTICLE, ARTICLES, ContentApi, HEALTH, UPCOMING, UPCOMING_WALKTHROUGHS, WALKTHROUGH, WALKTHROUGHS } from "../../api/ContentApi";
 import { documentedStatuses, expectDocumented } from "../../api/contract";
-import { samples } from "../../support/content";
+import { samples, walkthroughSamples } from "../../support/content";
 import { locales } from "../../support/locales";
 
 /**
@@ -29,6 +29,20 @@ test.describe("the API matches openapi.json", () => {
       await expectDocumented(await api.article(locale, samples[locale].slug), ARTICLE);
       await expectDocumented(await api.upcoming(locale), UPCOMING);
     });
+
+    test(`walkthrough list, walkthrough and coming soon (${locale})`, { tag: "@smoke" }, async ({ request }) => {
+      const api = new ContentApi(request);
+
+      const list = (await expectDocumented(await api.walkthroughs(locale), WALKTHROUGHS)) as { data: { slug: string }[] };
+      expect(list.data.map((w) => w.slug)).toContain(walkthroughSamples[locale].slug);
+
+      await expectDocumented(await api.walkthroughs(locale, { page: 1, per_page: 2 }), WALKTHROUGHS);
+      const guide = (await expectDocumented(await api.walkthrough(locale, walkthroughSamples[locale].slug), WALKTHROUGH)) as {
+        data: { toc: unknown[] };
+      };
+      expect(guide.data.toc.length).toBeGreaterThan(0);
+      await expectDocumented(await api.upcomingWalkthroughs(locale), UPCOMING_WALKTHROUGHS);
+    });
   }
 
   test("a page past the last one is an empty list, not an error", async ({ request }) => {
@@ -43,6 +57,9 @@ test.describe("the API matches openapi.json", () => {
     ["an unknown language, coming soon", (api: ContentApi) => api.upcoming("xx"), UPCOMING],
     ["an unknown article", (api: ContentApi) => api.article("en", "no-such-article"), ARTICLE],
     ["a malformed slug", (api: ContentApi) => api.article("en", "Not_A-Slug"), ARTICLE],
+    ["an unknown language, walkthroughs", (api: ContentApi) => api.walkthroughs("xx"), WALKTHROUGHS],
+    ["an unknown language, walkthroughs coming soon", (api: ContentApi) => api.upcomingWalkthroughs("xx"), UPCOMING_WALKTHROUGHS],
+    ["an unknown walkthrough", (api: ContentApi) => api.walkthrough("en", "no-such-walkthrough"), WALKTHROUGH],
   ] as const) {
     test(`404 for ${name}`, async ({ request }) => {
       const response = await call(new ContentApi(request));
@@ -60,6 +77,17 @@ test.describe("the API matches openapi.json", () => {
       const response = await new ContentApi(request).articles("en", query);
       expect(response.status()).toBe(422);
       await expectDocumented(response, ARTICLES);
+    });
+  }
+
+  for (const [name, query] of [
+    ["a walkthrough page size over the limit", { per_page: 999 }],
+    ["a walkthrough page that is not a number", { page: "two" }],
+  ] as const) {
+    test(`422 for ${name}`, async ({ request }) => {
+      const response = await new ContentApi(request).walkthroughs("en", query);
+      expect(response.status()).toBe(422);
+      await expectDocumented(response, WALKTHROUGHS);
     });
   }
 
@@ -97,5 +125,8 @@ test.describe("the API matches openapi.json", () => {
     expect(documentedStatuses(ARTICLES).sort()).toEqual(["200", "404", "422", "429"]);
     expect(documentedStatuses(ARTICLE).sort()).toEqual(["200", "404", "429"]);
     expect(documentedStatuses(UPCOMING).sort()).toEqual(["200", "404", "429"]);
+    expect(documentedStatuses(WALKTHROUGHS).sort()).toEqual(["200", "404", "422", "429"]);
+    expect(documentedStatuses(WALKTHROUGH).sort()).toEqual(["200", "404", "429"]);
+    expect(documentedStatuses(UPCOMING_WALKTHROUGHS).sort()).toEqual(["200", "404", "429"]);
   });
 });
