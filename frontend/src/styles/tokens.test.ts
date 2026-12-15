@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -153,6 +154,49 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
   it("the button stands out from the page by 3:1", () => {
     expect(contrast(theme["color-button"], theme["color-bg"])).toBeGreaterThanOrEqual(NON_TEXT);
   });
+});
+
+/**
+ * The illustrations behind the pages (public/backdrop-*.webp): their plain parts must
+ * be the page colour, and the page's text must stay readable over their darkest (light
+ * theme) or lightest (dark theme) pixel. axe cannot measure text over an image, so this
+ * is where it is checked.
+ */
+describe("the illustrated background", () => {
+  const hex = (r: number, g: number, b: number) => `#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+
+  const read = new Map<string, ReturnType<typeof scan>>();
+  const pixels = (name: string) => read.get(name) ?? read.set(name, scan(name)).get(name)!;
+
+  async function scan(name: string) {
+    const { data, info } = await sharp(join(process.cwd(), "public", `backdrop-${name}.webp`)).raw().toBuffer({ resolveWithObject: true });
+    const counts = new Map<string, number>();
+    let extreme = { hex: "", luminance: name === "dark" ? -1 : 2 };
+    for (let i = 0; i < data.length; i += info.channels) {
+      const color = hex(data[i], data[i + 1], data[i + 2]);
+      counts.set(color, (counts.get(color) ?? 0) + 1);
+      const l = luminance(color);
+      if (name === "dark" ? l > extreme.luminance : l < extreme.luminance) extreme = { hex: color, luminance: l };
+    }
+    const plain = [...counts].sort((a, b) => b[1] - a[1])[0][0];
+    return { plain, extreme: extreme.hex };
+  }
+
+  for (const [name, theme] of Object.entries(themes)) {
+    it(`${name}: its plain parts are the page colour`, async () => {
+      expect((await pixels(name)).plain).toBe(theme["color-bg"]);
+    });
+
+    it.each([
+      ["color-text", TEXT],
+      ["color-text-muted", TEXT],
+      ["color-link", TEXT],
+      ["color-focus", NON_TEXT],
+    ] as const)(`${name}: %s stays readable over every pixel (%s:1)`, async (fg, min) => {
+      const { extreme } = await pixels(name);
+      expect(contrast(theme[fg], extreme), extreme).toBeGreaterThanOrEqual(min);
+    });
+  }
 });
 
 describe("token sets", () => {

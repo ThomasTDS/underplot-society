@@ -8,6 +8,16 @@
 /* At least a screen tall, so the footer starts below the fold. While a page streams
    in, main is empty for a moment; a footer in view would then be pushed down, and that
    is a layout shift (0.13 CLS on a slow article load). Out of view it does not count. */
+/* The author's illustrations, starting right under the header and repeated down to
+   the end of the footer: at least 60rem wide (smaller screens show their middle),
+   never narrower than the screen. Their plain parts are the page colour. */
+.below {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--backdrop) top center / max(100%, 60rem) auto repeat-y;
+}
+
 .content {
   flex: 1;
   min-height: 100svh;

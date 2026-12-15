@@ -48,11 +48,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {messages.skipLink}
         </a>
         <SiteHeader lang={lang} messages={messages} />
-        {/* tabIndex lets the skip link move keyboard focus here, not only the scroll position. */}
-        <main id="content" tabIndex={-1} className={styles.content}>
-          {children}
-        </main>
-        <SiteFooter lang={lang} messages={messages} />
+        {/* Everything below the header, on the illustrated background. */}
+        <div className={styles.below}>
+          {/* tabIndex lets the skip link move keyboard focus here, not only the scroll position. */}
+          <main id="content" tabIndex={-1} className={styles.content}>
+            {children}
+          </main>
+          <SiteFooter lang={lang} messages={messages} />
+        </div>
         <Suspense fallback={null}>
           <NewsletterNote labels={messages.newsletter} />
         </Suspense>

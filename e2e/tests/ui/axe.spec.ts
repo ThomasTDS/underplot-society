@@ -35,9 +35,13 @@ for (const theme of ["dark", "light"] as const) {
           await expect(page.locator("html")).not.toHaveClass(/typing/, { timeout: 10_000 });
           await expect(page.locator("[data-typing]")).toHaveCount(0);
 
-          // axe cannot measure text over the cards' paper texture; it measures the
-          // cards' own colours, and tokens.test.ts checks them over the texture.
-          await page.addStyleTag({ content: "article::before { display: none !important; }" });
+          // axe cannot measure text over an image: the cards' paper texture and the
+          // illustrated background are hidden, so it measures the plain colours;
+          // tokens.test.ts checks the text over the texture and over every pixel of
+          // the background.
+          await page.addStyleTag({
+            content: "article::before { display: none !important; } :root { --backdrop: none !important; }",
+          });
 
           const results = await new AxeBuilder({ page })
             .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
