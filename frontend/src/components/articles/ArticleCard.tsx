@@ -40,8 +40,6 @@ export function ArticleCard({
       <Heading className={styles.cardTitle}>
         <Link href={`/${lang}/articles/${article.slug}`}>{article.title}</Link>
       </Heading>
-      {/* Always there, even empty, so the rows of the cards side by side line up. */}
-      <FactList facts={article.facts} className={styles.cardFacts} />
       <p className={styles.cardSummary}>{article.summary}</p>
       <p className={styles.cardFoot}>
         <span>

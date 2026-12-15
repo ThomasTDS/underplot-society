@@ -72,12 +72,13 @@ async function LatestArticles({ lang, messages }: { lang: Locale; messages: Mess
   // A failed "coming soon" only hides the card; the articles still show.
   const soon = upcoming.kind === "ok" ? upcoming.data : [];
 
-  // The "coming soon" card takes one of the row's three places.
-  const onePage = soon.length > 0 ? 2 : 3;
+  // Beside the "coming soon" card the articles are always a carousel (two to a screen,
+  // arrows hidden when they all fit): both columns then end with a row of arrows, so
+  // the card can take exactly the height of the articles' cards.
   let latest;
   if (result.kind !== "ok") {
     latest = <ArticlesUnavailable labels={labels} />;
-  } else if (result.data.items.length <= onePage) {
+  } else if (soon.length === 0 && result.data.items.length <= 3) {
     // The newest article gets the "New" stamp for its first two weeks.
     latest = <ArticleList articles={result.data.items} lang={lang} labels={labels} stampNewest />;
   } else {

@@ -25,19 +25,19 @@ for (const locale of locales) {
       await expect(list.titles).toHaveText([sample.areaTitle]);
     });
 
-    test("cards and the article show the article's number and fact sheet", async ({ site }) => {
+    test("cards show the article's number, and only the article shows its fact sheet", async ({ site }) => {
       const list = site.articles(locale);
       await list.goto();
       const card = list.card(sample.title);
       // "Nº 003" is read as words: the number label, then three digits.
       await expect(card.getByText(new RegExp(`^${list.text.articles.number}\\s*\\S+\\s*\\d{3}$`))).toBeVisible();
-      await expect(card.getByRole("term").first()).toHaveText(sample.fact.label);
-      await expect(card.getByRole("definition").first()).toHaveText(sample.fact.value);
+      await expect(card.getByRole("term")).toHaveCount(0);
 
       const article = site.article(locale);
       await article.goto(sample.slug);
       // The sheet beside the text ends with the article's area.
       await expect(article.factSheet.getByRole("term").first()).toHaveText(sample.fact.label);
+      await expect(article.factSheet.getByRole("definition").first()).toHaveText(sample.fact.value);
       await expect(article.factSheet.getByRole("term").last()).toHaveText(list.text.articles.area);
     });
 
