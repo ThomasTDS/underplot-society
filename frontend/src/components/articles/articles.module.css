@@ -44,6 +44,25 @@
   --color-link: var(--color-card-text);
 }
 
+/* Old paper, faintly, under the card's text (not over the art): a grey texture blended
+   into the card's own colour, so the colours stay. Strength per theme in tokens.css. */
+.card,
+.upcomingCard {
+  isolation: isolate;
+}
+
+.card::before,
+.upcomingCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/paper.webp") center / cover;
+  mix-blend-mode: var(--paper-blend);
+  opacity: var(--paper-opacity);
+  pointer-events: none;
+}
+
 .card > :not(.cardCover, .strip, .stamp) {
   margin-inline: 1.5rem;
 }
@@ -671,6 +690,7 @@
 }
 
 .upcomingCard {
+  position: relative;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--color-upcoming-border);
