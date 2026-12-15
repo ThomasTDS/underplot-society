@@ -56,6 +56,9 @@
   --color-cover: #240f4a;
   --color-cover-text: #dccbfa;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 30px -10px rgb(0 0 0 / 0.75);
+  /* Old-paper texture over the cards (public/paper.webp, grey): blend and strength */
+  --paper-blend: soft-light;
+  --paper-opacity: 0.3;
 
   /* Decorative only: no contrast requirement, never for text or component edges */
   --color-divider: #2c2a36;
@@ -142,6 +145,8 @@
   --color-cover: #e4dcf0;
   --color-cover-text: #3b3149;
   --shadow-card: 0 1px 2px rgb(36 15 74 / 0.08), 0 12px 26px -10px rgb(36 15 74 / 0.22);
+  --paper-blend: multiply;
+  --paper-opacity: 0.09;
 
   --color-divider: #e2dee8;
   --color-accent-decorative: #d9a441;
@@ -195,6 +200,8 @@
     --color-cover: #e4dcf0;
     --color-cover-text: #3b3149;
     --shadow-card: 0 1px 2px rgb(36 15 74 / 0.08), 0 12px 26px -10px rgb(36 15 74 / 0.22);
+    --paper-blend: multiply;
+    --paper-opacity: 0.09;
 
     --color-divider: #e2dee8;
     --color-accent-decorative: #d9a441;

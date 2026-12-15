@@ -20,9 +20,20 @@ function block(selector: string): Record<string, string> {
   );
 }
 
+/** The paper texture's blend and strength (articles.module.css, public/paper.webp). */
+function paper(selector: string): { blend: string; opacity: number } {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const body = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`))![1];
+  return {
+    blend: body.match(/--paper-blend:\s*([\w-]+)/)![1],
+    opacity: Number(body.match(/--paper-opacity:\s*([\d.]+)/)![1]),
+  };
+}
+
 const dark = block(":root");
 const light = { ...dark, ...block(':root[data-theme="light"]') };
 const themes = { dark, light };
+const papers = { dark: paper(":root"), light: paper(':root[data-theme="light"]') };
 
 /** WCAG 2.x relative luminance and contrast ratio. */
 function luminance(hex: string): number {
@@ -31,6 +42,25 @@ function luminance(hex: string): number {
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * A colour under one grain of the grey texture (0 black, 1 white), blended as the
+ * browser does (CSS compositing: multiply or soft-light), at the texture's opacity.
+ */
+function textured(hex: string, grain: number, blend: string, opacity: number): string {
+  const channel = (i: number) => {
+    const b = parseInt(hex.slice(i, i + 2), 16) / 255;
+    let mixed: number;
+    if (blend === "multiply") mixed = b * grain;
+    else if (blend === "soft-light") {
+      const d = b <= 0.25 ? ((16 * b - 12) * b + 4) * b : Math.sqrt(b);
+      mixed = grain <= 0.5 ? b - (1 - 2 * grain) * b * (1 - b) : b + (2 * grain - 1) * (d - b);
+    } else throw new Error(`No formula for ${blend}`);
+    const out = b * (1 - opacity) + mixed * opacity;
+    return Math.round(out * 255).toString(16).padStart(2, "0");
+  };
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
 }
 
 function contrast(a: string, b: string): number {
@@ -90,6 +120,22 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     // held to 4.5:1 above.
   ] as const)("card: %s on %s reaches %s:1", (fg, bg, min) => {
     expect(contrast(theme[fg], theme[bg])).toBeGreaterThanOrEqual(min);
+  });
+
+  // The texture under the cards' text shifts their colour a little, by its darkest
+  // and lightest grains: the text must still pass on both. (axe cannot measure text
+  // over an image, so this is where it is checked; axe.spec.ts hides the texture.)
+  it.each([
+    ["color-card-text", "color-card"],
+    ["color-card-muted", "color-card"],
+    ["color-card-label", "color-card"],
+    ["color-upcoming-text", "color-upcoming"],
+    ["color-upcoming-muted", "color-upcoming"],
+  ] as const)("card: %s on %s still reaches 4.5:1 over the paper texture", (fg, bg) => {
+    const { blend, opacity } = papers[name as keyof typeof papers];
+    for (const grain of [0, 1]) {
+      expect(contrast(theme[fg], textured(theme[bg], grain, blend, opacity)), `grain ${grain}`).toBeGreaterThanOrEqual(TEXT);
+    }
   });
 
   it("the gold stamp stands out from the card by its fill or its dark edge (3:1)", () => {
