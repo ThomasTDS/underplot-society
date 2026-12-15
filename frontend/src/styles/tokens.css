@@ -112,6 +112,10 @@
   --focus-ring: 3px solid var(--color-focus);
   --focus-offset: 2px;
 
+  /* The author's illustrations behind the pages (public/, one 1536px block repeated
+     down the page; its plain parts are exactly --color-bg) */
+  --backdrop: url("/backdrop-dark.webp");
+
   color-scheme: dark;
 }
 
@@ -121,7 +125,7 @@
   --color-raised: #ffffff;
 
   --color-text: #111116;
-  --color-text-muted: #5e586a;
+  --color-text-muted: #4f495a;
   --color-link: #5426a5;
   --color-accent: #8f661b;
 
@@ -165,6 +169,8 @@
   --color-note-button: #5426a5;
   --color-note-button-text: #f5f3f7;
 
+  --backdrop: url("/backdrop-light.webp");
+
   color-scheme: light;
 }
 
@@ -176,7 +182,7 @@
     --color-raised: #ffffff;
 
     --color-text: #111116;
-    --color-text-muted: #5e586a;
+    --color-text-muted: #4f495a;
     --color-link: #5426a5;
     --color-accent: #8f661b;
 
@@ -219,6 +225,8 @@
     --color-note-text: #111116;
     --color-note-button: #5426a5;
     --color-note-button-text: #f5f3f7;
+
+    --backdrop: url("/backdrop-light.webp");
 
     color-scheme: light;
   }
