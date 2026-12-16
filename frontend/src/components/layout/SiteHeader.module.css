@@ -17,14 +17,14 @@
   color: var(--color-header-text);
 }
 
-/* The author's paper texture, in grey, faint over the purple (public/header-texture.webp).
+/* The author's paper texture, in grey, faint over the purple (public/header-paper.webp).
    Its strength is in tokens.css; tokens.test.ts checks the header's text over it. */
 .header::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("/header-texture.webp") center / cover;
+  background: url("/header-paper.webp") center / cover;
   mix-blend-mode: soft-light;
   opacity: var(--header-texture-opacity);
   pointer-events: none;

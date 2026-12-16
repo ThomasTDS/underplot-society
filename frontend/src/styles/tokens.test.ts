@@ -35,7 +35,7 @@ const dark = block(":root");
 const light = { ...dark, ...block(':root[data-theme="light"]') };
 const themes = { dark, light };
 const papers = { dark: paper(":root"), light: paper(':root[data-theme="light"]') };
-/** The header's texture (SiteHeader.module.css: public/header-texture.webp, soft-light, the same in both themes). */
+/** The header's texture (SiteHeader.module.css: public/header-paper.webp, soft-light, the same in both themes). */
 const headerTexture = Number(css.match(/--header-texture-opacity:\s*([\d.]+)/)![1]);
 
 /** WCAG 2.x relative luminance and contrast ratio. */
