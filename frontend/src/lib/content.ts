@@ -3,14 +3,20 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/config";
 import {
   getArticle,
+  getWalkthrough,
   listAreas,
   listArticles,
   listUpcoming,
+  listUpcomingWalkthroughs,
+  listWalkthroughs,
   type Area,
   type Article,
   type ArticlePage,
   type Result,
   type Upcoming,
+  type UpcomingWalkthrough,
+  type Walkthrough,
+  type WalkthroughPage,
 } from "./content-api";
 import { contentTags } from "./content-tags";
 
@@ -63,6 +69,27 @@ async function cachedUpcoming(locale: Locale) {
   return cachedOrThrow(await listUpcoming(locale));
 }
 
+async function cachedWalkthroughs(locale: Locale, page: number, perPage: number | undefined) {
+  "use cache";
+  cacheLife(CONTENT_LIFE);
+  cacheTag(...contentTags.walkthroughs(locale));
+  return cachedOrThrow(await listWalkthroughs(locale, { page, perPage }));
+}
+
+async function cachedWalkthrough(locale: Locale, slug: string) {
+  "use cache";
+  cacheLife(CONTENT_LIFE);
+  cacheTag(...contentTags.walkthrough(locale, slug));
+  return cachedOrThrow(await getWalkthrough(locale, slug));
+}
+
+async function cachedUpcomingWalkthroughs(locale: Locale) {
+  "use cache";
+  cacheLife(UPCOMING_LIFE);
+  cacheTag(...contentTags.walkthroughs(locale));
+  return cachedOrThrow(await listUpcomingWalkthroughs(locale));
+}
+
 async function cachedAreas(locale: Locale) {
   "use cache";
   cacheLife(CONTENT_LIFE);
@@ -99,6 +126,21 @@ export function loadAreas(locale: Locale): Promise<Result<Area[]>> {
  */
 export async function loadUpcoming(locale: Locale, now = Date.now()): Promise<Result<Upcoming[]>> {
   const result = await orError(() => cachedUpcoming(locale));
+  if (result.kind !== "ok") return result;
+  return { kind: "ok", data: result.data.filter((item) => Date.parse(item.publishedAt) > now) };
+}
+
+export function loadWalkthroughs(locale: Locale, query: { page?: number; perPage?: number } = {}): Promise<Result<WalkthroughPage>> {
+  return orError(() => cachedWalkthroughs(locale, query.page ?? 1, query.perPage));
+}
+
+export function loadWalkthrough(locale: Locale, slug: string): Promise<Result<Walkthrough>> {
+  return orError(() => cachedWalkthrough(locale, slug));
+}
+
+/** The next scheduled walkthroughs; as loadUpcoming, never one whose time has come. */
+export async function loadUpcomingWalkthroughs(locale: Locale, now = Date.now()): Promise<Result<UpcomingWalkthrough[]>> {
+  const result = await orError(() => cachedUpcomingWalkthroughs(locale));
   if (result.kind !== "ok") return result;
   return { kind: "ok", data: result.data.filter((item) => Date.parse(item.publishedAt) > now) };
 }

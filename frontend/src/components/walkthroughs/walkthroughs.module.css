@@ -1,0 +1,239 @@
+/* Walkthroughs: what differs from the articles (articles.module.css has the cards,
+   lists and article page these build on). Doubled classes outrank the articles'
+   rules whatever order the two stylesheets load in. */
+
+/* The "New" stamp: red with black text, on the top left corner, tilted the other way. */
+.stamp.stamp {
+  right: auto;
+  left: -0.75rem;
+  border-color: var(--color-guide-stamp-text);
+  background: var(--color-guide-stamp);
+  color: var(--color-guide-stamp-text);
+  transform: rotate(-4deg);
+}
+
+/* The "coming soon" band: red, across the top right corner. */
+.ribbon.ribbon {
+  left: auto;
+  right: -3.25rem;
+  background: var(--color-guide-stamp);
+  color: var(--color-guide-stamp-text);
+  transform: rotate(45deg);
+}
+
+.genres {
+  font-weight: 700;
+}
+
+.upcomingFoot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Walkthrough page: the game, under the opening. */
+.game {
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto 3.5rem;
+  padding: 1.125rem 1.5rem 1.25rem;
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-card);
+  background: var(--color-card);
+  color: var(--color-card-text);
+}
+
+.game::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/walkthrough-paper.webp") center / cover;
+  mix-blend-mode: var(--paper-blend);
+  opacity: var(--paper-opacity);
+  pointer-events: none;
+}
+
+.gameTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.3125rem;
+  line-height: 1.2;
+}
+
+.gameList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0 2rem;
+  margin: 0;
+}
+
+.gameList > div {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--color-card-line);
+}
+
+.gameList dt {
+  color: var(--color-card-label);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.gameList dd {
+  margin: 0;
+}
+
+/* The contents beside the text. */
+.reading {
+  display: grid;
+  grid-template-columns: minmax(0, 19rem) minmax(0, 42.5rem);
+  justify-content: center;
+  align-items: start;
+  gap: 3.5rem;
+}
+
+.reading > div:last-child {
+  margin: 0;
+}
+
+/* A heading reached from the contents stops a little below the top of the screen. */
+.reading :global(:is(h2, h3)[id]) {
+  scroll-margin-top: 1.5rem;
+}
+
+/* As tall as the text, so the column can stay in view all the way down. */
+.tocCell {
+  align-self: stretch;
+}
+
+.tocColumn {
+  position: sticky;
+  top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 3.5rem);
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-card);
+  background: var(--color-card);
+  color: var(--color-card-text);
+}
+
+.tocTitle {
+  margin: 0;
+  padding: 1rem 1.375rem 0.625rem;
+  border-bottom: 1px solid var(--color-card-line);
+  font-size: 1.3125rem;
+  line-height: 1.2;
+}
+
+/* A long contents list scrolls on its own; position: relative measures links in it. */
+.tocScroll {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 1.375rem 0.875rem;
+}
+
+.tocList,
+.tocParts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tocList > li + li {
+  border-top: 1px solid var(--color-card-line);
+}
+
+.tocList a {
+  display: block;
+  padding: 0.4375rem 0 0.4375rem 0.75rem;
+  border-left: 3px solid transparent;
+  color: var(--color-card-text);
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.tocParts {
+  padding-bottom: 0.375rem;
+}
+
+.tocParts a {
+  padding-block: 0.25rem;
+  padding-left: 1.5rem;
+  color: var(--color-card-muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.tocList a:hover {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
+}
+
+/* The chapter being read, and the part of it, if any. */
+.tocList > li[data-reading] > a {
+  border-left-color: var(--color-stamp);
+}
+
+.tocList a[aria-current] {
+  border-left-color: var(--color-stamp);
+  color: var(--color-card-text);
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-stamp);
+  text-decoration-thickness: 2px;
+}
+
+.tocBar {
+  display: none;
+}
+
+@media (max-width: 67.5rem) {
+  /* One column; the bar's sticky box is then the whole text, not a grid row. */
+  .reading {
+    display: block;
+    max-width: 42.5rem;
+    margin: 0 auto;
+  }
+
+  .tocCell {
+    display: contents;
+  }
+
+  .tocColumn {
+    display: none;
+  }
+
+  /* A bar that stays at the top while reading, and opens the contents. */
+  .tocBar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: block;
+    margin-bottom: 1.75rem;
+    border: 1px solid var(--color-card-border);
+    box-shadow: var(--shadow-card);
+    background: var(--color-card);
+    color: var(--color-card-text);
+  }
+
+  .tocSummary {
+    padding: 0.75rem 1.125rem;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tocBar[open] .tocSummary {
+    border-bottom: 1px solid var(--color-card-line);
+  }
+
+  .tocBar .tocScroll {
+    max-height: 60vh;
+  }
+
+  .reading :global(:is(h2, h3)[id]) {
+    scroll-margin-top: 4.5rem;
+  }
+}

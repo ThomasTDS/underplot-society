@@ -18,6 +18,7 @@ export function MainNavLinks({ lang, labels, pathname: rawPathname }: Props & { 
   const pathname = rawPathname?.replace(/\/$/, "") ?? null;
   const links = [
     { href: `/${lang}/articles`, label: labels.articles },
+    { href: `/${lang}/walkthroughs`, label: labels.walkthroughs },
     { href: `/${lang}/about`, label: labels.about },
   ];
 

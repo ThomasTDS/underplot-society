@@ -69,7 +69,7 @@ export class SiteHeader {
     this.theme = new ThemeSwitcher(page, locale);
   }
 
-  navLink(item: "articles" | "about"): Locator {
+  navLink(item: "articles" | "walkthroughs" | "about"): Locator {
     return this.nav.getByRole("link", { name: messages[this.locale].nav[item] });
   }
 }

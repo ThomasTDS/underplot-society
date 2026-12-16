@@ -56,7 +56,7 @@ export function ArticleCard({
 }
 
 /** "Nº 003": the sign is shown, the words are read ("Article number 003"). */
-export function ArticleNumber({ number, labels }: { number: number; labels: Messages["articles"] }) {
+export function ArticleNumber({ number, labels }: { number: number; labels: { number: string; numberSign: string } }) {
   return (
     <span className={styles.number}>
       <span className="visually-hidden">{labels.number} </span>

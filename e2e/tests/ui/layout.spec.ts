@@ -71,23 +71,26 @@ test.describe("keyboard", () => {
     // Tab through the whole page, until the newsletter button.
     const last = `button: ${en.newsletter.heading}`;
     const order: string[] = [];
-    while (order.length < 50 && order.at(-1) !== last) {
+    while (order.length < 80 && order.at(-1) !== last) {
       await page.keyboard.press("Tab");
       order.push(await focused(page));
     }
 
-    expect(order.slice(0, 6)).toEqual([
+    expect(order.slice(0, 7)).toEqual([
       `a: ${en.skipLink}`,
       "a: Underplot Society",
       `summary: EN ${localeNames.en}`,
       `button: ${en.theme.legend}: ${en.theme.system}`,
       `a: ${en.nav.articles}`,
+      `a: ${en.nav.walkthroughs}`,
       `a: ${en.nav.about}`,
     ]);
     // Then the page content, the footer's links, and last the newsletter button.
     expect(order).toContain(`a: ${en.articles.all}`);
-    expect(order.slice(-8, -1)).toEqual([
+    expect(order).toContain(`a: ${en.walkthroughs.all}`);
+    expect(order.slice(-9, -1)).toEqual([
       `a: ${en.nav.articles}`,
+      `a: ${en.nav.walkthroughs}`,
       `a: ${en.nav.about}`,
       `a: ${en.footerNav.privacy}`,
       `a: ${en.footerNav.accessibility}`,

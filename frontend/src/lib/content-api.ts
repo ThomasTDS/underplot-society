@@ -44,6 +44,54 @@ export type ArticlePage = {
   total: number;
 };
 
+/** A walkthrough in a list. Genres are one or two, in the page's language. */
+export type WalkthroughSummary = {
+  /** "Nº 001", counted apart from the articles; null until first published. */
+  number: number | null;
+  slug: string;
+  title: string;
+  /** The game's synopsis. */
+  summary: string;
+  publishedAt: string;
+  cover: Cover | null;
+  platform: string | null;
+  genres: string[];
+};
+
+/** A scheduled walkthrough, as its "coming soon" card shows it: no slug, no text. */
+export type UpcomingWalkthrough = Omit<WalkthroughSummary, "slug">;
+
+/** The game's details; a field left empty in the panel is null and not shown. */
+export type Game = {
+  platform: string | null;
+  genres: string[];
+  developer: string | null;
+  publisher: string | null;
+  releaseYear: number | null;
+  franchise: string | null;
+  alternativeNames: string | null;
+};
+
+/** One chapter of the table of contents (an h2 of the body) and its parts (h3). */
+export type TocEntry = { id: string; title: string; children: { id: string; title: string }[] };
+
+export type Walkthrough = WalkthroughSummary & {
+  game: Game;
+  /** Sanitized by the API; every h2 and h3 carries the id used in toc. */
+  bodyHtml: string;
+  toc: TocEntry[];
+  translations: Partial<Record<Locale, string>>;
+  seo: { title: string; description: string };
+  updatedAt: string | null;
+};
+
+export type WalkthroughPage = {
+  items: WalkthroughSummary[];
+  page: number;
+  lastPage: number;
+  total: number;
+};
+
 export type Result<T> = { kind: "ok"; data: T } | { kind: "not-found" } | { kind: "error" };
 
 type FetchFn = (input: URL, init: RequestInit) => Promise<Response>;
@@ -78,6 +126,29 @@ export async function listAreas(locale: Locale, options?: ContentOptions): Promi
 /** The next scheduled articles (all due at the same, earliest time), in title order. */
 export async function listUpcoming(locale: Locale, options?: ContentOptions): Promise<Result<Upcoming[]>> {
   return request(`/api/v1/${locale}/upcoming`, (body) => list(data(body), parseUpcoming), options, []);
+}
+
+export async function listWalkthroughs(
+  locale: Locale,
+  query: { page?: number; perPage?: number } = {},
+  options?: ContentOptions,
+): Promise<Result<WalkthroughPage>> {
+  const params = new URLSearchParams();
+  if (query.page && query.page > 1) params.set("page", String(query.page));
+  if (query.perPage) params.set("per_page", String(query.perPage));
+  return request(`/api/v1/${locale}/walkthroughs?${params}`, parseWalkthroughPage, options, [404, 422]);
+}
+
+export async function getWalkthrough(locale: Locale, slug: string, options?: ContentOptions): Promise<Result<Walkthrough>> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 200) {
+    return { kind: "not-found" };
+  }
+  return request(`/api/v1/${locale}/walkthroughs/${slug}`, (body) => parseWalkthrough(data(body)), options, [404]);
+}
+
+/** The next scheduled walkthroughs (all due at the same, earliest time), in title order. */
+export async function listUpcomingWalkthroughs(locale: Locale, options?: ContentOptions): Promise<Result<UpcomingWalkthrough[]>> {
+  return request(`/api/v1/${locale}/upcoming/walkthroughs`, (body) => list(data(body), parseUpcomingWalkthrough), options, []);
 }
 
 async function request<T>(
@@ -226,6 +297,119 @@ function parseArticle(value: unknown): Article | null {
 function parseArticlePage(body: unknown): ArticlePage | null {
   if (!isObj(body) || !isObj(body.meta)) return null;
   const items = list(body.data, parseSummary);
+  const { current_page: page, last_page: lastPage, total } = body.meta;
+  if (!items || typeof page !== "number" || typeof lastPage !== "number" || typeof total !== "number") return null;
+  return { items, page, lastPage, total };
+}
+
+/** Optional text: empty or not a string means none. */
+function optionalText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() !== "" ? value : null;
+}
+
+function parseGenres(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((genre): genre is string => typeof genre === "string" && genre.trim() !== "").slice(0, 2);
+}
+
+function parseTranslations(value: unknown): Partial<Record<Locale, string>> | null {
+  if (!isObj(value)) return null;
+  const translations: Partial<Record<Locale, string>> = {};
+  for (const [locale, slug] of Object.entries(value)) {
+    if (typeof slug !== "string") return null;
+    if (locale === "en" || locale === "pt-br" || locale === "es") translations[locale] = slug;
+  }
+  return translations;
+}
+
+/** Ids are the API's: lowercase words and hyphens, safe in a URL fragment. */
+const SECTION_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function parseHeading(value: unknown): { id: string; title: string } | null {
+  if (!isObj(value)) return null;
+  const id = str(value.id);
+  const title = str(value.title);
+  return id && SECTION_ID.test(id) && title ? { id, title } : null;
+}
+
+/** A malformed entry is left out of the contents; the text itself still shows. */
+function parseToc(value: unknown): TocEntry[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const heading = parseHeading(item);
+    if (!heading || !isObj(item)) return [];
+    const children = Array.isArray(item.children) ? item.children.flatMap((child) => parseHeading(child) ?? []) : [];
+    return [{ ...heading, children }];
+  });
+}
+
+function parseWalkthroughFields(value: unknown): Omit<WalkthroughSummary, "slug"> | null {
+  if (!isObj(value)) return null;
+  const title = str(value.title);
+  const summary = str(value.summary);
+  const publishedAt = str(value.published_at);
+  if (!title || summary === null || !publishedAt || Number.isNaN(Date.parse(publishedAt))) return null;
+  const cover = value.cover === null ? null : parseCover(value.cover);
+  if (value.cover !== null && !cover) return null;
+
+  return {
+    number: parseNumber(value.number),
+    title,
+    summary,
+    publishedAt,
+    cover,
+    platform: optionalText(value.platform),
+    genres: parseGenres(value.genres),
+  };
+}
+
+function parseWalkthroughSummary(value: unknown): WalkthroughSummary | null {
+  const fields = parseWalkthroughFields(value);
+  const slug = isObj(value) ? str(value.slug) : null;
+  return fields && slug ? { ...fields, slug } : null;
+}
+
+function parseUpcomingWalkthrough(value: unknown): UpcomingWalkthrough | null {
+  return parseWalkthroughFields(value);
+}
+
+function parseWalkthrough(value: unknown): Walkthrough | null {
+  const summary = parseWalkthroughSummary(value);
+  if (!summary || !isObj(value) || !isObj(value.game) || !isObj(value.seo)) return null;
+  const bodyHtml = str(value.body_html);
+  const translations = parseTranslations(value.translations);
+  const seoTitle = str(value.seo.title);
+  const seoDescription = str(value.seo.description);
+  if (bodyHtml === null || !translations || !seoTitle || seoDescription === null) return null;
+  const updatedAt = value.updated_at === null ? null : str(value.updated_at);
+  if (updatedAt === null && value.updated_at !== null) return null;
+
+  const game: Game = {
+    platform: optionalText(value.game.platform),
+    genres: parseGenres(value.game.genres),
+    developer: optionalText(value.game.developer),
+    publisher: optionalText(value.game.publisher),
+    releaseYear: parseNumber(value.game.release_year),
+    franchise: optionalText(value.game.franchise),
+    alternativeNames: optionalText(value.game.alternative_names),
+  };
+  // A full walkthrough sends its platform and genres only inside game.
+  return {
+    ...summary,
+    platform: game.platform,
+    genres: game.genres,
+    game,
+    bodyHtml,
+    toc: parseToc(value.toc),
+    translations,
+    seo: { title: seoTitle, description: seoDescription },
+    updatedAt,
+  };
+}
+
+function parseWalkthroughPage(body: unknown): WalkthroughPage | null {
+  if (!isObj(body) || !isObj(body.meta)) return null;
+  const items = list(body.data, parseWalkthroughSummary);
   const { current_page: page, last_page: lastPage, total } = body.meta;
   if (!items || typeof page !== "number" || typeof lastPage !== "number" || typeof total !== "number") return null;
   return { items, page, lastPage, total };

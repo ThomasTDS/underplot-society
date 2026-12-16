@@ -21,7 +21,7 @@ function block(selector: string): Record<string, string> {
   );
 }
 
-/** The paper texture's blend and strength (articles.module.css, public/paper.webp). */
+/** The paper textures' blend and strength (articles.module.css: public/paper.webp, and public/walkthrough-paper.webp for walkthroughs). */
 function paper(selector: string): { blend: string; opacity: number } {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const body = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`))![1];
@@ -102,6 +102,7 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     ["color-stamp", "color-header", NON_TEXT],
     ["color-stamp", "color-header-hover", NON_TEXT],
     ["color-stamp-text", "color-stamp", TEXT],
+    ["color-guide-stamp-text", "color-guide-stamp", TEXT],
     ["color-note-text", "color-note", TEXT],
     ["color-note-button", "color-note", NON_TEXT],
     ["color-note-button-text", "color-note-button", TEXT],
@@ -143,6 +144,14 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     const edge = Math.max(
       contrast(theme["color-stamp"], theme["color-card"]),
       contrast(theme["color-stamp-text"], theme["color-card"]),
+    );
+    expect(edge).toBeGreaterThanOrEqual(NON_TEXT);
+  });
+
+  it("the walkthroughs' red stamp stands out from the card by its fill or its dark edge (3:1)", () => {
+    const edge = Math.max(
+      contrast(theme["color-guide-stamp"], theme["color-card"]),
+      contrast(theme["color-guide-stamp-text"], theme["color-card"]),
     );
     expect(edge).toBeGreaterThanOrEqual(NON_TEXT);
   });

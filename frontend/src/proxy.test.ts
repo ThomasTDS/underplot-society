@@ -82,7 +82,7 @@ describe("proxy and article pages", () => {
   function stubSelf(exists: Response | Error, notFoundPage: Response = new Response("<h1>Not found</h1>", { headers: { "content-type": "text/html" } })) {
     const fetchFn = vi.fn(async (input: URL | string) => {
       const url = new URL(String(input));
-      if (url.pathname === "/internal/article-exists") {
+      if (url.pathname === "/internal/article-exists" || url.pathname === "/internal/walkthrough-exists") {
         if (exists instanceof Error) throw exists;
         return exists.clone();
       }
@@ -102,6 +102,16 @@ describe("proxy and article pages", () => {
     expect(asked.pathname).toBe("/internal/article-exists");
     expect(Object.fromEntries(asked.searchParams)).toEqual({ locale: "pt-br", slug: "meu-artigo" });
     expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks about a walkthrough at its own address, and answers a missing one with a 404", async () => {
+    const fetchFn = stubSelf(Response.json({ exists: false }));
+    const response = await proxy(request("/pt-br/walkthroughs/nao-existe"));
+
+    expect(response.status).toBe(404);
+    const asked = new URL(String(fetchFn.mock.calls[0][0]));
+    expect(asked.pathname).toBe("/internal/walkthrough-exists");
+    expect(Object.fromEntries(asked.searchParams)).toEqual({ locale: "pt-br", slug: "nao-existe" });
   });
 
   it("answers a missing article with the translated not-found page and a real 404", async () => {
@@ -146,7 +156,7 @@ describe("proxy and article pages", () => {
     expect(response.status).toBe(404);
   });
 
-  it.each(["/en", "/en/articles", "/en/articles/a/b", "/en/missing"])("does not check %s", async (path) => {
+  it.each(["/en", "/en/articles", "/en/articles/a/b", "/en/walkthroughs", "/en/walkthroughs/a/b", "/en/missing"])("does not check %s", async (path) => {
     const fetchFn = stubSelf(Response.json({ exists: false }));
     await proxy(request(path));
     expect(fetchFn).not.toHaveBeenCalled();
