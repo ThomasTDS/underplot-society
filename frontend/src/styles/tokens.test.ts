@@ -35,6 +35,8 @@ const dark = block(":root");
 const light = { ...dark, ...block(':root[data-theme="light"]') };
 const themes = { dark, light };
 const papers = { dark: paper(":root"), light: paper(':root[data-theme="light"]') };
+/** The header's texture (SiteHeader.module.css: public/header-texture.webp, soft-light, the same in both themes). */
+const headerTexture = Number(css.match(/--header-texture-opacity:\s*([\d.]+)/)![1]);
 
 /** WCAG 2.x relative luminance and contrast ratio. */
 function luminance(hex: string): number {
@@ -108,6 +110,19 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     ["color-note-button-text", "color-note-button", TEXT],
   ] as const)("%s on %s reaches %s:1", (fg, bg, min) => {
     expect(contrast(theme[fg], theme[bg])).toBeGreaterThanOrEqual(min);
+  });
+
+  // The texture under the header's text: its darkest and lightest grains. (Buttons'
+  // hover fill covers it, so color-header-hover is checked plain above.)
+  it.each([
+    ["color-header-text", TEXT],
+    ["color-header-muted", TEXT],
+    ["color-header-border", NON_TEXT],
+    ["color-stamp", NON_TEXT],
+  ] as const)("header: %s still reaches %s:1 over the texture", (fg, min) => {
+    for (const grain of [0, 1]) {
+      expect(contrast(theme[fg], textured(theme["color-header"], grain, "soft-light", headerTexture)), `grain ${grain}`).toBeGreaterThanOrEqual(min);
+    }
   });
 
   it.each([
