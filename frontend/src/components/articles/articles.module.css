@@ -63,6 +63,12 @@
   pointer-events: none;
 }
 
+/* Walkthroughs have their own paper (the author's art, also in grey). */
+.card[data-kind="walkthrough"]::before,
+.upcomingCard[data-kind="walkthrough"]::before {
+  background-image: url("/walkthrough-paper.webp");
+}
+
 .card > :not(.cardCover, .strip, .stamp) {
   margin-inline: 1.5rem;
 }

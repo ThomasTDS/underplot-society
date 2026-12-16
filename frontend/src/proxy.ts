@@ -16,12 +16,12 @@ export async function proxy(request: NextRequest) {
   const firstSegment = pathname.split("/")[1] ?? "";
 
   if (isLocale(firstSegment)) {
-    // An article that does not exist gets a real 404 status. The page itself cannot
-    // set it: by the time it knows, the response has started streaming.
-    const article = ARTICLE_PATH.exec(pathname);
+    // An article or walkthrough that does not exist gets a real 404 status. The page
+    // itself cannot set it: by the time it knows, the response has started streaming.
+    const page = CONTENT_PATH.exec(pathname);
     // Client-side navigations and prefetches are left to the page, which shows the
     // same message in place.
-    if (article && !isClientFetch(request) && (await articleExists(firstSegment, article[1])) === false) {
+    if (page && !isClientFetch(request) && (await contentExists(page[1] as ContentKind, firstSegment, page[2])) === false) {
       const notFound = await notFoundPage(firstSegment);
       if (notFound) return notFound;
     }
@@ -67,18 +67,26 @@ function isClientFetch(request: NextRequest): boolean {
   return request.headers.get("sec-fetch-dest") === "empty";
 }
 
-const ARTICLE_PATH = /^\/[^/]+\/articles\/([^/]+)\/?$/;
+const CONTENT_PATH = /^\/[^/]+\/(articles|walkthroughs)\/([^/]+)\/?$/;
+
+type ContentKind = "articles" | "walkthroughs";
+
+const EXISTS: Record<ContentKind, string> = {
+  articles: "/internal/article-exists",
+  walkthroughs: "/internal/walkthrough-exists",
+};
 
 /** The site's own server, from inside the container (never through Cloudflare). */
 const SELF = `http://127.0.0.1:${process.env.PORT ?? "3000"}`;
 
 /**
- * Asks /internal/article-exists, which reads the same tagged cache as the page.
- * null when it cannot tell (timeout, API down): the page then renders as usual.
+ * Asks /internal/article-exists (or walkthrough-exists), which reads the same tagged
+ * cache as the page. null when it cannot tell (timeout, API down): the page then
+ * renders as usual.
  */
-async function articleExists(locale: string, slug: string): Promise<boolean | null> {
+async function contentExists(kind: ContentKind, locale: string, slug: string): Promise<boolean | null> {
   try {
-    const url = new URL("/internal/article-exists", SELF);
+    const url = new URL(EXISTS[kind], SELF);
     url.searchParams.set("locale", locale);
     url.searchParams.set("slug", slug);
     const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(3000) });

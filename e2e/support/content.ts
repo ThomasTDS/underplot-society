@@ -42,6 +42,8 @@ export function mainPages(options: { fallback?: boolean } = {}) {
     ...(options.fallback ? [{ name: `language fallback (${locale})`, path: `/${locale}/articles?unavailable=article` }] : []),
     { name: `article (${locale})`, path: `/${locale}/articles/${samples[locale].slug}` },
     { name: `article not found (${locale})`, path: `/${locale}/articles/${MISSING_ARTICLE}` },
+    { name: `walkthrough list (${locale})`, path: `/${locale}/walkthroughs` },
+    { name: `walkthrough (${locale})`, path: `/${locale}/walkthroughs/${walkthroughSamples[locale].slug}` },
     ...institutionalKeys.map((key) => ({ name: `${key} (${locale})`, path: `/${locale}/${key}` })),
   ]);
 }

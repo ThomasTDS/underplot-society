@@ -6,6 +6,8 @@ import { HomePage } from "../pages/HomePage";
 import { InstitutionalPage } from "../pages/InstitutionalPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { SitePage } from "../pages/SitePage";
+import { WalkthroughListPage } from "../pages/WalkthroughListPage";
+import { WalkthroughPage } from "../pages/WalkthroughPage";
 import type { InstitutionalKey } from "./content";
 import type { Locale } from "./locales";
 
@@ -15,6 +17,8 @@ export type Site = {
   home(locale: Locale): HomePage;
   articles(locale: Locale): ArticleListPage;
   article(locale: Locale): ArticlePage;
+  walkthroughs(locale: Locale): WalkthroughListPage;
+  walkthrough(locale: Locale): WalkthroughPage;
   institutional(locale: Locale, key: InstitutionalKey): InstitutionalPage;
   notFound(locale: Locale): NotFoundPage;
   head: Head;
@@ -28,6 +32,8 @@ export const test = base.extend<{ site: Site }>({
       home: (locale) => new HomePage(page, locale),
       articles: (locale) => new ArticleListPage(page, locale),
       article: (locale) => new ArticlePage(page, locale),
+      walkthroughs: (locale) => new WalkthroughListPage(page, locale),
+      walkthrough: (locale) => new WalkthroughPage(page, locale),
       institutional: (locale, key) => new InstitutionalPage(page, locale, key),
       notFound: (locale) => new NotFoundPage(page, locale),
       head: new Head(page),

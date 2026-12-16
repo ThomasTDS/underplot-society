@@ -25,6 +25,7 @@
   "nav": {
     "label": "Main",
     "articles": "Articles",
+    "walkthroughs": "Walkthroughs",
     "about": "About"
   },
   "language": {
@@ -54,6 +55,31 @@
     "facts": "Fact sheet",
     "carouselPrevious": "Previous articles",
     "carouselNext": "Next articles"
+  },
+  "walkthroughs": {
+    "heading": "Walkthroughs",
+    "latest": "Latest walkthroughs",
+    "all": "All walkthroughs",
+    "empty": "No walkthroughs here yet.",
+    "unavailable": "Walkthroughs are unavailable right now. Please try again in a few minutes.",
+    "published": "Published on",
+    "notInLanguage": "This walkthrough is not available in English. Here are the other walkthroughs.",
+    "read": "Read the walkthrough",
+    "new": "New",
+    "more": "More walkthroughs",
+    "number": "Walkthrough number",
+    "platform": "Platform",
+    "genres": "Genre",
+    "game": "The game",
+    "developer": "Developer",
+    "publisher": "Publisher",
+    "releaseYear": "Released",
+    "franchise": "Franchise",
+    "alternativeNames": "Also known as",
+    "contents": "Contents",
+    "carouselPrevious": "Previous walkthroughs",
+    "carouselNext": "Next walkthroughs",
+    "comingSoon": "Walkthroughs coming soon"
   },
   "newsletter": {
     "heading": "Newsletter",

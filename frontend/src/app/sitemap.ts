@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getInstitutionalPage, institutionalPageKeys, institutionalPath } from "@/content/pages";
 import { htmlLang, locales, type Locale } from "@/i18n/config";
-import type { ArticleSummary } from "@/lib/content-api";
-import { loadArticles } from "@/lib/content";
+import type { ArticleSummary, WalkthroughSummary } from "@/lib/content-api";
+import { loadArticles, loadWalkthroughs } from "@/lib/content";
 import { getSiteConfig } from "@/seo/site";
 
 /** One sitemap per language: /sitemap/en.xml, /sitemap/pt-br.xml, /sitemap/es.xml. */
@@ -25,6 +25,7 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
   const entries: MetadataRoute.Sitemap = [
     { url: absolute(`/${locale}`), alternates: sameEverywhere("") },
     { url: absolute(`/${locale}/articles`), alternates: sameEverywhere("/articles") },
+    { url: absolute(`/${locale}/walkthroughs`), alternates: sameEverywhere("/walkthroughs") },
     ...institutionalPageKeys.map((key) => {
       const rest = institutionalPath[key];
       return {
@@ -37,6 +38,9 @@ export default async function sitemap({ id }: { id: Promise<string> }): Promise<
 
   for (const article of await allArticles(locale)) {
     entries.push({ url: absolute(`/${locale}/articles/${article.slug}`), lastModified: article.publishedAt });
+  }
+  for (const walkthrough of await allWalkthroughs(locale)) {
+    entries.push({ url: absolute(`/${locale}/walkthroughs/${walkthrough.slug}`), lastModified: walkthrough.publishedAt });
   }
   return entries;
 }
@@ -51,4 +55,16 @@ async function allArticles(locale: Locale): Promise<ArticleSummary[]> {
     if (page >= result.data.lastPage) break;
   }
   return articles;
+}
+
+/** Every published walkthrough in the language. A failed page ends the list early. */
+async function allWalkthroughs(locale: Locale): Promise<WalkthroughSummary[]> {
+  const walkthroughs: WalkthroughSummary[] = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const result = await loadWalkthroughs(locale, { page, perPage: 50 });
+    if (result.kind !== "ok") break;
+    walkthroughs.push(...result.data.items);
+    if (page >= result.data.lastPage) break;
+  }
+  return walkthroughs;
 }

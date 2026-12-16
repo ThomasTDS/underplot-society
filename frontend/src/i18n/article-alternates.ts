@@ -16,3 +16,16 @@ export function articleAlternates(translations: Partial<Record<Locale, string>>)
     }),
   ) as Record<Locale, string>;
 }
+
+/** Query that tells the walkthrough list the reader came from a walkthrough missing in its language. */
+export const WALKTHROUGH_NOT_IN_LANGUAGE = "unavailable=walkthrough";
+
+/** As articleAlternates, for a walkthrough: its page, or that language's walkthrough list. */
+export function walkthroughAlternates(translations: Partial<Record<Locale, string>>): Record<Locale, string> {
+  return Object.fromEntries(
+    locales.map((locale) => {
+      const slug = translations[locale];
+      return [locale, slug ? `/${locale}/walkthroughs/${slug}` : `/${locale}/walkthroughs?${WALKTHROUGH_NOT_IN_LANGUAGE}`];
+    }),
+  ) as Record<Locale, string>;
+}

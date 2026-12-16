@@ -23,6 +23,9 @@ export function SiteFooter({ lang, messages }: { lang: Locale; messages: Message
                 <Link href={`/${lang}/articles`}>{nav.articles}</Link>
               </li>
               <li>
+                <Link href={`/${lang}/walkthroughs`}>{nav.walkthroughs}</Link>
+              </li>
+              <li>
                 <Link href={`/${lang}/about`}>{nav.about}</Link>
               </li>
             </ul>

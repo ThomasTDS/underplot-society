@@ -10,9 +10,12 @@ import { PageViewCounter } from "@/components/PageViewCounter";
 import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
 import { SystemStatus } from "@/components/SystemStatus";
+import { walkthroughLabels } from "@/components/walkthroughs/WalkthroughCard";
+import { WalkthroughComingSoon } from "@/components/walkthroughs/WalkthroughComingSoon";
+import { WalkthroughList, WalkthroughsUnavailable } from "@/components/walkthroughs/WalkthroughList";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages, type Messages } from "@/i18n/dictionaries";
-import { loadArticles, loadUpcoming } from "@/lib/content";
+import { loadArticles, loadUpcoming, loadUpcomingWalkthroughs, loadWalkthroughs } from "@/lib/content";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage, SITE_NAME } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 import articleStyles from "@/components/articles/articles.module.css";
@@ -55,6 +58,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </Suspense>
       </section>
 
+      {/* Below the articles; the whole section waits for its content, since it
+          is left out while there is no walkthrough, published or coming. */}
+      <Suspense fallback={null}>
+        <LatestWalkthroughs lang={lang} messages={messages} />
+      </Suspense>
+
       <Suspense fallback={null}>
         <SystemStatus labels={messages.status} />
       </Suspense>
@@ -95,5 +104,49 @@ async function LatestArticles({ lang, messages }: { lang: Locale; messages: Mess
       <ComingSoon items={soon} lang={lang} labels={messages.upcoming} articleLabels={labels} />
       <div>{latest}</div>
     </div>
+  );
+}
+
+/**
+ * The latest walkthroughs, laid out as the latest articles (same carousel and "coming
+ * soon" card rules). Nothing at all while none is published or scheduled.
+ */
+async function LatestWalkthroughs({ lang, messages }: { lang: Locale; messages: Messages }) {
+  await connection();
+  const labels = walkthroughLabels(messages);
+  const [result, upcoming] = await Promise.all([loadWalkthroughs(lang, { perPage: LATEST }), loadUpcomingWalkthroughs(lang)]);
+  const soon = upcoming.kind === "ok" ? upcoming.data : [];
+  if (result.kind === "ok" && result.data.items.length === 0 && soon.length === 0) return null;
+
+  let latest;
+  if (result.kind !== "ok") {
+    latest = <WalkthroughsUnavailable labels={labels} />;
+  } else if (soon.length === 0 && result.data.items.length <= 3) {
+    latest = <WalkthroughList walkthroughs={result.data.items} lang={lang} labels={labels} headingLevel={3} stampNewest />;
+  } else {
+    latest = (
+      <Carousel previous={labels.carouselPrevious} next={labels.carouselNext}>
+        <WalkthroughList walkthroughs={result.data.items} lang={lang} labels={labels} headingLevel={3} stampNewest carousel />
+      </Carousel>
+    );
+  }
+
+  return (
+    <section aria-labelledby="latest-walkthroughs" data-section="walkthroughs">
+      <div className={styles.headingRow}>
+        <h2 id="latest-walkthroughs" className={styles.title}>
+          {labels.latest}
+        </h2>
+        <Link href={`/${lang}/walkthroughs`}>{labels.all}</Link>
+      </div>
+      {soon.length === 0 ? (
+        latest
+      ) : (
+        <div className={articleStyles.withUpcoming}>
+          <WalkthroughComingSoon items={soon} lang={lang} labels={labels} upcomingLabels={messages.upcoming} />
+          <div>{latest}</div>
+        </div>
+      )}
+    </section>
   );
 }

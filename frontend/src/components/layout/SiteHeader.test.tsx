@@ -28,6 +28,7 @@ describe("SiteHeader", () => {
     const links = within(nav).getAllByRole("link");
     expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("aria-current")])).toEqual([
       [messages.nav.articles, `/${locale}/articles`, null],
+      [messages.nav.walkthroughs, `/${locale}/walkthroughs`, null],
       [messages.nav.about, `/${locale}/about`, null],
     ]);
   });

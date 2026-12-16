@@ -25,6 +25,7 @@
   "nav": {
     "label": "Principal",
     "articles": "Artículos",
+    "walkthroughs": "Guías",
     "about": "Acerca de"
   },
   "language": {
@@ -54,6 +55,31 @@
     "facts": "Ficha",
     "carouselPrevious": "Artículos anteriores",
     "carouselNext": "Artículos siguientes"
+  },
+  "walkthroughs": {
+    "heading": "Guías",
+    "latest": "Últimas guías",
+    "all": "Todas las guías",
+    "empty": "Todavía no hay guías aquí.",
+    "unavailable": "Las guías no están disponibles ahora. Inténtalo de nuevo en unos minutos.",
+    "published": "Publicada el",
+    "notInLanguage": "Esta guía no está disponible en español. Aquí están las demás guías.",
+    "read": "Leer la guía",
+    "new": "Nueva",
+    "more": "Más guías",
+    "number": "Guía número",
+    "platform": "Plataforma",
+    "genres": "Género",
+    "game": "El juego",
+    "developer": "Desarrolladora",
+    "publisher": "Distribuidora",
+    "releaseYear": "Lanzamiento",
+    "franchise": "Franquicia",
+    "alternativeNames": "También conocido como",
+    "contents": "Índice",
+    "carouselPrevious": "Guías anteriores",
+    "carouselNext": "Próximas guías",
+    "comingSoon": "Guías próximamente"
   },
   "newsletter": {
     "heading": "Boletín",

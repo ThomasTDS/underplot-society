@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { articleAlternates } from "./article-alternates";
+import { articleAlternates, walkthroughAlternates } from "./article-alternates";
 
 describe("articleAlternates", () => {
   it("links each language to the article's own slug", () => {
@@ -15,6 +15,16 @@ describe("articleAlternates", () => {
       en: "/en/articles/hello",
       "pt-br": "/pt-br/articles?unavailable=article",
       es: "/es/articles?unavailable=article",
+    });
+  });
+});
+
+describe("walkthroughAlternates", () => {
+  it("links to the walkthrough, or to the walkthrough list with the fallback notice", () => {
+    expect(walkthroughAlternates({ "pt-br": "o-guia" })).toEqual({
+      en: "/en/walkthroughs?unavailable=walkthrough",
+      "pt-br": "/pt-br/walkthroughs/o-guia",
+      es: "/es/walkthroughs?unavailable=walkthrough",
     });
   });
 });

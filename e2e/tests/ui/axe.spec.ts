@@ -40,7 +40,7 @@ for (const theme of ["dark", "light"] as const) {
           // tokens.test.ts checks the text over the texture and over every pixel of
           // the background.
           await page.addStyleTag({
-            content: "article::before { display: none !important; } :root { --backdrop: none !important; }",
+            content: "article::before, section[data-kind]::before { display: none !important; } :root { --backdrop: none !important; }",
           });
 
           const results = await new AxeBuilder({ page })

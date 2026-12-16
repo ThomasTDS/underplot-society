@@ -1,0 +1,268 @@
+import { canReachBackend, tinker } from "../../support/backend";
+import { walkthroughSamples } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
+import { locales, messages } from "../../support/locales";
+import { testSlug } from "../../support/test-data";
+
+/**
+ * The walkthroughs section: menu, list, cards, the walkthrough page with the game's
+ * details and its contents, and the home page's section. Needs the sample walkthrough
+ * (SampleContentSeeder), which global-setup.ts seeds in the local stack.
+ */
+
+const en = messages.en;
+const RED = "rgb(255, 95, 79)";
+
+for (const locale of locales) {
+  const sample = walkthroughSamples[locale];
+  const text = messages[locale];
+
+  test.describe(`walkthroughs (${locale})`, () => {
+    test(
+      "the menu has them between articles and about, and lists them as cards",
+      { tag: "@smoke" },
+      async ({ site }) => {
+        const home = site.home(locale);
+        await home.goto();
+        await expect(home.header.nav.getByRole("link")).toHaveText([
+          text.nav.articles,
+          text.nav.walkthroughs,
+          text.nav.about,
+        ]);
+
+        await home.header.navLink("walkthroughs").click();
+        const list = site.walkthroughs(locale);
+        await expect(list.page).toHaveURL(
+          new RegExp(`/${locale}/walkthroughs$`),
+        );
+        await expect(list.heading).toBeVisible();
+        await expect(home.header.navLink("walkthroughs")).toHaveAttribute(
+          "aria-current",
+          "page",
+        );
+
+        const card = list.card(sample.title);
+        await expect(card).toContainText("001");
+        await expect(card).toContainText("PlayStation");
+        await expect(card).toContainText(/RPG · \w+/);
+
+        await card.getByRole("link", { name: sample.title }).click();
+        await expect(list.page).toHaveURL(
+          new RegExp(`/${locale}/walkthroughs/${sample.slug}$`),
+        );
+      },
+    );
+
+    test("a walkthrough shows only the game's filled details, and its contents", async ({
+      site,
+    }) => {
+      const page = site.walkthrough(locale);
+      await page.goto(sample.slug);
+      await expect(page.title).toHaveText(sample.title);
+
+      const w = text.walkthroughs;
+      await expect(page.detail(w.platform)).toHaveText("PlayStation");
+      await expect(page.detail(w.developer)).toHaveText("Sample Studio");
+      await expect(page.detail(w.releaseYear)).toHaveText("1998");
+      await expect(page.detail(w.franchise)).toHaveText("Sample Saga");
+      // Left empty in the panel, so not shown at all.
+      await expect(
+        page.game.getByText(w.publisher, { exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        page.game.getByText(w.alternativeNames, { exact: true }),
+      ).toHaveCount(0);
+
+      // Two chapters, the first with two parts.
+      await expect(page.contents.getByRole("link")).toHaveCount(4);
+      await expect(page.contentsBar).toBeHidden();
+    });
+
+    test("a missing walkthrough is a real 404", async ({ request }) => {
+      expect(
+        (
+          await request.get(`/${locale}/walkthroughs/e2e-no-such-walkthrough`, {
+            maxRedirects: 0,
+          })
+        ).status(),
+      ).toBe(404);
+    });
+  });
+}
+
+test("a contents link goes to its section", async ({ site }) => {
+  const page = site.walkthrough("en");
+  await page.goto(walkthroughSamples.en.slug);
+  await expect(page.contents.getByRole("link")).toHaveText([
+    "Getting started",
+    "The first town",
+    "Shops",
+    "The forest",
+  ]);
+
+  await page.contents.getByRole("link", { name: "Shops" }).click();
+  await expect(page.page).toHaveURL(/#shops$/);
+  await expect(
+    page.article.getByRole("heading", { name: "Shops", level: 3 }),
+  ).toBeInViewport();
+});
+
+test("the home page shows the latest walkthroughs below the articles, with a red stamp", async ({
+  site,
+}) => {
+  const home = site.home("en");
+  await home.goto();
+  await expect(home.walkthroughs).toBeVisible();
+  const articles = (await home.latest.boundingBox())!;
+  const walkthroughs = (await home.walkthroughs.boundingBox())!;
+  expect(walkthroughs.y).toBeGreaterThan(articles.y + articles.height);
+
+  const card = home.walkthroughCards.filter({
+    hasText: walkthroughSamples.en.title,
+  });
+  await expect(card).toBeVisible();
+  const stamp = home.walkthroughCards
+    .first()
+    .getByText(en.walkthroughs.new, { exact: true });
+  await expect(stamp).toBeVisible();
+  await expect(stamp).toHaveCSS("background-color", RED);
+
+  await home.walkthroughs
+    .getByRole("link", { name: en.walkthroughs.all })
+    .click();
+  await expect(home.page).toHaveURL(/\/en\/walkthroughs$/);
+});
+
+// One block, run in order: walkthroughs created at the same moment by two workers
+// could be given the same number.
+test.describe("walkthroughs a test creates", () => {
+  test.skip(!canReachBackend, "needs the local Docker stack");
+  test.describe.configure({ mode: "serial" });
+
+  test.describe("a walkthrough with many chapters", () => {
+    const slug = testSlug("long-guide");
+    const CHAPTERS = 60;
+    let id = "";
+
+    test.beforeAll(() => {
+      // Published a month ago, so it is never the newest walkthrough of another test.
+      id = tinker(
+        [
+          "$body = collect(range(1, " +
+            CHAPTERS +
+            '))->map(fn ($n) => "## Chapter $n\\n\\n" . str_repeat("Text of chapter $n. ", 40) . "\\n\\n### Part $n\\n\\nMore text.")->implode("\\n\\n");',
+          "$w = App\\Models\\Walkthrough::create(['platform' => 'Test console']);",
+          `foreach (['en','pt-br','es'] as $l) { $w->translations()->create(['locale' => $l, 'slug' => '${slug}-' . $l, 'title' => 'Long ${slug}', 'summary' => 'Synopsis.', 'genres' => ['RPG'], 'body' => $body]); }`,
+          "$w->publish(now()->subDays(30));",
+          "echo $w->id;",
+        ].join(" "),
+      );
+    });
+
+    test.afterAll(() => {
+      tinker(`App\\Models\\Walkthrough::find(${id})?->delete();`);
+    });
+
+    test("lists every chapter, scrolls on its own and marks the chapter being read", async ({
+      site,
+    }) => {
+      const page = site.walkthrough("en");
+      await page.goto(`${slug}-en`);
+      const links = page.contents.getByRole("link");
+      await expect(links).toHaveCount(CHAPTERS * 2);
+
+      const box = page.contents.locator("div");
+      expect(
+        await box.evaluate((el) => el.scrollHeight > el.clientHeight),
+      ).toBe(true);
+
+      await page.page
+        .locator("#chapter-45")
+        .evaluate((el) => el.scrollIntoView());
+      const current = page.contents.getByRole("link", {
+        name: "Chapter 45",
+        exact: true,
+      });
+      await expect(current).toHaveAttribute("aria-current", "location");
+      await expect(page.contents.locator("[aria-current]")).toHaveCount(1);
+      // Kept in view inside the column, which scrolled by itself.
+      await expect(current).toBeInViewport();
+      expect(await box.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    });
+
+    test("on a phone the contents are a bar that opens, and closes after a choice", async ({
+      site,
+    }) => {
+      await site
+        .walkthrough("en")
+        .page.setViewportSize({ width: 390, height: 844 });
+      const page = site.walkthrough("en");
+      await page.goto(`${slug}-en`);
+      await expect(page.contents).toBeHidden();
+      await expect(page.contentsBar).toBeVisible();
+
+      const bar = page.contentsBar;
+      const link = bar.getByRole("link", { name: "Chapter 30", exact: true });
+      await expect(link).toBeHidden();
+      await bar.locator("summary").click();
+      await link.click();
+
+      await expect(page.page).toHaveURL(/#chapter-30$/);
+      await expect(link).toBeHidden();
+      const heading = page.article.getByRole("heading", {
+        name: "Chapter 30",
+        exact: true,
+      });
+      await expect(heading).toBeInViewport();
+      // Not hidden under the bar, which stays at the top.
+      const barBox = (await bar.boundingBox())!;
+      const headingBox = (await heading.boundingBox())!;
+      expect(headingBox.y).toBeGreaterThanOrEqual(barBox.y + barBox.height);
+    });
+  });
+
+  test.describe("walkthroughs coming soon", () => {
+    const slug = testSlug("soon-guide");
+    const title = `Soon guide ${slug}`;
+    let id = "";
+
+    test.beforeAll(() => {
+      id = tinker(
+        [
+          "$w = App\\Models\\Walkthrough::create(['platform' => 'Test console']);",
+          `foreach (['en','pt-br','es'] as $l) { $w->translations()->create(['locale' => $l, 'slug' => '${slug}-' . $l, 'title' => '${title}', 'summary' => 'Teaser.', 'genres' => ['RPG'], 'body' => 'Secret ${slug}.']); }`,
+          "$w->publish(now()->addDay());",
+          "echo $w->id;",
+        ].join(" "),
+      );
+    });
+
+    test.afterAll(() => {
+      tinker(`App\\Models\\Walkthrough::find(${id})?->delete();`);
+    });
+
+    test("shows the next walkthrough on the home page, with a red band and nothing to open", async ({
+      site,
+    }) => {
+      const home = site.home("en");
+      await expect(async () => {
+        await home.goto();
+        await expect(
+          home.upcomingWalkthroughs.getByRole("heading", { name: title }),
+        ).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+
+      const card = home.upcomingWalkthroughs;
+      await expect(card.getByRole("link")).toHaveCount(0);
+      await expect(card).toContainText("Test console");
+      await expect(
+        card.getByText(en.upcoming.label, { exact: true }),
+      ).toHaveCSS("background-color", RED);
+      await expect(home.walkthroughCards.filter({ hasText: slug })).toHaveCount(
+        0,
+      );
+      // The articles' own card is a different one.
+      await expect(home.upcoming.getByText(title)).toHaveCount(0);
+    });
+  });
+});

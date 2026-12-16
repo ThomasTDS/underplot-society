@@ -75,6 +75,9 @@
   --color-header-hover: #3a2167;
   --color-stamp: #d9a441;
   --color-stamp-text: #111116;
+  /* Walkthroughs' stamps: red, black text */
+  --color-guide-stamp: #ff5f4f;
+  --color-guide-stamp-text: #111116;
   --color-note: #f5f3f7;
   --color-note-text: #111116;
   --color-note-button: #5426a5;
@@ -164,6 +167,9 @@
   --color-header-hover: #3a2167;
   --color-stamp: #d9a441;
   --color-stamp-text: #111116;
+  /* Walkthroughs' stamps: red, black text */
+  --color-guide-stamp: #ff5f4f;
+  --color-guide-stamp-text: #111116;
   --color-note: #f5f3f7;
   --color-note-text: #111116;
   --color-note-button: #5426a5;
@@ -221,6 +227,9 @@
     --color-header-hover: #3a2167;
     --color-stamp: #d9a441;
     --color-stamp-text: #111116;
+    /* Walkthroughs' stamps: red, black text */
+    --color-guide-stamp: #ff5f4f;
+    --color-guide-stamp-text: #111116;
     --color-note: #f5f3f7;
     --color-note-text: #111116;
     --color-note-button: #5426a5;
