@@ -5,7 +5,7 @@ FROM composer:2.11.2 AS composer
 # PHP manual says must not be used on a public network. Classic mode (no Octane
 # worker) keeps each request in a fresh PHP context, so Filament/Livewire hold no
 # state between requests. The tag is dunglas/frankenphp:1.13.6-php8.4-alpine.
-FROM dunglas/frankenphp:1.13.6-php8.4-alpine@sha256:7e96d00702e4e84c0df3693ee2f6494d523173a69171f12f059eb2e03740b057
+FROM dunglas/frankenphp:1.14.0-php8.4-alpine@sha256:f81693fa548684eb12964eeab78d86325b75c5cd91289c09ffc4dd4404a641e5
 
 # Alpine's security fixes, which reach its repository before the official image is
 # rebuilt with them (checked by e2e/scripts/trivy.mjs).
