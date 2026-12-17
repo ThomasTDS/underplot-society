@@ -35,6 +35,7 @@ test.describe("slow clients", () => {
   for (const { name, path } of [
     { name: "an ordinary request", path: "/api/health" },
     { name: "an upload", path: "/livewire-test/upload-file" },
+    { name: "a form update in the panel", path: "/livewire-test/update" },
   ]) {
     test(`the API keeps answering while ${CLIENTS} clients leave ${name} unfinished`, async ({ request }) => {
       const sockets = await Promise.all(Array.from({ length: CLIENTS }, () => sendUnfinished(path)));
@@ -56,6 +57,18 @@ test.describe("slow clients", () => {
     const response = await request.post("/api/health", { data: Buffer.alloc(1_500_000, "a") });
 
     expect(response.status()).toBe(413);
+  });
+
+  // A walkthrough's form carries its three texts on every update, more than 1 MB.
+  test("the panel's form updates may carry up to 5 MB, and no more", async ({ request }) => {
+    const path = tinker("echo Livewire\\Livewire::getUpdateUri();");
+    const body = (bytes: number) => Buffer.from(JSON.stringify({ components: [{ snapshot: "a".repeat(bytes), updates: {}, calls: [] }] }));
+
+    const accepted = await request.post(path, { headers: { "Content-Type": "application/json" }, data: body(4_500_000) });
+    expect(accepted.status(), "passes the front server; PHP refuses the made-up form").not.toBe(413);
+
+    const refused = await request.post(path, { headers: { "Content-Type": "application/json" }, data: body(5_500_000) });
+    expect(refused.status()).toBe(413);
   });
 
   test("the panel still receives an image of 5 MB", async ({ request }) => {
