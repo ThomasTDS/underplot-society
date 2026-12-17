@@ -13,6 +13,14 @@
       "target": "^usr/local/bin/gosu$",
       "id": ".",
       "reason": "Go standard library vulnerabilities in gosu, which the image's entrypoint uses only to drop from root to the postgres user. Both compose files start the container as postgres (user: postgres), so gosu never runs."
+    },
+    {
+      "scan": "^underplot-backend:",
+      "target": "^usr/local/bin/frankenphp$",
+      "package": "^golang\\.org/x/net$",
+      "id": "^CVE-2026-(97044|97047)$",
+      "until": "2027-01-06",
+      "reason": "golang.org/x/net 0.63.0 compiled into FrankenPHP 1.14.1, the newest release; the fix (0.64.0) is not in a FrankenPHP release yet. 97044: long Unicode host names converted to ASCII without a size limit; requests reach the server only through the Cloudflare tunnel, which forwards only the site's own host names. 97047: a malicious backend's trailers; FrankenPHP here serves PHP itself and proxies to no backend. Update FrankenPHP when a release carries x/net 0.64.0."
     }
   ]
 }
