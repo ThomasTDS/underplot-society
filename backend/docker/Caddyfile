@@ -61,6 +61,19 @@
 		}
 	}
 
+	# The panel's form updates (Livewire) carry the whole form, and a walkthrough's
+	# three texts can pass 1 MB. Up to 5 MiB, as config/livewire.php allows, buffered
+	# like every other request: PHP gets it only once all of it has arrived.
+	@formUpdate path_regexp ^/livewire[^/]*/update$
+	handle @formUpdate {
+		request_body {
+			max_size 5MiB
+		}
+		reverse_proxy 127.0.0.1:8001 {
+			request_buffers 5MiB
+		}
+	}
+
 	# Everything else is small: PHP gets the request only once all of it has arrived.
 	# The buffer is as large as the largest body accepted, so nothing streams past it.
 	handle {
