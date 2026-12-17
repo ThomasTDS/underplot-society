@@ -110,11 +110,13 @@ final class Markdown
      * writes it when the selection made bold includes the end of the line, and
      * Markdown then shows the asterisks as text. The space or break moves outside, so
      * "**Heading\n**" reads as "**Heading**\n". Code, in blocks or inline, is left
-     * as written; bold never reaches across a blank line.
+     * as written; bold never reaches across a blank line. Bold opens only after a
+     * space, the start of a line or an opening bracket, so the "**" that
+     * closes "**word**." is never read as one that opens.
      */
     public static function closeBold(string $markdown): string
     {
-        $bold = fn (string $m) => $m.$m.'(?=[^\s'.$m.'])((?:(?!\n[ \t]*\n)[^'.$m.'])*?[^\s'.$m.'])((?:[ \t]+\n?|\n)[ \t]*)'.$m.$m.'(?!'.$m.')';
+        $bold = fn (string $m) => '(?<![^\s(\[{])'.$m.$m.'(?=[^\s'.$m.'])((?:(?!\n[ \t]*\n)[^'.$m.'])*?[^\s'.$m.'])((?:[ \t]+\n?|\n)[ \t]*)'.$m.$m.'(?!'.$m.')';
 
         return (string) preg_replace_callback(
             '/(?<code>^(?<fence>`{3,}|~{3,})[^\n]*\n.*?^\k<fence>[`~]*[ \t]*$|(?<ticks>`+)(?!`).*?(?<!`)\k<ticks>(?!`))'
