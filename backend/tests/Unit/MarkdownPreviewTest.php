@@ -104,6 +104,7 @@ block
         yield 'space before the closing mark' => ['A **bold **word.', 'A <strong>bold</strong> word.'];
         yield 'underscores' => ["__Heading\n__\n\nText.", '<p><strong>Heading</strong></p>'];
         yield 'accented text' => ["**O jogo não ouve a música\n**", '<strong>O jogo não ouve a música</strong>'];
+        yield 'inside brackets' => ["(**Heading\n**)", '(<strong>Heading</strong>'];
     }
 
     #[DataProvider('boldWithTrailingSpace')]
@@ -123,6 +124,27 @@ block
         $this->assertSame("```\n**x\n**\n```", Markdown::closeBold("```\n**x\n**\n```"));
         $this->assertSame("**a\n\n**b", Markdown::closeBold("**a\n\n**b"), 'never across a blank line');
         $this->assertSame("- **two** \n- three", Markdown::closeBold("- **two **\n- three"));
+    }
+
+    /**
+     * The mark that closes "**word**." or **"quote"** is never read as one that opens,
+     * which would pull the next list item into the line above.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function closedBold(): iterable
+    {
+        yield 'punctuation after bold, then a list item' => ["- **Rashid:** fight him at the **Ziggurat**.\n- **Charlene:** has an event."];
+        yield 'bold quote, then a list item' => ["- Answer **\"Yes\"**\n- **Then:** leave."];
+        yield 'numbered list' => ["6. On the bridge: **Mini Vulcan**, a weapon.\n7. **Next:** go up."];
+        yield 'bold quotes in a row' => ['Choose **"A"**, **"B"** and **"C"**.'];
+    }
+
+    #[DataProvider('closedBold')]
+    public function test_bold_that_is_already_closed_is_left_as_written(string $markdown): void
+    {
+        $this->assertSame($markdown, Markdown::closeBold($markdown));
+        $this->assertStringNotContainsString('**', Markdown::toHtml($markdown)->toHtml());
     }
 
     public function test_the_preview_keeps_the_levels_as_written(): void
