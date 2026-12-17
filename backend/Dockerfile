@@ -4,8 +4,8 @@ FROM composer:2.11.2 AS composer
 # It replaces the PHP built-in development server (`php artisan serve`), which the
 # PHP manual says must not be used on a public network. Classic mode (no Octane
 # worker) keeps each request in a fresh PHP context, so Filament/Livewire hold no
-# state between requests. The tag is dunglas/frankenphp:1.13.6-php8.4-alpine.
-FROM dunglas/frankenphp:1.14.0-php8.4-alpine@sha256:f81693fa548684eb12964eeab78d86325b75c5cd91289c09ffc4dd4404a641e5
+# state between requests. The tag is dunglas/frankenphp:1.14.1-php8.4-alpine.
+FROM dunglas/frankenphp:1.14.1-php8.4-alpine@sha256:17810f101de4580194aefcf6489540b9328db56345c8f0b4508a90b6187d0567
 
 # Alpine's security fixes, which reach its repository before the official image is
 # rebuilt with them (checked by e2e/scripts/trivy.mjs).
