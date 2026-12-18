@@ -103,9 +103,18 @@
   padding: 0.5625rem 1.125rem 0.625rem 1.5rem;
 }
 
-.strip > span:first-child:not(:only-child) {
+/* A line between cells: number | area, or number | platform | genres. */
+.strip > span:not(:last-child) {
   border-right: 1px solid var(--color-card-line);
+}
+
+.strip > span:first-child:not(:only-child) {
   color: var(--color-card-label);
+}
+
+/* "SNES": the full name shows on hover, without the browser's dotted line. */
+.strip abbr {
+  text-decoration: none;
 }
 
 .strip > span + span {
@@ -687,8 +696,16 @@
   gap: var(--space-4);
 }
 
+/* Beside cards, the card takes their height and never sets it: its own text gives
+   way (the summary is cut) rather than making it taller than the cards next to it.
+   Not when the column beside it is only a message (the list failed to load). */
+.withUpcoming:has(.card) > .upcoming {
+  contain: size;
+}
+
 .upcomingSlide:not([hidden]) {
   display: flex;
+  min-height: 0;
 }
 
 .upcomingSlide > * {
@@ -720,11 +737,12 @@
   filter: grayscale(0.45);
 }
 
+/* Long enough for "Próximamente" and "Coming soon", not only "Em breve". */
 .ribbon {
   position: absolute;
-  top: 1.5rem;
-  left: -3.25rem;
-  width: 12rem;
+  top: 2rem;
+  left: -3.5rem;
+  width: 15rem;
   padding: 0.375rem 0;
   transform: rotate(-45deg);
   box-shadow: var(--shadow-card);
@@ -742,8 +760,11 @@
   border-bottom-color: var(--color-upcoming-border);
 }
 
-.upcomingStrip > span:first-child:not(:only-child) {
+.upcomingStrip > span:not(:last-child) {
   border-right-color: var(--color-upcoming-border);
+}
+
+.upcomingStrip > span:first-child:not(:only-child) {
   color: var(--color-upcoming-muted);
 }
 
@@ -754,14 +775,16 @@
   text-wrap: pretty;
 }
 
-/* Title at the top, summary and date at the bottom, as in the articles' cards. */
+/* Summary under the title and the date at the bottom, as in the cards beside it. */
 .upcomingSummary {
-  margin-block: auto 1.125rem;
+  min-height: 0;
+  overflow: hidden;
+  margin-block: 0 1.125rem;
   color: var(--color-upcoming-muted);
 }
 
 .upcomingFoot {
-  margin-block: 0 1.625rem;
+  margin-block: auto 1.625rem;
   color: var(--color-upcoming-text);
   font-size: 1rem;
   font-weight: 700;
@@ -801,6 +824,10 @@
 @media (max-width: 45rem) {
   .withUpcoming {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .withUpcoming:has(.card) > .upcoming {
+    contain: none;
   }
 
   .withUpcoming .row {

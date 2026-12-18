@@ -95,6 +95,7 @@
     "label": "Em breve",
     "release": "Lançamento",
     "timeZone": "horário de Brasília",
+    "localTime": "seu horário",
     "previous": "Anterior",
     "next": "Próximo",
     "position": "{current} de {total}"

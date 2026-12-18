@@ -43,8 +43,10 @@ for (const locale of locales) {
 
         const card = list.card(sample.title);
         await expect(card).toContainText("001");
-        await expect(card).toContainText("PlayStation");
-        await expect(card).toContainText(/RPG · \w+/);
+        // Number, platform (short, full name on hover) and genres, one to a cell.
+        const strip = card.locator("p").first().locator(":scope > span");
+        await expect(strip).toHaveText([/001$/, /PS1$/, /RPG$/, /\w+$/]);
+        await expect(card.getByTitle("PlayStation")).toHaveText("PS1");
 
         await card.getByRole("link", { name: sample.title }).click();
         await expect(list.page).toHaveURL(

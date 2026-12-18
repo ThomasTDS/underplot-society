@@ -15,20 +15,10 @@
 /* The "coming soon" band: red, across the top right corner. */
 .ribbon.ribbon {
   left: auto;
-  right: -3.25rem;
+  right: -3.5rem;
   background: var(--color-guide-stamp);
   color: var(--color-guide-stamp-text);
   transform: rotate(45deg);
-}
-
-.genres {
-  font-weight: 700;
-}
-
-.upcomingFoot {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
 }
 
 /* Walkthrough page: the game, under the opening. */

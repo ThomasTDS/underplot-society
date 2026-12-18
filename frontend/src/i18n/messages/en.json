@@ -95,6 +95,7 @@
     "label": "Coming soon",
     "release": "Release",
     "timeZone": "Brasília time",
+    "localTime": "your time",
     "previous": "Previous",
     "next": "Next",
     "position": "{current} of {total}"

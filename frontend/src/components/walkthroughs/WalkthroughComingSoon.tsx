@@ -1,11 +1,11 @@
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
-import { formatDateTime } from "@/i18n/format";
 import type { UpcomingWalkthrough } from "@/lib/content-api";
 import { CoverImage } from "@/components/articles/ArticleCard";
 import { UpcomingRotator } from "@/components/articles/UpcomingRotator";
 import articleStyles from "@/components/articles/articles.module.css";
-import { Genres, WalkthroughStrip, type WalkthroughLabels } from "./WalkthroughCard";
+import { ReleaseTime } from "@/components/ReleaseTime";
+import { WalkthroughStrip, type WalkthroughLabels } from "./WalkthroughCard";
 import styles from "./walkthroughs.module.css";
 
 /**
@@ -41,14 +41,8 @@ export function WalkthroughComingSoon({
             <WalkthroughStrip walkthrough={item} labels={labels} className={`${articleStyles.strip} ${articleStyles.upcomingStrip}`} />
             <h4 className={articleStyles.upcomingTitle}>{item.title}</h4>
             <p className={articleStyles.upcomingSummary}>{item.summary}</p>
-            <p className={`${articleStyles.upcomingFoot} ${styles.upcomingFoot}`}>
-              <Genres genres={item.genres} labels={labels} />
-              <span>
-                {upcomingLabels.release}:{" "}
-                <time dateTime={item.publishedAt}>
-                  {formatDateTime(item.publishedAt, lang)} ({upcomingLabels.timeZone})
-                </time>
-              </span>
+            <p className={articleStyles.upcomingFoot}>
+              {upcomingLabels.release}: <ReleaseTime iso={item.publishedAt} lang={lang} labels={upcomingLabels} />
             </p>
           </article>
         ))}
