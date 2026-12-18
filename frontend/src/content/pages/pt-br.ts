@@ -66,7 +66,7 @@ export const pages: InstitutionalPages = {
     title: "Privacidade",
     description: "Quais dados este site trata, por quê e com quem, de acordo com a LGPD.",
     draft: false,
-    updated: "2026-12-01",
+    updated: "2026-12-17",
     intro: [
       "Resumo: este site não pede, não coleta e não vende dados pessoais. Não há conta, formulário, comentário, anúncio ou rastreamento. Abaixo está, em detalhe, tudo o que acontece quando você o visita.",
     ],
@@ -111,6 +111,8 @@ export const pages: InstitutionalPages = {
             list: [
               "Cookie locale: só é gravado se você escolher um idioma no seletor. Guarda apenas o idioma (por exemplo, pt-br), por um ano, para abrir o site nele na próxima vez.",
               "Tema claro ou escuro: a sua escolha fica guardada só no seu navegador e nunca é enviada ao site.",
+              "Títulos já vistos: o navegador anota as páginas em que o título já apareceu sendo digitado, para não repetir o efeito. Fica só no seu navegador e nunca é enviado ao site.",
+              "Pesquisa já aberta: quando há uma pesquisa no ar, o navegador anota se você já abriu o aviso dela, para tirar o ponto de exclamação do botão. Fica só no seu navegador e nunca é enviado ao site.",
             ],
           },
           "Não há nenhum outro cookie: nem de métricas, nem de publicidade, nem de redes sociais.",
@@ -136,6 +138,12 @@ export const pages: InstitutionalPages = {
             { text: "política de privacidade do Substack", href: links.substackPrivacy },
             ".",
           ],
+        ],
+      },
+      {
+        heading: "Pesquisas",
+        blocks: [
+          "De vez em quando o site pode fazer uma pesquisa com os leitores. Ela fica num formulário de outro serviço: o botão leva ao site dele, e as respostas são dadas lá. Este site nunca vê nem guarda o que você responder. O que o serviço faz com as respostas segue a política de privacidade dele, indicada no próprio formulário.",
         ],
       },
       {
