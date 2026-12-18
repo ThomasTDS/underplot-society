@@ -12,6 +12,7 @@ export const API_URL = process.env.E2E_API_URL ?? "http://127.0.0.1:8000";
  */
 const DB_DOWN = /@db-down/;
 const PAGE_VIEWS = /page-views\.spec\.ts/;
+const SURVEY = /survey\.spec\.ts/;
 const dbDownRun = process.env.E2E_DB_DOWN === "1";
 
 /**
@@ -66,7 +67,7 @@ export default defineConfig({
           testDir: "./tests/ui",
           ...selected,
           grepInvert: exclude(DB_DOWN),
-          testIgnore: PAGE_VIEWS,
+          testIgnore: [PAGE_VIEWS, SURVEY],
           use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },
         },
         {
@@ -78,6 +79,17 @@ export default defineConfig({
           ...selected,
           grepInvert: exclude(),
           dependencies: ["chromium"],
+          use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },
+        },
+        {
+          // A survey puts its button on every page of the site, so these run alone,
+          // last: no other test sees it.
+          name: "survey",
+          testDir: "./tests/ui",
+          testMatch: SURVEY,
+          ...selected,
+          grepInvert: exclude(DB_DOWN),
+          dependencies: ["page-views"],
           use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },
         },
       ],

@@ -19,10 +19,9 @@ export class HomePage extends SitePage {
   readonly walkthroughs: Locator;
   readonly walkthroughCards: Locator;
   readonly upcomingWalkthroughs: Locator;
-  /** The skull button, and the note it opens. */
-  readonly newsletterButton: Locator;
-  readonly newsletter: Locator;
-  readonly subscribe: Locator;
+  /** The skull button, there only while a survey is on, and the note it opens. */
+  readonly surveyButton: Locator;
+  readonly surveyNote: Locator;
 
   constructor(page: Page, locale: Locale) {
     super(page, locale);
@@ -38,9 +37,8 @@ export class HomePage extends SitePage {
     this.walkthroughCards = this.walkthroughs.getByRole("list").getByRole("article");
     this.upcomingWalkthroughs = page.getByRole("region", { name: text.walkthroughs.comingSoon });
     this.allArticles = this.latest.getByRole("link", { name: text.articles.all });
-    this.newsletterButton = page.getByRole("button", { name: text.newsletter.heading });
-    this.newsletter = page.getByRole("region", { name: text.newsletter.heading });
-    this.subscribe = this.newsletter.getByRole("link", { name: text.newsletter.cta });
+    this.surveyButton = page.getByRole("button", { name: text.survey.label });
+    this.surveyNote = page.locator("#survey-note");
   }
 
   goto() {

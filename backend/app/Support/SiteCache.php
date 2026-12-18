@@ -133,6 +133,12 @@ final class SiteCache
         $this->forgetWalkthrough($translation->walkthrough, $previous);
     }
 
+    /** The survey button, in every language: a survey started, changed or ended. */
+    public function forgetSurveys(): void
+    {
+        $this->forget(...array_map(fn (Locale $locale) => "survey:{$locale->value}", Locale::cases()));
+    }
+
     /** Sends the pending tags now. Called after the response; public for tests. */
     public function flush(): void
     {

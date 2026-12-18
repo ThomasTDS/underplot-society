@@ -8,10 +8,50 @@
   display: grid;
   place-items: center;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   border: 2px solid var(--color-stamp-text);
   background: var(--color-stamp);
   cursor: pointer;
+}
+
+/* The "!" of a survey not opened yet: the walkthroughs' red, on the button's corner. */
+.mark {
+  position: absolute;
+  top: -0.625rem;
+  left: -0.625rem;
+  width: 1.625rem;
+  height: 1.625rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--color-guide-stamp-text);
+  border-radius: 50%;
+  background: var(--color-guide-stamp);
+  color: var(--color-guide-stamp-text);
+  font: 700 1rem/1 var(--font-text);
+  animation: nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  60%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  70% {
+    transform: scale(1.2) rotate(-12deg);
+  }
+  80% {
+    transform: scale(1.2) rotate(12deg);
+  }
+  90% {
+    transform: scale(1.1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation: none;
+  }
 }
 
 /* The spinosaurus skull, centered. */
@@ -42,6 +82,12 @@
   margin: 0 0 var(--space-4);
   font-size: 1.0625rem;
   line-height: 1.4;
+}
+
+/* Where the link goes, said before the reader follows it. */
+.leaves {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9375rem;
 }
 
 /* A link that looks like a button: it still goes somewhere, so it stays a link. */

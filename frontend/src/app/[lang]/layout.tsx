@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { htmlLang, isLocale, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
-import { NewsletterNote } from "@/components/Newsletter";
+import { SurveyNote } from "@/components/Survey";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { baseMetadata } from "@/seo/metadata";
@@ -57,7 +57,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <SiteFooter lang={lang} messages={messages} />
         </div>
         <Suspense fallback={null}>
-          <NewsletterNote labels={messages.newsletter} />
+          <SurveyNote lang={lang} labels={messages.survey} />
         </Suspense>
       </body>
     </html>

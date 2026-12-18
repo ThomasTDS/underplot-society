@@ -82,10 +82,13 @@
     "comingSoon": "Guias em breve"
   },
   "newsletter": {
-    "heading": "Newsletter",
-    "text": "Novos artigos no seu e-mail, pelo Substack. A inscrição é feita no site do Substack: este site nunca vê nem guarda o seu endereço de e-mail.",
-    "cta": "Assinar no Substack",
-    "footer": "Newsletter",
+    "footer": "Newsletter"
+  },
+  "survey": {
+    "label": "Pesquisa",
+    "new": "nova",
+    "cta": "Responder",
+    "note": "O formulário abre em outro site.",
     "close": "Fechar"
   },
   "upcoming": {

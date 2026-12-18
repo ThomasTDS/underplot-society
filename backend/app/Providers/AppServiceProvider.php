@@ -9,6 +9,8 @@ use App\Models\Article;
 use App\Models\ArticleTranslation;
 use App\Models\Media;
 use App\Models\MediaTranslation;
+use App\Models\Survey;
+use App\Models\SurveyTranslation;
 use App\Models\Walkthrough;
 use App\Models\WalkthroughTranslation;
 use App\Support\SiteCache;
@@ -101,6 +103,10 @@ class AppServiceProvider extends ServiceProvider
         WalkthroughTranslation::deleted(fn (WalkthroughTranslation $t) => $cache()->forgetWalkthroughTranslation($t));
         Walkthrough::saved(fn (Walkthrough $w) => $cache()->forgetWalkthrough($w));
         Walkthrough::deleting(fn (Walkthrough $w) => $cache()->forgetWalkthrough($w));
+        Survey::saved(fn () => $cache()->forgetSurveys());
+        Survey::deleted(fn () => $cache()->forgetSurveys());
+        SurveyTranslation::saved(fn () => $cache()->forgetSurveys());
+        SurveyTranslation::deleted(fn () => $cache()->forgetSurveys());
 
         foreach ([Area::class, AreaTranslation::class, Media::class, MediaTranslation::class] as $model) {
             $model::saved(fn () => $cache()->forget(SiteCache::ALL));

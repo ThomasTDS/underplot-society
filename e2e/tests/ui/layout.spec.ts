@@ -68,8 +68,9 @@ test.describe("keyboard", () => {
   test("Tab reaches every control in reading order, starting with the skip link", async ({ page, site }) => {
     await site.home("en").goto();
 
-    // Tab through the whole page, until the newsletter button.
-    const last = `button: ${en.newsletter.heading}`;
+    // Tab through the whole page, until the footer's last link (with no survey on,
+    // there is no skull button after it).
+    const last = `a: ${en.newsletter.footer}`;
     const order: string[] = [];
     while (order.length < 80 && order.at(-1) !== last) {
       await page.keyboard.press("Tab");
@@ -85,10 +86,10 @@ test.describe("keyboard", () => {
       `a: ${en.nav.walkthroughs}`,
       `a: ${en.nav.about}`,
     ]);
-    // Then the page content, the footer's links, and last the newsletter button.
+    // Then the page content, and last the footer's links.
     expect(order).toContain(`a: ${en.articles.all}`);
     expect(order).toContain(`a: ${en.walkthroughs.all}`);
-    expect(order.slice(-9, -1)).toEqual([
+    expect(order.slice(-8)).toEqual([
       `a: ${en.nav.articles}`,
       `a: ${en.nav.walkthroughs}`,
       `a: ${en.nav.about}`,

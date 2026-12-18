@@ -82,10 +82,13 @@
     "comingSoon": "Walkthroughs coming soon"
   },
   "newsletter": {
-    "heading": "Newsletter",
-    "text": "New articles in your inbox, through Substack. You subscribe on Substack's site: this site never sees or stores your email address.",
-    "cta": "Subscribe on Substack",
-    "footer": "Newsletter",
+    "footer": "Newsletter"
+  },
+  "survey": {
+    "label": "Survey",
+    "new": "new",
+    "cta": "Take the survey",
+    "note": "The form opens on another site.",
     "close": "Close"
   },
   "upcoming": {
