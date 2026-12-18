@@ -118,7 +118,7 @@
 
   /* The author's illustrations behind the pages (public/, one 1536px block repeated
      down the page; its plain parts are exactly --color-bg) */
-  --backdrop: url("/backdrop-dark.webp");
+  --backdrop: url("/backdrop-dark-2.webp");
 
   color-scheme: dark;
 }
@@ -176,7 +176,7 @@
   --color-note-button: #5426a5;
   --color-note-button-text: #f5f3f7;
 
-  --backdrop: url("/backdrop-light.webp");
+  --backdrop: url("/backdrop-light-2.webp");
 
   color-scheme: light;
 }
@@ -236,7 +236,7 @@
     --color-note-button: #5426a5;
     --color-note-button-text: #f5f3f7;
 
-    --backdrop: url("/backdrop-light.webp");
+    --backdrop: url("/backdrop-light-2.webp");
 
     color-scheme: light;
   }

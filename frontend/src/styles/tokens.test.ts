@@ -181,7 +181,7 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
 });
 
 /**
- * The illustrations behind the pages (public/backdrop-*.webp): their plain parts must
+ * The illustrations behind the pages (public/backdrop-*.webp, as tokens.css names them): their plain parts must
  * be the page colour, and the page's text must stay readable over their darkest (light
  * theme) or lightest (dark theme) pixel. axe cannot measure text over an image, so this
  * is where it is checked.
@@ -193,7 +193,12 @@ describe("the illustrated background", () => {
   const pixels = (name: string) => read.get(name) ?? read.set(name, scan(name)).get(name)!;
 
   async function scan(name: string) {
-    const { data, info } = await sharp(join(process.cwd(), "public", `backdrop-${name}.webp`)).raw().toBuffer({ resolveWithObject: true });
+    // The file each theme names in tokens.css, so a renamed image is still the one checked.
+    const selector = name === "dark" ? ":root" : ':root[data-theme="light"]';
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const body = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`))![1];
+    const file = body.match(/--backdrop:\s*url\("\/([^"]+)"\)/)![1];
+    const { data, info } = await sharp(join(process.cwd(), "public", file)).raw().toBuffer({ resolveWithObject: true });
     const counts = new Map<string, number>();
     let extreme = { hex: "", luminance: name === "dark" ? -1 : 2 };
     for (let i = 0; i < data.length; i += info.channels) {
