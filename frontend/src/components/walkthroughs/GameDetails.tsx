@@ -21,7 +21,8 @@ export function GameDetails({ game, labels }: { game: Game; labels: WalkthroughL
 
   return (
     <section className={styles.game} aria-labelledby="game-details" data-kind="walkthrough">
-      <h2 id="game-details" className={styles.gameTitle}>
+      {/* Named for screen readers; on screen the details speak for themselves. */}
+      <h2 id="game-details" className="visually-hidden">
         {labels.game}
       </h2>
       <dl className={styles.gameList}>
