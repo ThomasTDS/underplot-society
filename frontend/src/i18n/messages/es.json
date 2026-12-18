@@ -82,10 +82,13 @@
     "comingSoon": "Guías próximamente"
   },
   "newsletter": {
-    "heading": "Boletín",
-    "text": "Nuevos artículos en tu correo, a través de Substack. La suscripción se hace en el sitio de Substack: este sitio nunca ve ni guarda tu dirección de correo.",
-    "cta": "Suscribirse en Substack",
-    "footer": "Boletín",
+    "footer": "Boletín"
+  },
+  "survey": {
+    "label": "Encuesta",
+    "new": "nueva",
+    "cta": "Responder",
+    "note": "El formulario se abre en otro sitio.",
     "close": "Cerrar"
   },
   "upcoming": {

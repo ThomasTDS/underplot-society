@@ -6,6 +6,7 @@ use App\Enums\Locale;
 use App\Models\Area;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\Survey;
 use App\Models\Walkthrough;
 use App\Models\WalkthroughTranslation;
 use App\Support\SiteCache;
@@ -142,6 +143,21 @@ class SiteCacheTest extends TestCase
 
         $walkthrough->delete();
         $this->assertContains('walkthrough:pt-br:guia', $this->sendAndRecord()[0]['tags']);
+    }
+
+    public function test_a_survey_change_drops_the_survey_button_in_every_language(): void
+    {
+        $survey = Survey::factory()->create(['active' => false]);
+        $this->sendAndRecord();
+
+        $survey->update(['active' => true]);
+        $calls = $this->sendAndRecord();
+
+        $this->assertCount(1, $calls);
+        $this->assertEqualsCanonicalizing(['survey:en', 'survey:pt-br', 'survey:es'], $calls[0]['tags']);
+
+        $survey->delete();
+        $this->assertEqualsCanonicalizing(['survey:en', 'survey:pt-br', 'survey:es'], $this->sendAndRecord()[0]['tags']);
     }
 
     public function test_it_is_off_without_a_long_enough_secret(): void

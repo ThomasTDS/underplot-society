@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/config";
 import {
   getArticle,
+  getSurvey,
   getWalkthrough,
   listAreas,
   listArticles,
@@ -13,6 +14,7 @@ import {
   type Article,
   type ArticlePage,
   type Result,
+  type Survey,
   type Upcoming,
   type UpcomingWalkthrough,
   type Walkthrough,
@@ -90,6 +92,13 @@ async function cachedUpcomingWalkthroughs(locale: Locale) {
   return cachedOrThrow(await listUpcomingWalkthroughs(locale));
 }
 
+async function cachedSurvey(locale: Locale) {
+  "use cache";
+  cacheLife(UPCOMING_LIFE);
+  cacheTag(...contentTags.survey(locale));
+  return cachedOrThrow(await getSurvey(locale));
+}
+
 async function cachedAreas(locale: Locale) {
   "use cache";
   cacheLife(CONTENT_LIFE);
@@ -143,4 +152,12 @@ export async function loadUpcomingWalkthroughs(locale: Locale, now = Date.now())
   const result = await orError(() => cachedUpcomingWalkthroughs(locale));
   if (result.kind !== "ok") return result;
   return { kind: "ok", data: result.data.filter((item) => Date.parse(item.publishedAt) > now) };
+}
+
+/** The current survey; none once its end has passed, even before the cache refreshes. */
+export async function loadSurvey(locale: Locale, now = Date.now()): Promise<Result<Survey | null>> {
+  const result = await orError(() => cachedSurvey(locale));
+  if (result.kind !== "ok" || result.data === null) return result;
+  const { endsAt } = result.data;
+  return endsAt !== null && Date.parse(endsAt) <= now ? { kind: "ok", data: null } : result;
 }

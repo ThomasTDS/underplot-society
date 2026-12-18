@@ -64,7 +64,7 @@ export const pages: InstitutionalPages = {
     title: "Privacidad",
     description: "Qué datos trata este sitio, por qué y con quién, según la ley brasileña de protección de datos (LGPD).",
     draft: false,
-    updated: "2026-12-01",
+    updated: "2026-12-17",
     intro: [
       "En resumen: este sitio no pide, no recoge y no vende datos personales. No hay cuentas, formularios, comentarios, anuncios ni rastreo. Abajo está, en detalle, todo lo que ocurre cuando lo visitas.",
     ],
@@ -104,6 +104,8 @@ export const pages: InstitutionalPages = {
             list: [
               "La cookie locale: solo se guarda si eliges un idioma en el selector. Guarda únicamente el idioma (por ejemplo, es), durante un año, para abrir el sitio en él la próxima vez.",
               "Tema claro u oscuro: tu elección se guarda solo en tu navegador y nunca se envía al sitio.",
+              "Títulos ya vistos: el navegador anota las páginas cuyo título ya apareció escribiéndose, para no repetir el efecto. Se queda solo en tu navegador y nunca se envía al sitio.",
+              "Encuesta ya abierta: cuando hay una encuesta activa, el navegador anota si ya abriste su aviso, para quitar el signo de exclamación del botón. Se queda solo en tu navegador y nunca se envía al sitio.",
             ],
           },
           "No hay ninguna otra cookie: ni de métricas, ni de publicidad, ni de redes sociales.",
@@ -129,6 +131,12 @@ export const pages: InstitutionalPages = {
             { text: "política de privacidad de Substack", href: links.substackPrivacy },
             ".",
           ],
+        ],
+      },
+      {
+        heading: "Encuestas",
+        blocks: [
+          "De vez en cuando el sitio puede hacer una encuesta a sus lectores. Es un formulario de otro servicio: el botón lleva a su sitio, y se responde allí. Este sitio nunca ve ni guarda tus respuestas. Lo que ese servicio hace con ellas sigue su propia política de privacidad, indicada en el formulario.",
         ],
       },
       {

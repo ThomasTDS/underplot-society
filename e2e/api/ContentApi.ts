@@ -9,6 +9,7 @@ export const UPCOMING = "/v1/{locale}/upcoming";
 export const WALKTHROUGHS = "/v1/{locale}/walkthroughs";
 export const WALKTHROUGH = "/v1/{locale}/walkthroughs/{slug}";
 export const UPCOMING_WALKTHROUGHS = "/v1/{locale}/upcoming/walkthroughs";
+export const SURVEY = "/v1/{locale}/survey";
 export const HEALTH = "/health";
 
 /** Client for the public content API (/api/v1). */
@@ -41,6 +42,10 @@ export class ContentApi {
 
   upcomingWalkthroughs(locale: Locale | string): Promise<APIResponse> {
     return this.get(`/api/v1/${locale}/upcoming/walkthroughs`);
+  }
+
+  survey(locale: Locale | string): Promise<APIResponse> {
+    return this.get(`/api/v1/${locale}/survey`);
   }
 
   private get(path: string, query: Record<string, string | number> = {}, headers: Record<string, string> = {}) {

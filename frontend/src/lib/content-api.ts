@@ -92,6 +92,18 @@ export type WalkthroughPage = {
   total: number;
 };
 
+/** A survey readers are invited to answer, on an outside service. */
+export type Survey = {
+  /** Changes with every new survey: tells which one a reader has already opened. */
+  id: number;
+  title: string;
+  text: string;
+  /** The form, always https. */
+  url: string;
+  /** When the site stops showing it, or null. */
+  endsAt: string | null;
+};
+
 export type Result<T> = { kind: "ok"; data: T } | { kind: "not-found" } | { kind: "error" };
 
 type FetchFn = (input: URL, init: RequestInit) => Promise<Response>;
@@ -151,6 +163,21 @@ export async function listUpcomingWalkthroughs(locale: Locale, options?: Content
   return request(`/api/v1/${locale}/upcoming/walkthroughs`, (body) => list(data(body), parseUpcomingWalkthrough), options, []);
 }
 
+/** The current survey in a language; null when there is none. */
+export async function getSurvey(locale: Locale, options?: ContentOptions): Promise<Result<Survey | null>> {
+  return request(
+    `/api/v1/${locale}/survey`,
+    (body) => {
+      if (!isObj(body) || !("data" in body)) return null;
+      if (body.data === null) return { survey: null };
+      const survey = parseSurvey(body.data);
+      return survey ? { survey } : null;
+    },
+    options,
+    [],
+  ).then((result) => (result.kind === "ok" ? { kind: "ok", data: result.data.survey } : result));
+}
+
 async function request<T>(
   path: string,
   parse: (body: unknown) => T | null,
@@ -206,6 +233,24 @@ function list<T>(value: unknown, parse: (item: unknown) => T | null): T[] | null
   if (!Array.isArray(value)) return null;
   const items = value.map(parse);
   return items.every((item) => item !== null) ? (items as T[]) : null;
+}
+
+function parseSurvey(value: unknown): Survey | null {
+  if (!isObj(value)) return null;
+  const { id, title, text, url, ends_at: endsAt } = value;
+  if (typeof id !== "number" || !Number.isInteger(id) || id < 1) return null;
+  const [t, x, u] = [str(title), str(text), str(url)];
+  if (!t || !x || !u) return null;
+  // Only an https address becomes a link, whatever the API says.
+  let parsed: URL;
+  try {
+    parsed = new URL(u);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:") return null;
+  if (endsAt !== null && (typeof endsAt !== "string" || Number.isNaN(Date.parse(endsAt)))) return null;
+  return { id, title: t, text: x, url: parsed.href, endsAt: endsAt ?? null };
 }
 
 function parseArea(value: unknown): Area | null {

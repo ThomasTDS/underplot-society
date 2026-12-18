@@ -100,11 +100,10 @@ test("the focus indicator is visible on every control of the home page (2.4.7)",
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
       const style = getComputedStyle(el);
-      return { html: el.outerHTML.slice(0, 60), last: el.hasAttribute("popovertarget"), outline: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2 };
+      return { html: el.outerHTML.slice(0, 60), outline: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2 };
     });
     if (!focused) break;
     expect(focused.outline, focused.html).toBe(true);
-    if (focused.last) break; // the newsletter button is the last stop
   }
 });
 

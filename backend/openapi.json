@@ -386,6 +386,73 @@
                 }
             }
         },
+        "/v1/{locale}/survey": {
+            "get": {
+                "operationId": "v1.survey",
+                "tags": [
+                    "Survey"
+                ],
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "description": "The locale ID",
+                        "schema": {
+                            "$ref": "#/components/schemas/Locale"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/SurveyResource"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests from this visitor; retry after the number of seconds in Retry-After.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
         "/v1/{locale}/walkthroughs": {
             "get": {
                 "operationId": "v1.walkthroughs.index",
@@ -890,6 +957,45 @@
                     "es"
                 ],
                 "title": "Locale"
+            },
+            "SurveyResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "Changes with every new survey: the site uses it to know which one a reader has already opened."
+                    },
+                    "locale": {
+                        "$ref": "#/components/schemas/Locale"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "The form, on an outside service (https)."
+                    },
+                    "ends_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "When the site stops showing it; null if it has no end."
+                    }
+                },
+                "required": [
+                    "id",
+                    "locale",
+                    "title",
+                    "text",
+                    "url",
+                    "ends_at"
+                ],
+                "title": "SurveyResource"
             },
             "UpcomingArticleResource": {
                 "type": "object",
