@@ -4,13 +4,14 @@ import type { Messages } from "@/i18n/dictionaries";
 import type { WalkthroughSummary } from "@/lib/content-api";
 import { ArticleNumber, CoverImage } from "@/components/articles/ArticleCard";
 import articleStyles from "@/components/articles/articles.module.css";
+import { shortPlatform } from "@/lib/platforms";
 import styles from "./walkthroughs.module.css";
 
 export type WalkthroughLabels = Messages["walkthroughs"] & { numberSign: string };
 
 /**
  * A walkthrough in a list: the same sheet as an article's card, on its own paper,
- * with the platform where an article has its area, and the genres at the foot. The
+ * with the platform and the genres where an article has its area. The
  * "New" stamp is red and on the other corner, so the two are told apart at a glance.
  */
 export function WalkthroughCard({
@@ -37,7 +38,7 @@ export function WalkthroughCard({
       </Heading>
       <p className={articleStyles.cardSummary}>{walkthrough.summary}</p>
       <p className={articleStyles.cardFoot}>
-        <Genres genres={walkthrough.genres} labels={labels} />
+        <span />
         <span className={articleStyles.read} aria-hidden="true">
           {labels.read}
         </span>
@@ -47,37 +48,42 @@ export function WalkthroughCard({
   );
 }
 
-/** Number and platform, as an article's card has number and area. */
+/**
+ * Number, platform (short: "SNES", the full name on hover and for screen readers)
+ * and genres, one to a cell: "Nº 002 | SNES | Ação | Plataforma".
+ */
 export function WalkthroughStrip({
   walkthrough,
   labels,
   className,
 }: {
-  walkthrough: Pick<WalkthroughSummary, "number" | "platform">;
+  walkthrough: Pick<WalkthroughSummary, "number" | "platform" | "genres">;
   labels: WalkthroughLabels;
   className: string;
 }) {
+  const short = walkthrough.platform ? shortPlatform(walkthrough.platform) : null;
   return (
     <p className={className}>
       {walkthrough.number !== null && <ArticleNumber number={walkthrough.number} labels={labels} />}
       {walkthrough.platform && (
         <span>
           <span className="visually-hidden">{labels.platform}: </span>
-          {walkthrough.platform}
+          {short === walkthrough.platform ? (
+            short
+          ) : (
+            <abbr title={walkthrough.platform} aria-label={walkthrough.platform}>
+              {short}
+            </abbr>
+          )}
         </span>
       )}
+      {walkthrough.genres.map((genre, i) => (
+        <span key={genre}>
+          {i === 0 && <span className="visually-hidden">{labels.genres}: </span>}
+          {genre}
+        </span>
+      ))}
     </p>
-  );
-}
-
-/** "RPG · Adventure"; nothing when there are none. */
-export function Genres({ genres, labels }: { genres: string[]; labels: WalkthroughLabels }) {
-  if (genres.length === 0) return <span />;
-  return (
-    <span className={styles.genres}>
-      <span className="visually-hidden">{labels.genres}: </span>
-      {genres.join(" · ")}
-    </span>
   );
 }
 

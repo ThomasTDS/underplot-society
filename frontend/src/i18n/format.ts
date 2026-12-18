@@ -13,15 +13,46 @@ export function formatDate(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: "long", timeZone }).format(date);
 }
 
-/** A release moment, in Brasília time: "18 de dezembro de 2026 às 18:30". */
-export function formatDateTime(iso: string, locale: Locale): string {
+/** Where the site is run from: releases are set in its time. */
+export const SITE_TIME_ZONE = "America/Sao_Paulo";
+
+/**
+ * A release moment, short and in numbers, in a given time zone (Brasília's unless
+ * told otherwise): "19/12/2026 às 8h" (pt-br), "19/12/2026 a las 8:00" (es),
+ * "12/19/2026 at 8 AM" (en, the American order). Minutes only when not on the hour
+ * (except in Spanish, which always writes them).
+ */
+export function formatRelease(iso: string, locale: Locale, timeZone: string = SITE_TIME_ZONE): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(htmlLang[locale], {
-    dateStyle: "long",
-    timeStyle: "short",
-    timeZone: "America/Sao_Paulo",
-  }).format(date);
+  let parts: Record<string, string>;
+  try {
+    parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "numeric",
+        minute: "2-digit",
+        hourCycle: "h23",
+      })
+        .formatToParts(date)
+        .map((p) => [p.type, p.value]),
+    );
+  } catch {
+    return "";
+  }
+  const { day, month, year, minute } = parts;
+  const hour = Number(parts.hour);
+  const onTheHour = minute === "00";
+
+  if (locale === "en") {
+    const h12 = hour % 12 === 0 ? 12 : hour % 12;
+    return `${month}/${day}/${year} at ${h12}${onTheHour ? "" : `:${minute}`} ${hour < 12 ? "AM" : "PM"}`;
+  }
+  if (locale === "es") return `${day}/${month}/${year} a las ${hour}:${minute}`;
+  return `${day}/${month}/${year} às ${hour}h${onTheHour ? "" : minute}`;
 }
 
 /** Fills "{name}" placeholders in a message. */

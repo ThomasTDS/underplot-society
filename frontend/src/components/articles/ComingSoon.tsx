@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
-import { formatDateTime } from "@/i18n/format";
+import { ReleaseTime } from "@/components/ReleaseTime";
 import type { Upcoming } from "@/lib/content-api";
 import { ArticleNumber, CoverImage } from "./ArticleCard";
 import { UpcomingRotator } from "./UpcomingRotator";
@@ -70,10 +70,7 @@ function UpcomingCard({
       <h3 className={styles.upcomingTitle}>{item.title}</h3>
       <p className={styles.upcomingSummary}>{item.summary}</p>
       <p className={styles.upcomingFoot}>
-        {labels.release}:{" "}
-        <time dateTime={item.publishedAt}>
-          {formatDateTime(item.publishedAt, lang)} ({labels.timeZone})
-        </time>
+        {labels.release}: <ReleaseTime iso={item.publishedAt} lang={lang} labels={labels} />
       </p>
     </article>
   );
