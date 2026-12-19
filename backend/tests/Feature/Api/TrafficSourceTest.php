@@ -2,11 +2,17 @@
 
 namespace Tests\Feature\Api;
 
+use App\Filament\Widgets\TrafficCampaigns;
+use App\Filament\Widgets\TrafficCountries;
+use App\Filament\Widgets\TrafficReferrers;
 use App\Models\PageView;
 use App\Models\TrafficSource;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
@@ -119,6 +125,36 @@ class TrafficSourceTest extends TestCase
             ->postJson(self::URL, ['path' => '/en', 'arrival' => ['referrer' => 'https://a.com']], ['CF-Connecting-IP' => '203.0.113.9'])
             ->assertNotFound();
         $this->assertSame(0, TrafficSource::query()->count());
+    }
+
+    public function test_the_dashboard_lists_the_sources_today_and_over_7_and_30_days(): void
+    {
+        Carbon::setTestNow('2026-12-20 12:00:00');
+        DB::table('traffic_sources')->insert([
+            ['day' => '2026-12-20', 'kind' => 'referrer', 'value' => 'linkedin.com', 'count' => 2],
+            ['day' => '2026-12-16', 'kind' => 'referrer', 'value' => 'linkedin.com', 'count' => 3],
+            ['day' => '2026-12-01', 'kind' => 'referrer', 'value' => 'linkedin.com', 'count' => 4],
+            ['day' => '2026-12-19', 'kind' => 'referrer', 'value' => 'direct', 'count' => 20],
+            ['day' => '2026-10-01', 'kind' => 'referrer', 'value' => 'old.example', 'count' => 99],
+            ['day' => '2026-12-20', 'kind' => 'utm', 'value' => 'youtube', 'count' => 1],
+            ['day' => '2026-12-20', 'kind' => 'country', 'value' => 'BR', 'count' => 5],
+            ['day' => '2026-12-20', 'kind' => 'referrer', 'value' => '<b>x</b>.example', 'count' => 1],
+        ]);
+
+        $this->assertSame([
+            'direct' => ['value' => 'direct', 'today' => 0, 'week' => 20, 'month' => 20],
+            'linkedin.com' => ['value' => 'linkedin.com', 'today' => 2, 'week' => 5, 'month' => 9],
+            '<b>x</b>.example' => ['value' => '<b>x</b>.example', 'today' => 1, 'week' => 1, 'month' => 1],
+        ], TrafficReferrers::rows('referrer'));
+
+        $this->actingAs(User::factory()->withTwoFactor()->create())->get('/admin')->assertOk();
+        Livewire::test(TrafficReferrers::class)
+            ->assertSeeInOrder(['Traffic sources: sites', 'direct', '20', 'linkedin.com', '2', '5', '9'])
+            // Shown as text, never as markup.
+            ->assertSeeHtml('&lt;b&gt;x&lt;/b&gt;.example')
+            ->assertDontSeeHtml('<b>x</b>');
+        Livewire::test(TrafficCampaigns::class)->assertSee(['Traffic sources: campaigns (utm_source)', 'youtube']);
+        Livewire::test(TrafficCountries::class)->assertSee(['Traffic sources: countries', 'BR']);
     }
 
     /**

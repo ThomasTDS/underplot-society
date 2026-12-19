@@ -58,22 +58,33 @@ class TrafficSource extends Model
     }
 
     /**
-     * The most common values of one kind since a day (inclusive), most first.
+     * The most common values of one kind over the last 30 days, most first, with
+     * their totals today and over the last 7 and 30 days (Brazil's calendar).
      *
-     * @return list<array{value: string, count: int}>
+     * @return list<array{value: string, today: int, week: int, month: int}>
      */
-    public static function top(string $kind, string $since, int $limit = 10): array
+    public static function top(string $kind, int $limit = 10): array
     {
+        $today = now('America/Sao_Paulo')->startOfDay();
+
         return array_values(self::query()
             ->where('kind', $kind)
-            ->where('day', '>=', $since)
-            ->selectRaw('value, sum(count) as total')
+            ->where('day', '>=', $today->copy()->subDays(29)->toDateString())
+            ->selectRaw(
+                'value, sum(case when day >= ? then count else 0 end) as today, sum(case when day >= ? then count else 0 end) as week, sum(count) as month',
+                [$today->toDateString(), $today->copy()->subDays(6)->toDateString()],
+            )
             ->groupBy('value')
-            ->orderByDesc('total')
+            ->orderByDesc('month')
             ->orderBy('value')
             ->limit($limit)
             ->get()
-            ->map(fn (self $row) => ['value' => $row->value, 'count' => (int) $row->getAttribute('total')])
+            ->map(fn (self $row) => [
+                'value' => $row->value,
+                'today' => (int) $row->getAttribute('today'),
+                'week' => (int) $row->getAttribute('week'),
+                'month' => (int) $row->getAttribute('month'),
+            ])
             ->all());
     }
 }
