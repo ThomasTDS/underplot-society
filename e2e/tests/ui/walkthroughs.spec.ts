@@ -26,6 +26,7 @@ for (const locale of locales) {
         const home = site.home(locale);
         await home.goto();
         await expect(home.header.nav.getByRole("link")).toHaveText([
+          text.nav.home,
           text.nav.articles,
           text.nav.walkthroughs,
           text.nav.about,

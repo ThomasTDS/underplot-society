@@ -27,6 +27,7 @@ describe("SiteHeader", () => {
     const nav = screen.getByRole("navigation", { name: messages.nav.label });
     const links = within(nav).getAllByRole("link");
     expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("aria-current")])).toEqual([
+      [messages.nav.home, `/${locale}`, "page"],
       [messages.nav.articles, `/${locale}/articles`, null],
       [messages.nav.walkthroughs, `/${locale}/walkthroughs`, null],
       [messages.nav.about, `/${locale}/about`, null],
@@ -39,6 +40,7 @@ describe("SiteHeader", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(within(nav).getByRole("link", { name: "Articles" }).getAttribute("aria-current")).toBe("true");
     expect(within(nav).getByRole("link", { name: "About" }).hasAttribute("aria-current")).toBe(false);
+    expect(within(nav).getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false);
   });
 
   it("offers the same page in every language, each name in its own language", () => {

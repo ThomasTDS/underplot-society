@@ -25,6 +25,7 @@
   "backToTop": "Volver arriba",
   "nav": {
     "label": "Principal",
+    "home": "Inicio",
     "articles": "Artículos",
     "walkthroughs": "Guías",
     "about": "Acerca de"
