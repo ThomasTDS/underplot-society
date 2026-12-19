@@ -126,6 +126,7 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 | T-23 | I | Errors reveal stack traces, versions or paths | Debug mode only in local; generic error bodies; server headers stripped | `SEC-2` |
 | T-24 | D | Expensive requests (huge pages, deep pagination) | Page size capped; queries do not grow with the page; statement timeout; rate limit | `API-3`, `API-6` |
 | T-25 | S, I | Forged page views, or reading them | Internal endpoint: secret, refused through Cloudflare whatever the proxy settings (fails closed), not in the public documentation | `PRIV-2`, `SEC-3` |
+| T-25a | T, I | Junk or hostile values in an arrival's source (referrer, utm_source, country), or a source that singles out a reader | Sent only by the site's server through the internal endpoint; unknown fields and oversized values refused (422, no body); normalized on the server to a host name, a listed campaign or a two-letter country; daily totals per kind, never crossed with each other or with a page; the country header comes from Cloudflare, the only way in (no open HTTP port); shown in the panel as text | `PRIV-2a` |
 | T-26 | T, I | A browser on another site uses the API with the reader's credentials, or writes to it | CORS allows only GET and HEAD on the public API, without credentials; internal endpoints and the panel answer no cross-origin request | `SEC-5` |
 
 ### Admin panel
