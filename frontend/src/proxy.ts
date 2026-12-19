@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { resolveLocale } from "@/i18n/detect";
+import { UTM_HEADER } from "@/lib/page-views";
 import { siteConfigFrom } from "@/seo/config";
 
 /**
@@ -26,7 +27,14 @@ export async function proxy(request: NextRequest) {
       if (notFound) return notFound;
     }
 
-    const response = NextResponse.next();
+    // The page view counter reads the link's campaign (utm_source) from this header:
+    // the page itself only sees its path. Whatever a client sent in it is dropped.
+    const forwarded = new Headers(request.headers);
+    forwarded.delete(UTM_HEADER);
+    const utm = request.nextUrl.searchParams.get("utm_source");
+    if (utm) forwarded.set(UTM_HEADER, utm.slice(0, 100));
+
+    const response = NextResponse.next({ request: { headers: forwarded } });
     // Outside production, also keep pages out of search engines by header, which
     // works even for a crawler that ignores robots.txt or reads no HTML.
     if (!siteConfigFrom(process.env).indexable) {
