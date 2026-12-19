@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { htmlLang, isLocale, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
+import { BackToTop } from "@/components/BackToTop";
 import { SurveyNote } from "@/components/Survey";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -56,6 +57,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </main>
           <SiteFooter lang={lang} messages={messages} />
         </div>
+        <BackToTop label={messages.backToTop} />
         <Suspense fallback={null}>
           <SurveyNote lang={lang} labels={messages.survey} />
         </Suspense>

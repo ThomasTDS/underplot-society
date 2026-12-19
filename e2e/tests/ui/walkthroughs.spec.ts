@@ -1,6 +1,7 @@
 import { canReachBackend, tinker } from "../../support/backend";
 import { walkthroughSamples } from "../../support/content";
 import { expect, test } from "../../support/fixtures";
+import { ribbonWordFits } from "../../support/ribbon";
 import { locales, messages } from "../../support/locales";
 import { testSlug } from "../../support/test-data";
 
@@ -192,6 +193,37 @@ test.describe("walkthroughs a test creates", () => {
       expect(await box.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     });
 
+    test("a button goes back to the top in one quick scroll, once a screen down", async ({ page, site }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      const guide = site.walkthrough("en");
+      await guide.goto(`${slug}-en`);
+      const button = page.getByRole("button", { name: en.backToTop });
+      await expect(button).toBeHidden();
+
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await expect(button).toBeVisible();
+      const box = (await button.boundingBox())!;
+      expect(box.x).toBeLessThan(40); // bottom left
+
+      const started = Date.now();
+      await button.click();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      expect(Date.now() - started).toBeLessThan(2_000);
+      await expect(button).toBeHidden();
+
+      // The keyboard starts again from the top: the skip link comes first.
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: en.skipLink })).toBeFocused();
+    });
+
+    test("with less motion, the button jumps straight to the top", async ({ page, site }) => {
+      const guide = site.walkthrough("en");
+      await guide.goto(`${slug}-en`);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await page.getByRole("button", { name: en.backToTop }).click();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    });
+
     test("on a phone the contents are a bar that opens, and closes after a choice", async ({
       site,
     }) => {
@@ -258,7 +290,7 @@ test.describe("walkthroughs a test creates", () => {
       await expect(card.getByRole("link")).toHaveCount(0);
       await expect(card).toContainText("Test console");
       await expect(
-        card.getByText(en.upcoming.label, { exact: true }),
+        card.locator("[data-ribbon-word]").locator(".."),
       ).toHaveCSS("background-color", RED);
       await expect(home.walkthroughCards.filter({ hasText: slug })).toHaveCount(
         0,
@@ -266,5 +298,18 @@ test.describe("walkthroughs a test creates", () => {
       // The articles' own card is a different one.
       await expect(home.upcoming.getByText(title)).toHaveCount(0);
     });
+
+    for (const locale of locales) {
+      test(`the band's word shows whole, at any width (${locale})`, async ({ page, site }) => {
+        const home = site.home(locale);
+        for (const width of [1440, 1100, 900, 390]) {
+          await page.setViewportSize({ width, height: 900 });
+          await home.goto();
+          const card = home.upcomingWalkthroughs;
+          await expect(card.getByRole("heading", { name: title })).toBeVisible();
+          expect(await ribbonWordFits(card), `${width}px`).toBe(true);
+        }
+      });
+    }
   });
 });

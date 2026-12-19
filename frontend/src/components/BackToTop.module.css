@@ -1,0 +1,26 @@
+/* Bottom left, across from the survey's skull: the site's purple, with a light edge
+   that shows on the dark page (contrast checked in tokens.test.ts). */
+.button {
+  position: fixed;
+  z-index: 5;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--color-header-border);
+  box-shadow: var(--shadow-card);
+  background: var(--color-header);
+  color: var(--color-header-text);
+  cursor: pointer;
+}
+
+.button[hidden] {
+  display: none;
+}
+
+.button:hover {
+  background: var(--color-header-hover);
+}

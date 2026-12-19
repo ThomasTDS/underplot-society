@@ -2,6 +2,7 @@ import { API_URL } from "../../playwright.config";
 import { canReachBackend, tinker } from "../../support/backend";
 import { locales } from "../../support/locales";
 import { expect, test } from "../../support/fixtures";
+import { ribbonWordFits } from "../../support/ribbon";
 import { testSlug } from "../../support/test-data";
 
 /**
@@ -64,6 +65,18 @@ test.describe("coming soon", () => {
     await card.getByRole("button", { name: home.text.upcoming.next }).click();
     await expect(card.getByText("1 of 2")).toBeVisible();
   });
+
+  for (const locale of locales) {
+    test(`the band's word shows whole, at any width (${locale})`, async ({ page, site }) => {
+      const home = site.home(locale);
+      for (const width of [1440, 1100, 900, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await home.goto();
+        await expect(home.upcoming.getByRole("heading", { name: titles[1] })).toBeVisible();
+        expect(await ribbonWordFits(home.upcoming), `${width}px`).toBe(true);
+      }
+    });
+  }
 
   test("the API gives their title and summary, never their slug or their text", async ({ request }) => {
     for (const locale of locales) {

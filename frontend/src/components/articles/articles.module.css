@@ -737,12 +737,16 @@
   filter: grayscale(0.45);
 }
 
-/* Long enough for "Próximamente" and "Coming soon", not only "Em breve". */
+/*
+ * A band across the corner, its middle 4.5rem from each edge: about 12rem of it
+ * shows, room for "Próximamente" and "Coming soon", not only "Em breve"
+ * (tests/ui/coming-soon.spec.ts checks that the word fits in every language).
+ */
 .ribbon {
   position: absolute;
-  top: 2rem;
+  top: 3.5rem;
   left: -3.5rem;
-  width: 15rem;
+  width: 16rem;
   padding: 0.375rem 0;
   transform: rotate(-45deg);
   box-shadow: var(--shadow-card);
@@ -754,6 +758,11 @@
   letter-spacing: 0.06em;
   text-align: center;
   text-transform: uppercase;
+}
+
+/* Measured by the tests: the word's own box, inside the band. */
+.ribbon > span {
+  display: inline-block;
 }
 
 .upcomingStrip {
