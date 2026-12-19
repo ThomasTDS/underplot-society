@@ -35,7 +35,7 @@ export function WalkthroughComingSoon({
             <div className={articleStyles.upcomingCoverBox}>
               <CoverImage cover={item.cover} className={articleStyles.upcomingCover} />
               <span className={`${articleStyles.ribbon} ${styles.ribbon}`} aria-hidden="true">
-                {upcomingLabels.label}
+                <span data-ribbon-word>{upcomingLabels.label}</span>
               </span>
             </div>
             <WalkthroughStrip walkthrough={item} labels={labels} className={`${articleStyles.strip} ${articleStyles.upcomingStrip}`} />

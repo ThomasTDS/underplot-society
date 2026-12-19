@@ -55,7 +55,7 @@ function UpcomingCard({
         {/* Nothing else here shows the art, so it keeps its alternative text. */}
         <CoverImage cover={item.cover} className={styles.upcomingCover} />
         <span className={styles.ribbon} aria-hidden="true">
-          {labels.label}
+          <span data-ribbon-word>{labels.label}</span>
         </span>
       </div>
       <p className={`${styles.strip} ${styles.upcomingStrip}`}>

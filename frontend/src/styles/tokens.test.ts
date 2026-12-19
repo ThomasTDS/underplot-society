@@ -171,6 +171,14 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     expect(edge).toBeGreaterThanOrEqual(NON_TEXT);
   });
 
+  it("the back-to-top button stands out from the page by its fill or its edge (3:1)", () => {
+    const edge = Math.max(
+      contrast(theme["color-header"], theme["color-bg"]),
+      contrast(theme["color-header-border"], theme["color-bg"]),
+    );
+    expect(edge).toBeGreaterThanOrEqual(NON_TEXT);
+  });
+
   it("button text on the button reaches 4.5:1", () => {
     expect(contrast(theme["color-button-text"], theme["color-button"])).toBeGreaterThanOrEqual(TEXT);
   });
