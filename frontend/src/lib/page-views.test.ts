@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { countablePath, isPerson, recordPageView } from "./page-views";
+import { arrivalFrom, countablePath, isPerson, recordPageView, UTM_HEADER } from "./page-views";
 
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const SECRET = "a-shared-secret-of-at-least-32-characters";
@@ -61,7 +61,7 @@ describe("isPerson", () => {
 describe("recordPageView", () => {
   it("posts only the page to the API's internal endpoint, with the shared secret", async () => {
     const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }));
-    await recordPageView("/es/about", { baseUrl: "http://backend:8000", secret: SECRET, fetchFn });
+    await recordPageView("/es/about", null, { baseUrl: "http://backend:8000", secret: SECRET, fetchFn });
 
     expect(fetchFn).toHaveBeenCalledOnce();
     const [url, init] = fetchFn.mock.calls[0];
@@ -71,16 +71,57 @@ describe("recordPageView", () => {
     expect(JSON.parse(String(init?.body))).toEqual({ path: "/es/about" });
   });
 
+  it("posts an arrival's source with the page", async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }));
+    const arrival = { referrer: "https://www.linkedin.com", utm: "linkedin", country: "BR" };
+    await recordPageView("/pt-br", arrival, { baseUrl: "http://backend:8000", secret: SECRET, fetchFn });
+
+    expect(JSON.parse(String(fetchFn.mock.calls[0][1]?.body))).toEqual({ path: "/pt-br", arrival });
+  });
+
   it("is off without the API address or a strong secret", async () => {
     const fetchFn = vi.fn<typeof fetch>();
-    await recordPageView("/en", { baseUrl: undefined, secret: SECRET, fetchFn });
-    await recordPageView("/en", { baseUrl: "http://backend:8000", secret: undefined, fetchFn });
-    await recordPageView("/en", { baseUrl: "http://backend:8000", secret: "short", fetchFn });
+    await recordPageView("/en", null, { baseUrl: undefined, secret: SECRET, fetchFn });
+    await recordPageView("/en", null, { baseUrl: "http://backend:8000", secret: undefined, fetchFn });
+    await recordPageView("/en", null, { baseUrl: "http://backend:8000", secret: "short", fetchFn });
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
   it("never throws when the API is down", async () => {
     const fetchFn = vi.fn<typeof fetch>().mockRejectedValue(new TypeError("fetch failed"));
-    await expect(recordPageView("/en", { baseUrl: "http://backend:8000", secret: SECRET, fetchFn })).resolves.toBeUndefined();
+    await expect(recordPageView("/en", null, { baseUrl: "http://backend:8000", secret: SECRET, fetchFn })).resolves.toBeUndefined();
+  });
+});
+
+describe("arrivalFrom", () => {
+  const site = { host: "underplotsociety.com.br" };
+
+  it("a click inside the site is not an arrival", () => {
+    expect(arrivalFrom(headers({ ...site, referer: "https://underplotsociety.com.br/pt-br/articles" }))).toBeNull();
+    // Behind a proxy that rewrites Host, the forwarded host is the site's.
+    expect(
+      arrivalFrom(headers({ host: "frontend:3000", "x-forwarded-host": "underplotsociety.com.br", referer: "https://underplotsociety.com.br/" })),
+    ).toBeNull();
+  });
+
+  it("a link elsewhere sends only that site's origin, the campaign and the country", () => {
+    expect(
+      arrivalFrom(
+        headers({
+          ...site,
+          referer: "https://www.linkedin.com/feed/update/urn:li:activity:1?trk=x#c",
+          [UTM_HEADER]: "linkedin",
+          "cf-ipcountry": "BR",
+        }),
+      ),
+    ).toEqual({ referrer: "https://www.linkedin.com", utm: "linkedin", country: "BR" });
+  });
+
+  it("a typed address or a bookmark is an arrival with no referrer", () => {
+    expect(arrivalFrom(headers(site))).toEqual({ referrer: null, utm: null, country: null });
+  });
+
+  it.each(["not a url", "javascript:alert(1)", "ftp://example.org/"])("an unusable referrer (%s) counts as direct", (referer) => {
+    expect(arrivalFrom(headers({ ...site, referer }))?.referrer).toBeNull();
   });
 });

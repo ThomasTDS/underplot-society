@@ -7,7 +7,18 @@
  * Counted: a page a person opens, by a full load or a click inside the site.
  * Not counted: prefetches (they never render the page's request-time part), bots and
  * crawlers, and anything that is not one of the site's pages.
+ *
+ * An arrival (a view whose referring page is not on this site: a link elsewhere, a
+ * typed address, a bookmark) also sends where it came from: the referring site's
+ * address without path or query, the link's utm_source and the country Cloudflare
+ * saw. A click inside the site sends the site's own page as referrer, so it is not
+ * an arrival and sends nothing. The API normalizes all three and keeps daily totals.
  */
+
+/** Set by the proxy from the page address's utm_source (src/proxy.ts). */
+export const UTM_HEADER = "x-underplot-utm-source";
+
+export type Arrival = { referrer: string | null; utm: string | null; country: string | null };
 
 /** The same list of pages the API accepts (PageView::PATH in the backend). */
 const PAGE = /^\/(en|pt-br|es)(?:\/(?:(?:articles|walkthroughs)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?|about|privacy|accessibility))?$/;
@@ -31,6 +42,27 @@ export function isPerson(headers: Headers): boolean {
   return !purpose.includes("prefetch") && !purpose.includes("prerender");
 }
 
+/**
+ * Where a view came from, or null when it came from this site (a click inside it).
+ * The referrer is cut to its origin ("https://www.linkedin.com"): the rest of the
+ * address is never sent.
+ */
+export function arrivalFrom(headers: Headers): Arrival | null {
+  const referer = headers.get("referer");
+  let referrer: string | null = null;
+  if (referer) {
+    try {
+      const url = new URL(referer);
+      const host = headers.get("x-forwarded-host") ?? headers.get("host");
+      if (host && url.host === host) return null;
+      if (url.protocol === "http:" || url.protocol === "https:") referrer = url.origin;
+    } catch {
+      // Not an address: counted as direct.
+    }
+  }
+  return { referrer, utm: headers.get(UTM_HEADER), country: headers.get("cf-ipcountry") };
+}
+
 type Options = { baseUrl?: string; secret?: string; fetchFn?: typeof fetch };
 
 /**
@@ -39,6 +71,7 @@ type Options = { baseUrl?: string; secret?: string; fetchFn?: typeof fetch };
  */
 export async function recordPageView(
   path: string,
+  arrival: Arrival | null = null,
   { baseUrl = process.env.API_BASE_URL, secret = process.env.REVALIDATE_SECRET, fetchFn = fetch }: Options = {},
 ): Promise<void> {
   if (!baseUrl || !secret || secret.length < 32) return;
@@ -46,7 +79,7 @@ export async function recordPageView(
     await fetchFn(new URL("/api/internal/page-views", baseUrl), {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ path }),
+      body: JSON.stringify(arrival ? { path, arrival } : { path }),
       cache: "no-store",
       signal: AbortSignal.timeout(2000),
     });

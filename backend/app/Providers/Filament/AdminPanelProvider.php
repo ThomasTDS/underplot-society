@@ -5,6 +5,9 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\Login;
 use App\Filament\Widgets\PageViewsOverview;
 use App\Filament\Widgets\TopPages;
+use App\Filament\Widgets\TrafficCampaigns;
+use App\Filament\Widgets\TrafficCountries;
+use App\Filament\Widgets\TrafficReferrers;
 use App\Http\Middleware\PruneExpiredCache;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -71,6 +74,9 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 PageViewsOverview::class,
                 TopPages::class,
+                TrafficReferrers::class,
+                TrafficCampaigns::class,
+                TrafficCountries::class,
             ])
             ->middleware([
                 EncryptCookies::class,

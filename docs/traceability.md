@@ -98,6 +98,7 @@ The [threat model](security/threat-model.md) uses these IDs as the proof of each
 |---|---|---|
 | PRIV-1 | Pages load nothing from other hosts and set no cookie, except the language choice (LANG-5). | E2E: `ui/privacy.spec.ts`, `ui/security-headers.spec.ts` ("the policy allows nothing from other hosts") |
 | PRIV-2 | Page views are counted without cookies or personal data: the page and the day, on Brazil's calendar. Only people are counted: no bots or prefetches, and no missing pages. | E2E: `ui/page-views.spec.ts`. Frontend: `lib/page-views.test.ts`. Backend: `Feature/Api/PageViewTest.php` |
+| PRIV-2a | Where arrivals from outside the site come from is counted as daily totals per kind, never crossed with each other or with a page: the referring site's host name ("direct" without one), the link's utm_source from a fixed list ("other" otherwise) and the country Cloudflare reports ("unknown" otherwise). Clicks inside the site are not arrivals. Nothing is stored in the browser, and no address, full URL or user agent is kept. | E2E: `ui/page-views.spec.ts`. Frontend: `lib/page-views.test.ts`, `proxy.test.ts`. Backend: `Unit/TrafficSourceTest.php`, `Feature/Api/TrafficSourceTest.php` |
 | PRIV-3 | The rate limit never stores the visitor's address or a plain hash of it, and its counters are deleted when they expire. | Backend: `Feature/Api/RateLimitPrivacyTest.php` |
 
 ## Security

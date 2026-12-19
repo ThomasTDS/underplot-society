@@ -3,6 +3,7 @@ import { getRedirectUrl, unstable_doesMiddlewareMatch } from "next/experimental/
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../next.config";
+import { UTM_HEADER } from "./lib/page-views";
 import { config, proxy } from "./proxy";
 
 const ORIGIN = "http://site.test";
@@ -175,3 +176,24 @@ describe("proxy matcher", () => {
     },
   );
 });
+
+describe("proxy and the page view counter", () => {
+  /** A request header the proxy passes on to the page, as Next.js carries it. */
+  const passed = (response: Response, name: string) => response.headers.get(`x-middleware-request-${name}`);
+
+  it("passes the link's campaign on to the page", async () => {
+    const response = await proxy(request("/pt-br?utm_source=linkedin&utm_medium=social"));
+    expect(passed(response, UTM_HEADER)).toBe("linkedin");
+  });
+
+  it("drops a campaign header a client sent itself", async () => {
+    const response = await proxy(request("/pt-br", { [UTM_HEADER]: "forged" }));
+    expect(passed(response, UTM_HEADER)).toBeNull();
+  });
+
+  it("keeps the campaign when sending the reader to their language", async () => {
+    const response = await proxy(request("/?utm_source=youtube", { "accept-language": "es" }));
+    expect(getRedirectUrl(response)).toBe(`${ORIGIN}/es?utm_source=youtube`);
+  });
+});
+
