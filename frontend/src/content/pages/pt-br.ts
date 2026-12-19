@@ -128,6 +128,7 @@ export const pages: InstitutionalPages = {
         heading: "Métricas de audiência",
         blocks: [
           "Para saber quais textos são lidos, o servidor do site conta quantas vezes cada página é aberta por dia. Só esse total é guardado: nenhum endereço IP, cookie, identificador do navegador ou dado sobre quem leu. Robôs não entram na conta, e nenhum script de métricas roda no seu navegador.",
+          "Quando alguém chega ao site vindo de fora, o servidor também soma, por dia, três informações separadas: o domínio do site de onde a pessoa veio (por exemplo, linkedin.com, ou \"direto\" quando não há nenhum), a campanha indicada no link (o parâmetro utm_source, só para uma lista fixa de canais) e o país, informado pela Cloudflare. Essas contagens não são cruzadas entre si nem com a página visitada. O endereço completo de origem, o endereço IP e a identificação do navegador não são guardados, e nada disso fica salvo no seu navegador. Cliques dentro do próprio site não entram nessa conta.",
         ],
       },
       {
