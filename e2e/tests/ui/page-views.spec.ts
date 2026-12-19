@@ -22,6 +22,15 @@ function views(path: string): number {
   );
 }
 
+/** Today's total of one source (referrer, utm or country), read from the database. */
+function arrivals(kind: string, value: string): number {
+  return Number(
+    tinker(
+      `echo (int) App\\Models\\TrafficSource::where('kind', '${kind}')->where('value', '${value}')->where('day', now('America/Sao_Paulo')->toDateString())->value('count');`,
+    ),
+  );
+}
+
 /** Counting happens after the response: wait until the total moves (or not). */
 async function settle(page: Page) {
   await page.waitForLoadState("networkidle");
@@ -90,6 +99,52 @@ test.describe("page views", () => {
       await page.goto(`/en/articles/${MISSING_ARTICLE}`);
       await settle(page);
       expect(views(`/en/articles/${MISSING_ARTICLE}`)).toBe(0);
+    });
+  });
+
+  test.describe("where visits come from", () => {
+    test.use({ userAgent: CHROME, extraHTTPHeaders: { "CF-IPCountry": "PT" } });
+    // A site of its own for each run, so its total starts at zero.
+    const elsewhere = `e2e-${Date.now()}.example.org`;
+
+    test("an arrival counts its site, campaign and country; clicks inside the site do not", async ({ page, site }) => {
+      const campaign = arrivals("utm", "bluesky");
+      const country = arrivals("country", "PT");
+
+      await page.goto("/es?utm_source=Bluesky", { referer: `https://www.${elsewhere}/post/1?secret=1` });
+      await settle(page);
+      expect(arrivals("referrer", elsewhere)).toBe(1);
+      expect(arrivals("utm", "bluesky")).toBe(campaign + 1);
+      expect(arrivals("country", "PT")).toBe(country + 1);
+      expect(arrivals("referrer", `www.${elsewhere}`), "stored without www").toBe(0);
+
+      // A click inside the site: the page is counted, its source is not.
+      const before = views("/es/articles");
+      await site.home("es").header.navLink("articles").click();
+      await expect(page).toHaveURL(/\/es\/articles$/);
+      await settle(page);
+      expect(views("/es/articles")).toBe(before + 1);
+      expect(arrivals("referrer", elsewhere)).toBe(1);
+      expect(arrivals("utm", "bluesky")).toBe(campaign + 1);
+      expect(arrivals("country", "PT")).toBe(country + 1);
+
+      // Nothing about it is kept in the browser.
+      expect(await page.evaluate(() => document.cookie)).toBe("");
+      const stored = await page.evaluate(() =>
+        JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]),
+      );
+      for (const trace of [elsewhere, "bluesky", "Bluesky", "utm", "referrer", "PT"]) {
+        expect(stored, `browser storage mentions ${trace}`).not.toContain(trace);
+      }
+    });
+
+    test("a bot arriving from elsewhere is not counted", async ({ request }) => {
+      const bot = `bot-${elsewhere}`;
+      await request.get("/en/privacy", {
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)", Accept: "text/html", Referer: `https://${bot}/` },
+      });
+      await new Promise((r) => setTimeout(r, 500));
+      expect(arrivals("referrer", bot)).toBe(0);
     });
   });
 
