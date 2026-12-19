@@ -77,11 +77,12 @@ test.describe("keyboard", () => {
       order.push(await focused(page));
     }
 
-    expect(order.slice(0, 7)).toEqual([
+    expect(order.slice(0, 8)).toEqual([
       `a: ${en.skipLink}`,
       "a: Underplot Society",
       `summary: EN ${localeNames.en}`,
       `button: ${en.theme.legend}: ${en.theme.system}`,
+      `a: ${en.nav.home}`,
       `a: ${en.nav.articles}`,
       `a: ${en.nav.walkthroughs}`,
       `a: ${en.nav.about}`,

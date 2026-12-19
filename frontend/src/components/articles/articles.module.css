@@ -113,7 +113,8 @@
 }
 
 /* "SNES": the full name shows on hover, without the browser's dotted line. */
-.strip abbr {
+.strip abbr,
+.tag abbr {
   text-decoration: none;
 }
 
