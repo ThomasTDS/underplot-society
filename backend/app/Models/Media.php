@@ -22,9 +22,10 @@ use Illuminate\Support\Facades\Storage;
  * @property int $size_bytes
  * @property int|null $width
  * @property int|null $height
+ * @property string|null $credit Who made or owns the image, in every language
  */
 #[Table('media')]
-#[Fillable(['disk', 'path', 'mime_type', 'size_bytes', 'width', 'height'])]
+#[Fillable(['disk', 'path', 'mime_type', 'size_bytes', 'width', 'height', 'credit'])]
 class Media extends Model
 {
     /** @use HasFactory<MediaFactory> */

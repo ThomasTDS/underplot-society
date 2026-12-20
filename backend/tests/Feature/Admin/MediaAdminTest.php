@@ -43,6 +43,24 @@ class MediaAdminTest extends TestCase
         $this->assertSame('Um corvo', $media->translations()->where('locale', 'pt-br')->value('alt_text'));
     }
 
+    public function test_the_credit_is_optional_and_edited(): void
+    {
+        Livewire::test(CreateMedia::class)
+            ->fillForm(['file' => UploadedFile::fake()->image('cover.png'), 'alt' => self::ALT, 'credit' => ' Art: Sample Studio '])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $media = Media::sole();
+        $this->assertSame('Art: Sample Studio', $media->credit);
+
+        Livewire::test(EditMedia::class, ['record' => $media->getRouteKey()])
+            ->assertSchemaStateSet(['credit' => 'Art: Sample Studio'])
+            ->fillForm(['credit' => ''])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertNull($media->fresh()?->credit);
+    }
+
     public function test_a_disguised_file_is_refused(): void
     {
         $script = UploadedFile::fake()->createWithContent('cover.jpg', '<?php system($_GET["c"]); ?>');

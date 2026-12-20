@@ -5,6 +5,8 @@ namespace App\Support;
 use App\Enums\Locale;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\Review;
+use App\Models\ReviewTranslation;
 use App\Models\Walkthrough;
 use App\Models\WalkthroughTranslation;
 use Illuminate\Support\Facades\Http;
@@ -133,6 +135,42 @@ final class SiteCache
         $this->forgetWalkthrough($translation->walkthrough, $previous);
     }
 
+    /**
+     * Everything a review appears in: its page in every language (also under the
+     * slugs it had before this change) and the review lists.
+     *
+     * @param  list<array{Locale, string}>  $previousSlugs
+     */
+    public function forgetReview(Review $review, array $previousSlugs = []): void
+    {
+        $tags = [];
+        foreach (Locale::cases() as $locale) {
+            $tags[] = "reviews:{$locale->value}";
+        }
+
+        foreach ($review->translations()->get(['locale', 'slug']) as $translation) {
+            $tags[] = $this->reviewTag($translation->locale, $translation->slug);
+        }
+        foreach ($previousSlugs as [$locale, $slug]) {
+            $tags[] = $this->reviewTag($locale, $slug);
+        }
+
+        $this->forget(...$tags);
+    }
+
+    public function forgetReviewTranslation(ReviewTranslation $translation): void
+    {
+        $previous = [];
+        $oldSlug = $translation->getOriginal('slug');
+        $oldLocale = $translation->getOriginal('locale');
+        if (is_string($oldSlug) && $oldLocale instanceof Locale) {
+            $previous[] = [$oldLocale, $oldSlug];
+        }
+        $previous[] = [$translation->locale, $translation->slug];
+
+        $this->forgetReview($translation->review, $previous);
+    }
+
     /** The survey button, in every language: a survey started, changed or ended. */
     public function forgetSurveys(): void
     {
@@ -165,6 +203,11 @@ final class SiteCache
     private function walkthroughTag(Locale $locale, string $slug): string
     {
         return "walkthrough:{$locale->value}:{$slug}";
+    }
+
+    private function reviewTag(Locale $locale, string $slug): string
+    {
+        return "review:{$locale->value}:{$slug}";
     }
 
     private function articleTag(Locale $locale, string $slug): string

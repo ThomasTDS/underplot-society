@@ -3,9 +3,12 @@
 namespace Database\Seeders;
 
 use App\Enums\Locale;
+use App\Enums\ReviewCategory;
 use App\Models\Area;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\Review;
+use App\Models\ReviewTranslation;
 use App\Models\Walkthrough;
 use App\Models\WalkthroughTranslation;
 use Carbon\CarbonInterface;
@@ -14,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Sample articles and a sample walkthrough for staging and the end-to-end tests, in
+ * Sample articles, a sample walkthrough and two sample reviews (a video game and a
+ * card game; no tabletop RPG, so its filter stays hidden) for staging and the end-to-end tests, in
  * all three languages.
  * Every title starts with "Sample", so they are easy to find and delete before
  * launch. Safe to run again: existing samples are left alone.
@@ -42,6 +46,7 @@ class SampleContentSeeder extends Seeder
             }
 
             $this->walkthrough(now()->subDays(5));
+            $this->reviews(now()->subDays(4));
         });
     }
 
@@ -132,6 +137,52 @@ class SampleContentSeeder extends Seeder
             $walkthrough->translations()->create(['locale' => $locale] + $text);
         }
         $walkthrough->publish($publishedAt);
+    }
+
+    /**
+     * A review of each kind. The video game one has a full release date and no
+     * developer; the card game one only a release year: the page must show the date as
+     * entered and leave the empty entry out.
+     */
+    private function reviews(CarbonInterface $publishedAt): void
+    {
+        $samples = [
+            [ReviewCategory::Videogames, ['game' => 'Sample Quest', 'platform' => 'Mega Drive', 'release' => '1994-03-12', 'publisher' => 'Sample Publisher'], ['genre' => ['en' => 'Action RPG', 'pt-br' => 'RPG de ação', 'es' => 'RPG de acción']], [
+                'en' => ['sample-a-video-game-review', 'Sample: a video game review'],
+                'pt-br' => ['exemplo-uma-review-de-videogame', 'Exemplo: uma review de videogame'],
+                'es' => ['ejemplo-una-resena-de-videojuego', 'Ejemplo: una reseña de videojuego'],
+            ]],
+            [ReviewCategory::CardGames, ['game' => 'Sample Card Game', 'release' => '2022', 'developer' => 'Sample Studio', 'publisher' => 'Sample House'], ['product' => ['en' => 'Starter box', 'pt-br' => 'Caixa de estreia', 'es' => 'Caja de inicio'], 'format' => ['en' => 'Two players', 'pt-br' => 'Dois jogadores', 'es' => 'Dos jugadores']], [
+                'en' => ['sample-a-card-game-review', 'Sample: a card game review'],
+                'pt-br' => ['exemplo-uma-review-de-cardgame', 'Exemplo: uma review de cardgame'],
+                'es' => ['ejemplo-una-resena-de-cardgame', 'Ejemplo: una reseña de cardgame'],
+            ]],
+        ];
+        $texts = [
+            'en' => ['A sample review, to check the card, the list and the page.', 'Sample review text.', 'A sample verdict in one sentence.'],
+            'pt-br' => ['Uma review de exemplo, para conferir o card, a lista e a página.', 'Texto de review de exemplo.', 'Um veredito de exemplo em uma frase.'],
+            'es' => ['Una reseña de ejemplo, para revisar la tarjeta, la lista y la página.', 'Texto de reseña de ejemplo.', 'Un veredicto de ejemplo en una frase.'],
+        ];
+
+        foreach ($samples as $i => [$category, $facts, $translated, $titles]) {
+            if (ReviewTranslation::where('locale', Locale::En)->where('slug', $titles['en'][0])->exists()) {
+                continue;
+            }
+
+            $review = Review::create(['category' => $category] + $facts);
+            foreach ($titles as $locale => [$slug, $title]) {
+                [$summary, $text, $verdict] = $texts[$locale];
+                $review->translations()->create([
+                    'locale' => $locale,
+                    'slug' => $slug,
+                    'title' => $title,
+                    'summary' => $summary,
+                    'verdict' => $verdict,
+                    'body' => "{$text}\n\n{$text}",
+                ] + array_map(fn (array $byLocale) => $byLocale[$locale], $translated));
+            }
+            $review->publish($publishedAt->copy()->addHours($i));
+        }
     }
 
     private function slug(string $name): string

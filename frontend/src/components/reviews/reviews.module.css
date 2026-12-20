@@ -1,0 +1,103 @@
+/* Reviews: what differs from the articles (articles.module.css has the cards, lists
+   and article page these build on). Doubled classes outrank the articles' rules
+   whatever order the two stylesheets load in. */
+
+.intro {
+  max-width: 38rem;
+  margin: calc(-1 * var(--space-4)) 0 var(--space-8);
+  color: var(--color-text-muted);
+}
+
+.filters {
+  margin-bottom: 2.5rem;
+}
+
+.filterLink.filterLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.filterCount {
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The card's middle: three lines of the fact sheet, then the verdict. */
+.cardBody {
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+  margin-bottom: 1.125rem;
+}
+
+.cardFacts {
+  margin: 0;
+}
+
+.cardFacts > div:last-child {
+  border-bottom: 1px solid var(--color-card-line);
+}
+
+.verdict {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-stamp);
+  background: var(--color-review-verdict);
+  font-family: var(--font-display);
+  font-style: italic;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* The "coming soon" card fills its cell, as tall as the cards beside it. */
+.upcoming {
+  grid-row: 1 / -1;
+}
+
+.upcoming .cardFacts {
+  margin-bottom: 0.875rem;
+}
+
+.upcoming .cardFacts > div {
+  border-color: var(--color-upcoming-border);
+}
+
+/* Sky blue stamps, black letters; the edge is black, or white in the dark theme. */
+.stamp.stamp {
+  border-color: var(--color-review-stamp-border);
+  background: var(--color-review-stamp);
+  color: var(--color-review-stamp-text);
+}
+
+.ribbon.ribbon {
+  border-block: 2px solid var(--color-review-stamp-border);
+  background: var(--color-review-stamp);
+  color: var(--color-review-stamp-text);
+}
+
+/* Review page: one column. The full fact sheet (the article's sheet, not beside the
+   text) under the opening, the verdict after the text. */
+.sheet.sheet {
+  position: static;
+  max-width: 42.5rem;
+  margin: 0 auto 2.5rem;
+}
+
+.pageVerdict {
+  max-width: 42.5rem;
+  margin: 2.5rem auto 0;
+  background: none;
+  font-size: 1.375rem;
+}
+
+.credit {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.upcoming .cardFacts dt {
+  color: var(--color-upcoming-muted);
+}

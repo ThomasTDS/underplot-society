@@ -19,6 +19,13 @@ export const walkthroughSamples = {
   es: { slug: "ejemplo-una-primera-guia", title: "Ejemplo: una primera guía" },
 } as const satisfies Record<Locale, unknown>;
 
+/** SampleContentSeeder: a video game review and a card game review in every language; no RPG one. */
+export const reviewSamples = {
+  en: { videogames: ["sample-a-video-game-review", "Sample: a video game review"], "card-games": ["sample-a-card-game-review", "Sample: a card game review"] },
+  "pt-br": { videogames: ["exemplo-uma-review-de-videogame", "Exemplo: uma review de videogame"], "card-games": ["exemplo-uma-review-de-cardgame", "Exemplo: uma review de cardgame"] },
+  es: { videogames: ["ejemplo-una-resena-de-videojuego", "Ejemplo: una reseña de videojuego"], "card-games": ["ejemplo-una-resena-de-cardgame", "Ejemplo: una reseña de cardgame"] },
+} as const satisfies Record<Locale, Record<"videogames" | "card-games", readonly [string, string]>>;
+
 /** XssProbeSeeder: an article made of script attempts, the same slug in every language. */
 export const XSS_PROBE = "xss-probe";
 
@@ -44,6 +51,9 @@ export function mainPages(options: { fallback?: boolean } = {}) {
     { name: `article not found (${locale})`, path: `/${locale}/articles/${MISSING_ARTICLE}` },
     { name: `walkthrough list (${locale})`, path: `/${locale}/walkthroughs` },
     { name: `walkthrough (${locale})`, path: `/${locale}/walkthroughs/${walkthroughSamples[locale].slug}` },
+    { name: `reviews (${locale})`, path: `/${locale}/reviews` },
+    { name: `review list (${locale})`, path: `/${locale}/reviews/videogames` },
+    { name: `review (${locale})`, path: `/${locale}/reviews/card-games/${reviewSamples[locale]["card-games"][0]}` },
     ...institutionalKeys.map((key) => ({ name: `${key} (${locale})`, path: `/${locale}/${key}` })),
   ]);
 }

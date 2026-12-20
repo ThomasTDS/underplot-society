@@ -1,0 +1,177 @@
+import { BASE_URL } from "../../playwright.config";
+import { canReachBackend, tinker } from "../../support/backend";
+import { reviewSamples } from "../../support/content";
+import { expect, test } from "../../support/fixtures";
+import { locales, messages } from "../../support/locales";
+import { testSlug } from "../../support/test-data";
+
+/**
+ * The reviews section (on in the local stack, REVIEWS_ENABLED). Needs the sample
+ * reviews (SampleContentSeeder): one video game review and one card game review in
+ * every language, and no tabletop RPG review, so that kind has no filter.
+ */
+
+const ORIGIN = new URL(BASE_URL).origin;
+const abs = (path: string) => `${ORIGIN}${path}`;
+const RELEASE = { en: "03/12/1994", "pt-br": "12/03/1994", es: "12/03/1994" } as const;
+
+for (const locale of locales) {
+  const text = messages[locale];
+  const labels = text.reviews.labels;
+  const samples = reviewSamples[locale];
+
+  test.describe(`reviews (${locale})`, () => {
+    test("the menu and the footer lead to the reviews", { tag: "@smoke" }, async ({ page }) => {
+      await page.goto(`/${locale}`);
+      const footer = page.getByRole("contentinfo");
+      await expect(footer.getByRole("link", { name: text.nav.reviews })).toHaveAttribute("href", `/${locale}/reviews`);
+
+      const nav = page.getByRole("navigation", { name: text.nav.label });
+      await nav.getByRole("link", { name: text.nav.reviews }).click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/reviews$`));
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(text.reviews.heading);
+      await expect(page.getByText(text.reviews.intro)).toBeVisible();
+      await expect(nav.getByRole("link", { name: text.nav.reviews })).toHaveAttribute("aria-current", "page");
+    });
+
+    test("filters by kind, each with its count, only for kinds with reviews", async ({ page }) => {
+      await page.goto(`/${locale}/reviews`);
+      const filters = page.getByRole("navigation", { name: text.reviews.filters }).getByRole("link");
+      await expect(filters).toHaveText([
+        `${text.reviews.all} 2`,
+        `${text.reviews.categories.videogames} 1`,
+        `${text.reviews.categories["card-games"]} 1`,
+      ]);
+      await expect(filters.first()).toHaveAttribute("aria-current", "page");
+      const main = page.getByRole("main");
+      await expect(main.getByRole("article")).toHaveCount(2);
+
+      await filters.nth(2).click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/reviews/card-games$`));
+      await expect(filters.nth(2)).toHaveAttribute("aria-current", "page");
+      await expect(filters.first()).not.toHaveAttribute("aria-current");
+      await expect(main.getByRole("article")).toHaveCount(1);
+      await expect(main.getByRole("heading", { name: samples["card-games"][1] })).toBeVisible();
+    });
+
+    test("a kind with nothing out says so, and is kept out of search engines", async ({ page, site }) => {
+      await page.goto(`/${locale}/reviews/tabletop-rpg`);
+      await expect(page.getByText(text.reviews.empty)).toBeVisible();
+      await expect(page.getByRole("main").getByRole("article")).toHaveCount(0);
+      await expect(site.head.meta("robots")).toHaveAttribute("content", /noindex/);
+    });
+
+    test("a card shows three lines of the fact sheet and the verdict", async ({ page }) => {
+      await page.goto(`/${locale}/reviews`);
+      const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: samples.videogames[1] }) });
+      await expect(card.locator("dt")).toHaveText([labels.game, labels.platform, labels.release]);
+      await expect(card.locator("dd")).toHaveText(["Sample Quest", "Mega Drive", RELEASE[locale]]);
+      await expect(card.getByText(text.reviews.read)).toBeVisible();
+    });
+
+    test("a review shows its full fact sheet without empty entries, and lives under its kind only", async ({ page }) => {
+      const [slug, title] = samples["card-games"];
+      await page.goto(`/${locale}/reviews/card-games/${slug}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+
+      // A year stays a year.
+      const sheet = page.getByRole("region", { name: text.reviews.facts });
+      await expect(sheet.locator("dt")).toHaveText([labels.game, labels.product, labels.format, labels.release, labels.developer, labels.publishingHouse]);
+      await expect(sheet.locator("dd").nth(3)).toHaveText("2022");
+
+      await page.goto(`/${locale}/reviews/videogames/${samples.videogames[0]}`);
+      // No developer: no line for it. A full date in the language's order.
+      const video = page.getByRole("region", { name: text.reviews.facts });
+      await expect(video.locator("dt")).toHaveText([labels.game, labels.platform, labels.genre, labels.release, labels.publisher]);
+      await expect(video.locator("dd").nth(3)).toHaveText(RELEASE[locale]);
+
+      const response = await page.goto(`/${locale}/reviews/videogames/${slug}`);
+      expect(response?.status()).toBe(404);
+    });
+
+    test("the list, the filters and a review have their canonical and translations", async ({ page, site }) => {
+      await page.goto(`/${locale}/reviews/card-games`);
+      await expect(site.head.canonical).toHaveAttribute("href", abs(`/${locale}/reviews/card-games`));
+      expect(await site.head.hreflangs()).toEqual({
+        en: abs("/en/reviews/card-games"),
+        "pt-BR": abs("/pt-br/reviews/card-games"),
+        es: abs("/es/reviews/card-games"),
+        "x-default": abs("/reviews/card-games"),
+      });
+      await expect(site.head.meta("description")).toHaveAttribute("content", text.reviews.description);
+
+      await page.goto(`/${locale}/reviews/videogames/${samples.videogames[0]}`);
+      await expect(site.head.canonical).toHaveAttribute("href", abs(`/${locale}/reviews/videogames/${samples.videogames[0]}`));
+      expect(await site.head.hreflangs()).toEqual({
+        en: abs(`/en/reviews/videogames/${reviewSamples.en.videogames[0]}`),
+        "pt-BR": abs(`/pt-br/reviews/videogames/${reviewSamples["pt-br"].videogames[0]}`),
+        es: abs(`/es/reviews/videogames/${reviewSamples.es.videogames[0]}`),
+        "x-default": abs(`/en/reviews/videogames/${reviewSamples.en.videogames[0]}`),
+      });
+    });
+  });
+}
+
+test("the filters are reached and followed with the keyboard", async ({ page }) => {
+  const text = messages.en;
+  await page.goto("/en/reviews");
+  const filters = page.getByRole("navigation", { name: text.reviews.filters }).getByRole("link");
+  await filters.first().focus();
+  await page.keyboard.press("Tab");
+  await expect(filters.nth(1)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(filters.nth(2)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/en\/reviews\/card-games$/);
+});
+
+test("the sitemap lists the reviews, and the kinds with something out", async ({ request }) => {
+  const xml = await (await request.get("/sitemap/en.xml")).text();
+  for (const path of ["/en/reviews", "/en/reviews/videogames", "/en/reviews/card-games", `/en/reviews/card-games/${reviewSamples.en["card-games"][0]}`]) {
+    expect(xml).toContain(`<loc>${abs(path)}</loc>`);
+  }
+  expect(xml).not.toContain(`<loc>${abs("/en/reviews/tabletop-rpg")}</loc>`);
+});
+
+test.describe("a scheduled review", () => {
+  test.skip(!canReachBackend, "needs the local Docker stack");
+  test.describe.configure({ mode: "serial" });
+
+  const slug = testSlug("review-soon");
+  const title = `Soon review ${slug}`;
+  let id = "";
+
+  test.beforeAll(() => {
+    id = tinker(
+      [
+        "$r = App\\Models\\Review::create(['category' => 'tabletop-rpg', 'game' => 'Soon Game', 'release' => '2025']);",
+        `foreach (['en','pt-br','es'] as $l) { $r->translations()->create(['locale' => $l, 'slug' => '${slug}', 'title' => '${title}', 'summary' => 'Teaser ${slug}.', 'verdict' => 'Secret verdict ${slug}.', 'body' => 'Secret body ${slug}.', 'status' => 'published', 'published_at' => now()->addDay()]); }`,
+        "echo $r->id;",
+      ].join(" "),
+    );
+  });
+
+  test.afterAll(() => {
+    if (id) tinker(`App\\Models\\Review::find(${id})?->delete();`);
+  });
+
+  test("closes every filter's grid, with no date and nothing to open, and shows its kind's filter", async ({ page }) => {
+    const text = messages.en;
+    const filters = page.getByRole("navigation", { name: text.reviews.filters }).getByRole("link");
+    await expect(async () => {
+      await page.goto("/en/reviews/videogames");
+      await expect(page.getByRole("heading", { name: title })).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+
+    const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: title }) });
+    await expect(card.getByRole("link")).toHaveCount(0);
+    await expect(card.locator("time")).toHaveCount(0);
+    await expect(card.getByText(`Teaser ${slug}.`)).toBeVisible();
+    await expect(card.getByText(/Secret/)).toHaveCount(0);
+    await expect(card.locator("dd")).toHaveText(["Soon Game", "2025"]);
+
+    // Scheduled is enough for its kind's filter, which counts nothing out yet.
+    await expect(filters.nth(3)).toHaveAttribute("href", "/en/reviews/tabletop-rpg");
+    await expect(filters.nth(3)).toHaveText(`${text.reviews.categories["tabletop-rpg"]} 0`);
+  });
+});

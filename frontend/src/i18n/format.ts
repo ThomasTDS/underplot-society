@@ -59,3 +59,15 @@ export function formatRelease(iso: string, locale: Locale, timeZone: string = SI
 export function fill(message: string, values: Record<string, string | number>): string {
   return message.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
 }
+
+/**
+ * A review's release, exactly as precise as entered: a year stays a year ("1998"), a
+ * full date is written with numbers in the language's order ("12/03/1994" in Portuguese
+ * and Spanish, "03/12/1994" in English).
+ */
+export function formatReleaseEntry(release: string, locale: Locale): string {
+  if (!DATE_ONLY.test(release)) return release;
+  const date = new Date(release);
+  if (Number.isNaN(date.getTime())) return release;
+  return new Intl.DateTimeFormat(htmlLang[locale], { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(date);
+}

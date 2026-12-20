@@ -79,6 +79,12 @@
   /* Walkthroughs' stamps: red, black text */
   --color-guide-stamp: #ff5f4f;
   --color-guide-stamp-text: #111116;
+  /* Reviews' stamps: sky blue, black text; the edge follows the theme */
+  --color-review-stamp: #8fd3f4;
+  --color-review-stamp-text: #111116;
+  --color-review-stamp-border: #ffffff;
+  /* The verdict's band inside a card: a shade darker than the card */
+  --color-review-verdict: rgb(0 0 0 / 0.14);
   --color-note: #f5f3f7;
   --color-note-text: #111116;
   --color-note-button: #5426a5;
@@ -171,6 +177,11 @@
   /* Walkthroughs' stamps: red, black text */
   --color-guide-stamp: #ff5f4f;
   --color-guide-stamp-text: #111116;
+  /* Reviews' stamps: sky blue, black text; the edge follows the theme */
+  --color-review-stamp: #8fd3f4;
+  --color-review-stamp-text: #111116;
+  --color-review-stamp-border: #111116;
+  --color-review-verdict: rgb(84 38 165 / 0.08);
   --color-note: #f5f3f7;
   --color-note-text: #111116;
   --color-note-button: #5426a5;
@@ -231,6 +242,11 @@
     /* Walkthroughs' stamps: red, black text */
     --color-guide-stamp: #ff5f4f;
     --color-guide-stamp-text: #111116;
+    /* Reviews' stamps: sky blue, black text; the edge follows the theme */
+    --color-review-stamp: #8fd3f4;
+    --color-review-stamp-text: #111116;
+    --color-review-stamp-border: #111116;
+    --color-review-verdict: rgb(84 38 165 / 0.08);
     --color-note: #f5f3f7;
     --color-note-text: #111116;
     --color-note-button: #5426a5;

@@ -105,6 +105,7 @@ for (const [name, theme] of Object.entries(themes)) describe(`${name} theme`, ()
     ["color-stamp", "color-header-hover", NON_TEXT],
     ["color-stamp-text", "color-stamp", TEXT],
     ["color-guide-stamp-text", "color-guide-stamp", TEXT],
+    ["color-review-stamp-text", "color-review-stamp", TEXT],
     ["color-note-text", "color-note", TEXT],
     ["color-note-button", "color-note", NON_TEXT],
     ["color-note-button-text", "color-note-button", TEXT],

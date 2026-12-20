@@ -28,6 +28,7 @@
     "home": "Inicio",
     "articles": "Artículos",
     "walkthroughs": "Guías",
+    "reviews": "Reseñas",
     "about": "Acerca de"
   },
   "language": {
@@ -82,6 +83,44 @@
     "carouselPrevious": "Guías anteriores",
     "carouselNext": "Próximas guías",
     "comingSoon": "Guías próximamente"
+  },
+  "reviews": {
+    "heading": "Reseñas",
+    "intro": "Videojuegos, juegos de cartas y RPG de mesa, jugados y leídos con calma. Cada reseña trae la ficha de lo analizado y un veredicto en una frase.",
+    "description": "Reseñas de videojuegos, cardgames y RPG de mesa, cada una con la ficha de lo analizado y un veredicto en una frase.",
+    "filters": "Filtrar por tipo",
+    "all": "Todas",
+    "categories": {
+      "videogames": "Videojuegos",
+      "card-games": "Cardgame",
+      "tabletop-rpg": "RPG de mesa"
+    },
+    "empty": "Todavía no hay reseñas aquí.",
+    "unavailable": "Las reseñas no están disponibles ahora. Inténtalo de nuevo en unos minutos.",
+    "notInLanguage": "Esta reseña no está disponible en español. Aquí están las demás reseñas.",
+    "read": "Leer la reseña",
+    "new": "Nueva",
+    "more": "Más reseñas",
+    "number": "Reseña número",
+    "kind": "Tipo",
+    "facts": "Ficha",
+    "verdict": "Veredicto",
+    "latest": "Últimas reseñas",
+    "allLink": "Todas las reseñas",
+    "comingSoon": "Reseña próximamente",
+    "carouselPrevious": "Reseñas anteriores",
+    "carouselNext": "Próximas reseñas",
+    "labels": {
+      "game": "Juego",
+      "platform": "Plataforma",
+      "genre": "Género",
+      "release": "Lanzamiento",
+      "developer": "Desarrolladora",
+      "publisher": "Publisher",
+      "publishingHouse": "Editorial",
+      "product": "Producto",
+      "format": "Formato"
+    }
   },
   "newsletter": {
     "footer": "Boletín"

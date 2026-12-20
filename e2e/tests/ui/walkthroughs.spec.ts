@@ -20,7 +20,7 @@ for (const locale of locales) {
 
   test.describe(`walkthroughs (${locale})`, () => {
     test(
-      "the menu has them between articles and about, and lists them as cards",
+      "the menu has them between articles and reviews, and lists them as cards",
       { tag: "@smoke" },
       async ({ site }) => {
         const home = site.home(locale);
@@ -29,6 +29,7 @@ for (const locale of locales) {
           text.nav.home,
           text.nav.articles,
           text.nav.walkthroughs,
+          text.nav.reviews,
           text.nav.about,
         ]);
 

@@ -4,16 +4,23 @@ import type { Locale } from "@/i18n/config";
 import {
   getArticle,
   getSurvey,
+  getReview,
+  getUpcomingReview,
   getWalkthrough,
   listAreas,
   listArticles,
   listUpcoming,
+  listReviews,
   listUpcomingWalkthroughs,
   listWalkthroughs,
   type Area,
   type Article,
   type ArticlePage,
   type Result,
+  type Review,
+  type ReviewCategory,
+  type ReviewPage,
+  type UpcomingReview,
   type Survey,
   type Upcoming,
   type UpcomingWalkthrough,
@@ -92,6 +99,27 @@ async function cachedUpcomingWalkthroughs(locale: Locale) {
   return cachedOrThrow(await listUpcomingWalkthroughs(locale));
 }
 
+async function cachedReviews(locale: Locale, category: ReviewCategory | undefined, page: number, perPage: number | undefined) {
+  "use cache";
+  cacheLife(CONTENT_LIFE);
+  cacheTag(...contentTags.reviews(locale));
+  return cachedOrThrow(await listReviews(locale, { category, page, perPage }));
+}
+
+async function cachedReview(locale: Locale, slug: string) {
+  "use cache";
+  cacheLife(CONTENT_LIFE);
+  cacheTag(...contentTags.review(locale, slug));
+  return cachedOrThrow(await getReview(locale, slug));
+}
+
+async function cachedUpcomingReview(locale: Locale) {
+  "use cache";
+  cacheLife(UPCOMING_LIFE);
+  cacheTag(...contentTags.reviews(locale));
+  return cachedOrThrow(await getUpcomingReview(locale));
+}
+
 async function cachedSurvey(locale: Locale) {
   "use cache";
   cacheLife(UPCOMING_LIFE);
@@ -145,6 +173,22 @@ export function loadWalkthroughs(locale: Locale, query: { page?: number; perPage
 
 export function loadWalkthrough(locale: Locale, slug: string): Promise<Result<Walkthrough>> {
   return orError(() => cachedWalkthrough(locale, slug));
+}
+
+export function loadReviews(
+  locale: Locale,
+  query: { category?: ReviewCategory; page?: number; perPage?: number } = {},
+): Promise<Result<ReviewPage>> {
+  return orError(() => cachedReviews(locale, query.category, query.page ?? 1, query.perPage));
+}
+
+export function loadReview(locale: Locale, slug: string): Promise<Result<Review>> {
+  return orError(() => cachedReview(locale, slug));
+}
+
+/** The next scheduled review, of any kind, or null. */
+export function loadUpcomingReview(locale: Locale): Promise<Result<UpcomingReview | null>> {
+  return orError(() => cachedUpcomingReview(locale));
 }
 
 /** The next scheduled walkthroughs; as loadUpcoming, never one whose time has come. */

@@ -5,8 +5,10 @@ use App\Http\Controllers\Api\AreaController;
 use App\Http\Controllers\Api\ArticleController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\PageViewController;
+use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SurveyController;
 use App\Http\Controllers\Api\WalkthroughController;
+use App\Http\Middleware\EnsureReviewsEnabled;
 use App\Http\Middleware\PruneExpiredCache;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +42,15 @@ Route::prefix('v1/{locale}')
         Route::get('/walkthroughs/{slug}', [WalkthroughController::class, 'show'])
             ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
             ->name('walkthroughs.show');
+        // Reviews: 404 while features.reviews is off (built on staging first).
+        Route::middleware(EnsureReviewsEnabled::class)->group(function () {
+            Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+            // The next scheduled review, of any kind, as a teaser: no slug and no text.
+            Route::get('/upcoming/reviews', [ReviewController::class, 'upcoming'])->name('upcoming.reviews');
+            Route::get('/reviews/{slug}', [ReviewController::class, 'show'])
+                ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+                ->name('reviews.show');
+        });
         // The survey readers are invited to, if any: data is null when there is none.
         Route::get('/survey', SurveyController::class)->name('survey');
     });

@@ -47,6 +47,8 @@ x-backend: &backend
     # the secret this is off, and the site's cache expires on its own within minutes.
     SITE_REVALIDATE_URL: http://frontend:3000/internal/revalidate
     REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
+    # "true" shows the reviews (panel and API); built on staging first.
+    REVIEWS_ENABLED: ${REVIEWS_ENABLED:-false}
 
 services:
   db:
@@ -103,6 +105,8 @@ services:
       # "on" in production only. Anything else keeps the site out of search engines
       # (robots.txt disallows everything, pages carry noindex and an X-Robots-Tag).
       SITE_INDEXING: ${SITE_INDEXING:-}
+      # "true" shows the reviews section on the site; built on staging first.
+      REVIEWS_ENABLED: ${REVIEWS_ENABLED:-false}
     ports:
       - "127.0.0.1:3000:3000"
     mem_limit: 256m

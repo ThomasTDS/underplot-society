@@ -9,7 +9,8 @@ import { MainNav, MainNavLinks } from "./MainNav";
 import styles from "./SiteHeader.module.css";
 
 /** The same size on every page (see SiteHeader.module.css). */
-export function SiteHeader({ lang, messages }: { lang: Locale; messages: Messages }) {
+/** reviews: whether to list the reviews section (lib/features); left out without it. */
+export function SiteHeader({ lang, messages, reviews }: { lang: Locale; messages: Messages; reviews?: Promise<boolean> }) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -40,7 +41,7 @@ export function SiteHeader({ lang, messages }: { lang: Locale; messages: Message
           <ThemeSwitcher labels={messages.theme} />
         </div>
         <Suspense fallback={<MainNavLinks lang={lang} labels={messages.nav} pathname={null} />}>
-          <MainNav lang={lang} labels={messages.nav} />
+          <MainNav lang={lang} labels={messages.nav} reviews={reviews} />
         </Suspense>
       </div>
     </header>

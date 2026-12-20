@@ -7,6 +7,7 @@ use App\Media\MediaLibrary;
 use App\Models\Media;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -37,6 +38,13 @@ class MediaForm
                             ->state(fn (?Media $record) => $record?->url())
                             ->imageHeight(240)
                             ->visibleOn('edit'),
+                    ]),
+                Section::make('Credit')
+                    ->schema([
+                        TextInput::make('credit')
+                            ->hiddenLabel()
+                            ->maxLength(200)
+                            ->helperText('Optional. Who made or owns the image, such as Art: Nintendo. The same in every language; shown under a review\'s cover.'),
                     ]),
                 Section::make('Alternative text')
                     ->description('Describes the image for people who cannot see it. Required in every language.')

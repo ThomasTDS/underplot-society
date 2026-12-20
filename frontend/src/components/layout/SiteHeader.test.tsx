@@ -3,6 +3,7 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
+import { MainNavLinks } from "./MainNav";
 import { SiteHeader } from "./SiteHeader";
 
 const pathname = vi.hoisted(() => ({ current: "/en" }));
@@ -32,6 +33,18 @@ describe("SiteHeader", () => {
       [messages.nav.walkthroughs, `/${locale}/walkthroughs`, null],
       [messages.nav.about, `/${locale}/about`, null],
     ]);
+  });
+
+  it("lists reviews only when the section is on, and marks them inside it", () => {
+    const labels = getMessages("es").nav;
+    render(<MainNavLinks lang="es" labels={labels} reviews pathname="/es/reviews/rpg" />);
+    const link = screen.getByRole("link", { name: "Reseñas" });
+    expect(link.getAttribute("href")).toBe("/es/reviews");
+    expect(link.getAttribute("aria-current")).toBe("true");
+    cleanup();
+
+    render(<MainNavLinks lang="es" labels={labels} pathname="/es" />);
+    expect(screen.queryByRole("link", { name: "Reseñas" })).toBeNull();
   });
 
   it("marks the section the page is in", () => {
