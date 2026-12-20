@@ -68,7 +68,7 @@ class PageViewTest extends TestCase
     /** @return iterable<string, array{string}> */
     public static function countablePaths(): iterable
     {
-        foreach (['/en', '/pt-br/articles', '/es/articles/un-articulo-2', '/pt-br/walkthroughs', '/en/walkthroughs/a-guide', '/pt-br/reviews', '/es/reviews/rpg', '/en/reviews/cardgame/a-review', '/en/about', '/pt-br/privacy', '/es/accessibility'] as $path) {
+        foreach (['/en', '/pt-br/articles', '/es/articles/un-articulo-2', '/pt-br/walkthroughs', '/en/walkthroughs/a-guide', '/pt-br/reviews', '/es/reviews/tabletop-rpg', '/en/reviews/card-games/a-review', '/pt-br/reviews/videogames', '/en/about', '/pt-br/privacy', '/es/accessibility'] as $path) {
             yield $path => [$path];
         }
     }
@@ -85,7 +85,7 @@ class PageViewTest extends TestCase
     {
         yield 'unknown language' => ['/fr'];
         yield 'unknown page' => ['/en/admin'];
-        yield 'unknown review category' => ['/en/reviews/movies'];
+        yield 'unknown review category' => ['/en/reviews/cardgame'];
         yield 'query string' => ['/en/articles?area=x'];
         yield 'trailing slash' => ['/en/'];
         yield 'uppercase slug' => ['/en/articles/Abc'];

@@ -22,33 +22,37 @@ class ReviewsApiTest extends TestCase
         config(['features.reviews' => true]);
     }
 
-    public function test_the_list_has_only_visible_reviews_in_the_language_newest_first(): void
+    public function test_the_list_has_only_visible_reviews_newest_first_and_counts_every_kind(): void
     {
         $this->published('older', now()->subDays(3));
-        $this->published('newer', now()->subDay(), ReviewCategory::Cardgame, ['card_game' => 'Magic: The Gathering', 'platform' => null]);
+        $this->published('newer', now()->subDay(), ReviewCategory::CardGames, ['game' => 'Magic: The Gathering']);
         ReviewTranslation::factory()->create(['slug' => 'draft']);
-        ReviewTranslation::factory()->create(['slug' => 'scheduled', 'status' => PublicationStatus::Published, 'published_at' => now()->addDay()]);
+        $this->published('scheduled', now()->addDay(), ReviewCategory::TabletopRpg);
         ReviewTranslation::factory()->published()->create(['slug' => 'portugues', 'locale' => Locale::PtBr]);
 
         $this->getJson('/api/v1/en/reviews')
             ->assertOk()
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('data.0.slug', 'newer')
-            ->assertJsonPath('data.0.category', 'cardgame')
-            ->assertJsonPath('data.0.label', 'Magic: The Gathering')
+            ->assertJsonPath('data.0.category', 'card-games')
+            ->assertJsonPath('data.0.facts.game', 'Magic: The Gathering')
+            ->assertJsonPath('data.0.verdict', 'A sample verdict in one sentence.')
             ->assertJsonPath('data.1.slug', 'older')
-            ->assertJsonPath('data.1.category', 'games')
-            ->assertJsonPath('data.1.label', 'PlayStation')
+            ->assertJsonPath('meta.categories', [
+                ['category' => 'videogames', 'published' => 1, 'scheduled' => false],
+                ['category' => 'card-games', 'published' => 1, 'scheduled' => false],
+                ['category' => 'tabletop-rpg', 'published' => 0, 'scheduled' => true],
+            ])
             ->assertJsonMissingPath('data.0.body');
     }
 
-    public function test_the_list_is_filtered_by_category(): void
+    public function test_the_list_is_filtered_by_kind(): void
     {
         $this->published('a-game', now()->subDay());
-        $this->published('a-card-game', now()->subDay(), ReviewCategory::Cardgame);
-        $this->published('an-rpg', now()->subDay(), ReviewCategory::Rpg);
+        $this->published('a-card-game', now()->subDay(), ReviewCategory::CardGames);
+        $this->published('an-rpg', now()->subDay(), ReviewCategory::TabletopRpg);
 
-        $this->getJson('/api/v1/en/reviews?category=rpg')
+        $this->getJson('/api/v1/en/reviews?category=tabletop-rpg')
             ->assertOk()
             ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.slug', 'an-rpg');
@@ -56,17 +60,20 @@ class ReviewsApiTest extends TestCase
         $this->getJson('/api/v1/en/reviews?per_page=51')->assertUnprocessable();
     }
 
-    public function test_a_review_shows_its_details_and_translations(): void
+    public function test_a_review_shows_its_fact_sheet_and_translations(): void
     {
         $review = Review::factory()->create([
-            'category' => ReviewCategory::Rpg,
-            'rpg_system' => 'Tormenta20',
+            'category' => ReviewCategory::TabletopRpg,
+            'game' => 'Tormenta20',
+            'platform' => 'Ignored',
+            'release' => '2020-05-01',
             'publisher' => 'Jambô',
-            'release_year' => 2020,
         ]);
         $en = ReviewTranslation::factory()->published()->for($review)->create([
             'slug' => 'the-review',
-            'genres' => ['Fantasy'],
+            'product' => 'Core rulebook',
+            'genre' => 'Ignored',
+            'format' => 'Ignored',
             'body' => "## Verdict\n\nGood.",
         ]);
         ReviewTranslation::factory()->published()->for($review)->create(['locale' => Locale::Es, 'slug' => 'la-resena']);
@@ -75,18 +82,17 @@ class ReviewsApiTest extends TestCase
         $this->getJson('/api/v1/en/reviews/the-review')
             ->assertOk()
             ->assertJsonPath('data.title', $en->title)
-            ->assertJsonPath('data.category', 'rpg')
-            ->assertJsonPath('data.label', 'Tormenta20')
-            ->assertJsonPath('data.details', [
+            ->assertJsonPath('data.category', 'tabletop-rpg')
+            // Entries a tabletop RPG does not have are dropped on save.
+            ->assertJsonPath('data.facts', [
+                'game' => 'Tormenta20',
                 'platform' => null,
-                // Genres belong to game reviews only.
-                'genres' => [],
+                'genre' => null,
+                'release' => '2020-05-01',
                 'developer' => null,
-                'card_game' => null,
-                'card_set' => null,
-                'rpg_system' => 'Tormenta20',
                 'publisher' => 'Jambô',
-                'release_year' => 2020,
+                'product' => 'Core rulebook',
+                'format' => null,
             ])
             ->assertJsonPath('data.body_html', "<h2>Verdict</h2>\n<p>Good.</p>\n")
             ->assertJsonPath('data.translations', ['en' => 'the-review', 'es' => 'la-resena'])
@@ -96,12 +102,28 @@ class ReviewsApiTest extends TestCase
     public function test_drafts_scheduled_and_other_languages_are_not_found(): void
     {
         ReviewTranslation::factory()->create(['slug' => 'draft']);
-        ReviewTranslation::factory()->create(['slug' => 'scheduled', 'status' => PublicationStatus::Published, 'published_at' => now()->addMinute()]);
+        $this->published('scheduled', now()->addMinute());
         ReviewTranslation::factory()->published()->create(['slug' => 'spanish', 'locale' => Locale::Es]);
 
         foreach (['draft', 'scheduled', 'spanish', 'Bad_Slug'] as $slug) {
             $this->getJson("/api/v1/en/reviews/{$slug}")->assertNotFound();
         }
+    }
+
+    public function test_upcoming_is_the_next_scheduled_review_of_any_kind_without_slug_verdict_text_or_date(): void
+    {
+        $this->published('later', now()->addDays(2));
+        $this->published('soon', now()->addHour(), ReviewCategory::TabletopRpg, ['game' => 'Next RPG']);
+        $this->published('out', now()->subDay());
+
+        $response = $this->getJson('/api/v1/en/upcoming/reviews')
+            ->assertOk()
+            ->assertJsonPath('data.category', 'tabletop-rpg')
+            ->assertJsonPath('data.facts.game', 'Next RPG');
+        foreach (['slug', 'verdict', 'body', 'published_at'] as $hidden) {
+            $this->assertArrayNotHasKey($hidden, $response->json('data'));
+        }
+        $this->getJson('/api/v1/es/upcoming/reviews')->assertOk()->assertJsonPath('data', null);
     }
 
     public function test_reviews_do_not_exist_while_the_feature_is_off(): void
@@ -111,29 +133,37 @@ class ReviewsApiTest extends TestCase
 
         $this->getJson('/api/v1/en/reviews')->assertNotFound();
         $this->getJson('/api/v1/en/reviews/a-review')->assertNotFound();
+        $this->getJson('/api/v1/en/upcoming/reviews')->assertNotFound();
     }
 
-    public function test_reviews_are_counted_apart_and_keep_only_their_category_details(): void
+    public function test_reviews_are_counted_apart_and_a_new_kind_drops_the_old_entries(): void
     {
         WalkthroughTranslation::factory()->published()->create();
-        $review = $this->published('first', now()->subDay())->review;
+        $translation = $this->published('first', now()->subDay());
+        $translation->update(['genre' => 'RPG']);
+        $review = $translation->review;
         $this->assertSame(1, $review->fresh()?->number);
 
-        $review->update(['category' => ReviewCategory::Cardgame, 'card_game' => 'Magic: The Gathering', 'developer' => 'Someone']);
+        $review->update(['category' => ReviewCategory::CardGames]);
 
-        $review->refresh();
-        $this->assertNull($review->platform);
-        $this->assertNull($review->developer);
-        $this->assertSame('Magic: The Gathering', $review->card_game);
+        $this->assertNull($review->refresh()->platform);
+        $this->assertNull($translation->fresh()?->genre);
+    }
+
+    public function test_the_release_is_a_year_or_a_real_date(): void
+    {
+        foreach (['1998' => true, '1994-03-12' => true, '2024-02-30' => false, '03/2024' => false, '2024-03' => false, '' => false] as $value => $valid) {
+            $this->assertSame($valid, Review::isRelease((string) $value), (string) $value);
+        }
     }
 
     /**
-     * @param  array<string, mixed>  $details
+     * @param  array<string, mixed>  $facts
      */
-    private function published(string $slug, mixed $at, ReviewCategory $category = ReviewCategory::Games, array $details = []): ReviewTranslation
+    private function published(string $slug, mixed $at, ReviewCategory $category = ReviewCategory::Videogames, array $facts = []): ReviewTranslation
     {
         return ReviewTranslation::factory()
-            ->for(Review::factory()->create(['category' => $category, ...$details]))
+            ->for(Review::factory()->create(['category' => $category, ...$facts]))
             ->create(['slug' => $slug, 'status' => PublicationStatus::Published, 'published_at' => $at]);
     }
 }

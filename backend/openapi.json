@@ -457,13 +457,37 @@
                                                 },
                                                 "total": {
                                                     "type": "integer"
+                                                },
+                                                "categories": {
+                                                    "type": "array",
+                                                    "description": "Every kind, in order, with how many reviews of it are out in this\nlanguage and whether one is scheduled. The site lists a kind only\nonce it has either.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "category": {
+                                                                "type": "string"
+                                                            },
+                                                            "published": {
+                                                                "type": "integer"
+                                                            },
+                                                            "scheduled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "category",
+                                                            "published",
+                                                            "scheduled"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
                                                 "current_page",
                                                 "last_page",
                                                 "per_page",
-                                                "total"
+                                                "total",
+                                                "categories"
                                             ]
                                         }
                                     },
@@ -498,6 +522,74 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/{locale}/upcoming/reviews": {
+            "get": {
+                "operationId": "v1.upcoming.reviews",
+                "summary": "The next review scheduled in this language, of any kind, as a teaser for the\n\"coming soon\" card: no slug, no verdict, no text and no date. Null when none is",
+                "tags": [
+                    "Review"
+                ],
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "description": "The locale ID",
+                        "schema": {
+                            "$ref": "#/components/schemas/Locale"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/UpcomingReviewResource"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests from this visitor; retry after the number of seconds in Retry-After.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -1122,13 +1214,21 @@
                             "integer",
                             "null"
                         ]
+                    },
+                    "credit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Who made or owns the image, or null."
                     }
                 },
                 "required": [
                     "url",
                     "alt",
                     "width",
-                    "height"
+                    "height",
+                    "credit"
                 ],
                 "title": "CoverResource"
             },
@@ -1144,13 +1244,81 @@
             },
             "ReviewCategory": {
                 "type": "string",
-                "description": "The three kinds of review, each with its own page on the site. The value is also the address segment (/reviews/games).\n",
+                "description": "The three kinds of review. The value is also the filter's address segment (/reviews/card-games).\n",
                 "enum": [
-                    "games",
-                    "cardgame",
-                    "rpg"
+                    "videogames",
+                    "card-games",
+                    "tabletop-rpg"
                 ],
                 "title": "ReviewCategory"
+            },
+            "ReviewFactsResource": {
+                "type": "object",
+                "properties": {
+                    "game": {
+                        "type": "string",
+                        "description": "The game's name, or the brand of the card game or RPG."
+                    },
+                    "platform": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Video games only."
+                    },
+                    "genre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Video games only, in this language."
+                    },
+                    "release": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Only a year (\"1998\") or a full date (\"1994-03-12\"), as entered."
+                    },
+                    "developer": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "publisher": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Publisher of a video game; publishing house of a card game or RPG."
+                    },
+                    "product": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Card games and tabletop RPG, in this language: the item reviewed."
+                    },
+                    "format": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Card games only, in this language."
+                    }
+                },
+                "required": [
+                    "game",
+                    "platform",
+                    "genre",
+                    "release",
+                    "developer",
+                    "publisher",
+                    "product",
+                    "format"
+                ],
+                "title": "ReviewFactsResource"
             },
             "ReviewResource": {
                 "type": "object",
@@ -1163,7 +1331,7 @@
                         "description": "The review's number (\"N\u00ba 001\"), the same in every language and counted\napart from articles and walkthroughs. Null until it is first published."
                     },
                     "category": {
-                        "description": "games, cardgame or rpg: also the address segment (/reviews/games).",
+                        "description": "videogames, card-games or tabletop-rpg: also the filter's address segment.",
                         "$ref": "#/components/schemas/ReviewCategory"
                     },
                     "slug": {
@@ -1178,12 +1346,17 @@
                     "summary": {
                         "type": "string"
                     },
+                    "verdict": {
+                        "type": "string",
+                        "description": "The verdict in one sentence."
+                    },
                     "published_at": {
                         "type": [
                             "string",
                             "null"
                         ],
-                        "format": "date-time"
+                        "format": "date-time",
+                        "description": "When it came out; the site shows no date, it only stamps the newest \"New\"."
                     },
                     "cover": {
                         "anyOf": [
@@ -1195,77 +1368,8 @@
                             }
                         ]
                     },
-                    "label": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "What the card shows next to the title: the platform (games), the card\ngame (card games) or the rules system (tabletop RPG). Null when not filled in."
-                    },
-                    "details": {
-                        "type": "object",
-                        "description": "The details shown at the top of the review. Which keys are set depends on\nthe category; any may be null (not filled in the panel), and the page\nshows only the ones that are set.",
-                        "properties": {
-                            "platform": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "genres": {
-                                "type": "array",
-                                "description": "Games only: one or two genres, in this language.",
-                                "items": {
-                                    "type": "string"
-                                }
-                            },
-                            "developer": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "card_game": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "card_set": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "rpg_system": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "publisher": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            },
-                            "release_year": {
-                                "type": [
-                                    "integer",
-                                    "null"
-                                ]
-                            }
-                        },
-                        "required": [
-                            "platform",
-                            "genres",
-                            "developer",
-                            "card_game",
-                            "card_set",
-                            "rpg_system",
-                            "publisher",
-                            "release_year"
-                        ]
+                    "facts": {
+                        "$ref": "#/components/schemas/ReviewFactsResource"
                     },
                     "body": {
                         "type": "string",
@@ -1312,10 +1416,10 @@
                     "locale",
                     "title",
                     "summary",
+                    "verdict",
                     "published_at",
                     "cover",
-                    "label",
-                    "details",
+                    "facts",
                     "body",
                     "body_html",
                     "seo",
@@ -1335,7 +1439,7 @@
                         "description": "The review's number (\"N\u00ba 001\"), the same in every language and counted\napart from articles and walkthroughs. Null until it is first published."
                     },
                     "category": {
-                        "description": "games, cardgame or rpg: also the address segment (/reviews/games).",
+                        "description": "videogames, card-games or tabletop-rpg: also the filter's address segment.",
                         "$ref": "#/components/schemas/ReviewCategory"
                     },
                     "slug": {
@@ -1350,12 +1454,17 @@
                     "summary": {
                         "type": "string"
                     },
+                    "verdict": {
+                        "type": "string",
+                        "description": "The verdict in one sentence."
+                    },
                     "published_at": {
                         "type": [
                             "string",
                             "null"
                         ],
-                        "format": "date-time"
+                        "format": "date-time",
+                        "description": "When it came out; the site shows no date, it only stamps the newest \"New\"."
                     },
                     "cover": {
                         "anyOf": [
@@ -1367,12 +1476,8 @@
                             }
                         ]
                     },
-                    "label": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "What the card shows next to the title: the platform (games), the card\ngame (card games) or the rules system (tabletop RPG). Null when not filled in."
+                    "facts": {
+                        "$ref": "#/components/schemas/ReviewFactsResource"
                     }
                 },
                 "required": [
@@ -1382,9 +1487,10 @@
                     "locale",
                     "title",
                     "summary",
+                    "verdict",
                     "published_at",
                     "cover",
-                    "label"
+                    "facts"
                 ],
                 "title": "ReviewSummaryResource"
             },
@@ -1485,6 +1591,48 @@
                     "cover"
                 ],
                 "title": "UpcomingArticleResource"
+            },
+            "UpcomingReviewResource": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "category": {
+                        "$ref": "#/components/schemas/ReviewCategory"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "cover": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CoverResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "facts": {
+                        "$ref": "#/components/schemas/ReviewFactsResource"
+                    }
+                },
+                "required": [
+                    "number",
+                    "category",
+                    "title",
+                    "summary",
+                    "cover",
+                    "facts"
+                ],
+                "title": "UpcomingReviewResource"
             },
             "UpcomingWalkthroughResource": {
                 "type": "object",

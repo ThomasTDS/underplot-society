@@ -19,28 +19,28 @@ class ReviewSummaryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $review = $this->review;
-
         return [
             /**
              * The review's number ("Nº 001"), the same in every language and counted
              * apart from articles and walkthroughs. Null until it is first published.
              */
-            'number' => $review->number,
-            /** games, cardgame or rpg: also the address segment (/reviews/games). */
-            'category' => $review->category,
+            'number' => $this->review->number,
+            /** videogames, card-games or tabletop-rpg: also the filter's address segment. */
+            'category' => $this->review->category,
             'slug' => $this->slug,
             'locale' => $this->locale,
             'title' => $this->title,
             'summary' => $this->summary,
-            /** @format date-time */
-            'published_at' => $this->published_at?->toIso8601String(),
-            'cover' => CoverResource::forLanguage($review->cover),
+            /** The verdict in one sentence. */
+            'verdict' => $this->verdict,
             /**
-             * What the card shows next to the title: the platform (games), the card
-             * game (card games) or the rules system (tabletop RPG). Null when not filled in.
+             * When it came out; the site shows no date, it only stamps the newest "New".
+             *
+             * @format date-time
              */
-            'label' => $review->cardLabel(),
+            'published_at' => $this->published_at?->toIso8601String(),
+            'cover' => CoverResource::forLanguage($this->review->cover),
+            'facts' => new ReviewFactsResource($this->resource),
         ];
     }
 }

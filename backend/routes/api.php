@@ -45,6 +45,8 @@ Route::prefix('v1/{locale}')
         // Reviews: 404 while features.reviews is off (built on staging first).
         Route::middleware(EnsureReviewsEnabled::class)->group(function () {
             Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+            // The next scheduled review, of any kind, as a teaser: no slug and no text.
+            Route::get('/upcoming/reviews', [ReviewController::class, 'upcoming'])->name('upcoming.reviews');
             Route::get('/reviews/{slug}', [ReviewController::class, 'show'])
                 ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
                 ->name('reviews.show');
