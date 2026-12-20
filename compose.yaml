@@ -45,6 +45,9 @@ x-backend: &backend
     # requests that did not come through Cloudflare.
     SITE_REVALIDATE_URL: http://frontend:3000/internal/revalidate
     REVALIDATE_SECRET: ${REVALIDATE_SECRET:-local-stack-revalidate-secret-not-for-servers}
+    # Reviews are on locally and in CI, so their tests run; on the servers they are
+    # on only where app.env says so (staging first).
+    REVIEWS_ENABLED: "true"
 
 services:
   db:
@@ -104,6 +107,7 @@ services:
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:-local-stack-revalidate-secret-not-for-servers}
       # A placeholder, so the end-to-end tests see the newsletter link.
       NEWSLETTER_URL: ${NEWSLETTER_URL:-https://underplot-example.substack.com}
+      REVIEWS_ENABLED: "true"
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     depends_on:
