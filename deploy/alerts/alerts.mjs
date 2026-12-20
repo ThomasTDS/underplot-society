@@ -52,14 +52,24 @@ export async function authorized(header, secret) {
   return difference === 0;
 }
 
-/** The GraphQL query for the zone's WAF events since a time, grouped. */
+/**
+ * The most events one query asks for: well above the alert's threshold (300 an hour),
+ * and small enough for a Free zone's page size, which the docs do not state.
+ */
+export const WAF_EVENT_LIMIT = 1000;
+
+/**
+ * The GraphQL query for the zone's WAF events since a time, one row per event.
+ * On a Free zone, the grouped dataset (firewallEventsAdaptiveGroups) answers
+ * "does not have access to the path"; the list of events is open to every plan,
+ * so the Worker counts them itself.
+ */
 export function wafQuery(zoneId, since) {
   return {
     query: `query ($zone: String!, $since: Time!) {
       viewer { zones(filter: { zoneTag: $zone }) {
-        firewallEventsAdaptiveGroups(limit: 50, filter: { datetime_geq: $since }, orderBy: [count_DESC]) {
-          count
-          dimensions { action source clientRequestHTTPHost }
+        firewallEventsAdaptive(limit: ${WAF_EVENT_LIMIT}, filter: { datetime_geq: $since }, orderBy: [datetime_DESC]) {
+          action source clientRequestHTTPHost
         }
       } }
     }`,
@@ -67,13 +77,19 @@ export function wafQuery(zoneId, since) {
   };
 }
 
-/** The WAF events of a GraphQL answer: total, and the groups as lines. */
+/** The WAF events of a GraphQL answer: total, and the events grouped as lines, most first. */
 export function wafSummary(answer) {
   if (answer?.errors?.length) throw new Error(`GraphQL: ${answer.errors.map((e) => e.message).join("; ")}`);
-  const groups = answer?.data?.viewer?.zones?.[0]?.firewallEventsAdaptiveGroups ?? [];
-  const total = groups.reduce((sum, g) => sum + g.count, 0);
-  const lines = groups.map((g) => `${g.count}  ${g.dimensions.action}  by ${g.dimensions.source}  on ${g.dimensions.clientRequestHTTPHost}`);
-  return { total, lines };
+  const events = answer?.data?.viewer?.zones?.[0]?.firewallEventsAdaptive ?? [];
+  const groups = new Map();
+  for (const e of events) {
+    const line = `${e.action}  by ${e.source}  on ${e.clientRequestHTTPHost}`;
+    groups.set(line, (groups.get(line) ?? 0) + 1);
+  }
+  const lines = [...groups].sort((a, b) => b[1] - a[1]).map(([line, count]) => `${count}  ${line}`);
+  // At the limit, there may be more: the count is a floor, and says so.
+  if (events.length >= WAF_EVENT_LIMIT) lines.push(`(at least ${WAF_EVENT_LIMIT}: the query stops there)`);
+  return { total: events.length, lines };
 }
 
 /** The alert for an hour of WAF events, or null below the threshold. */
