@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { use } from "react";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
@@ -12,18 +13,29 @@ import styles from "./SiteHeader.module.css";
  */
 type Props = { lang: Locale; labels: Messages["nav"] };
 
-export function MainNav(props: Props) {
-  return <MainNavLinks {...props} pathname={usePathname()} />;
+/**
+ * reviews: whether the reviews section is on (see lib/features), known only at
+ * request time; until then, and without it, the link is left out.
+ */
+export function MainNav({ reviews, ...props }: Props & { reviews?: Promise<boolean> }) {
+  const pathname = usePathname();
+  return <MainNavLinks {...props} reviews={reviews ? use(reviews) : false} pathname={pathname} />;
 }
 
 /** Without a pathname (while a request-time page streams in), nothing is marked current. */
-export function MainNavLinks({ lang, labels, pathname: rawPathname }: Props & { pathname: string | null }) {
+export function MainNavLinks({
+  lang,
+  labels,
+  reviews = false,
+  pathname: rawPathname,
+}: Props & { reviews?: boolean; pathname: string | null }) {
   const pathname = rawPathname?.replace(/\/$/, "") ?? null;
   const home = `/${lang}`;
   const links = [
     { href: home, label: labels.home },
     { href: `/${lang}/articles`, label: labels.articles },
     { href: `/${lang}/walkthroughs`, label: labels.walkthroughs },
+    ...(reviews ? [{ href: `/${lang}/reviews`, label: labels.reviews }] : []),
     { href: `/${lang}/about`, label: labels.about },
   ];
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { articleAlternates, walkthroughAlternates } from "./article-alternates";
+import { articleAlternates, reviewAlternates, walkthroughAlternates } from "./article-alternates";
 
 describe("articleAlternates", () => {
   it("links each language to the article's own slug", () => {
@@ -25,6 +25,16 @@ describe("walkthroughAlternates", () => {
       en: "/en/walkthroughs?unavailable=walkthrough",
       "pt-br": "/pt-br/walkthroughs/o-guia",
       es: "/es/walkthroughs?unavailable=walkthrough",
+    });
+  });
+});
+
+describe("reviewAlternates", () => {
+  it("links to the review, or to its category's list with the fallback notice", () => {
+    expect(reviewAlternates("rpg", { es: "la-resena" })).toEqual({
+      en: "/en/reviews/rpg?unavailable=review",
+      "pt-br": "/pt-br/reviews/rpg?unavailable=review",
+      es: "/es/reviews/rpg/la-resena",
     });
   });
 });

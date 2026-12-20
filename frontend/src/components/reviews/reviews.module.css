@@ -1,0 +1,104 @@
+/* The reviews page: three wide bands, one per category, each a single link. */
+.bands {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: 11rem;
+  border: 1px solid var(--color-header-border);
+  box-shadow: var(--shadow-card);
+  background: var(--color-header);
+  color: var(--color-header-text);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.band:hover {
+  background: var(--color-header-hover);
+}
+
+.band:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* With art: the art takes two fifths, on the left, then on the right, and so on. */
+.band[data-art] {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+li:nth-child(even) > .band[data-art] {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+li:nth-child(even) > .band[data-art] > .art {
+  order: 2;
+}
+
+/* The art stands a little out of the band, above and below. */
+.art {
+  justify-self: center;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  max-height: 15rem;
+  margin-block: -2rem;
+  object-fit: contain;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-8);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+}
+
+.band:hover .title,
+.band:focus-visible .title {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-decorative);
+  text-underline-offset: 0.2em;
+}
+
+.description {
+  max-width: var(--measure);
+  color: var(--color-header-muted);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+/* Narrow screens: the art above the text. */
+@media (max-width: 48rem) {
+  .band[data-art],
+  li:nth-child(even) > .band[data-art] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  li:nth-child(even) > .band[data-art] > .art {
+    order: 0;
+  }
+
+  .art {
+    max-height: 11rem;
+    margin-block: -1.5rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band {
+    transition: none;
+  }
+}

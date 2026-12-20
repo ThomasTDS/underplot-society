@@ -1,3 +1,4 @@
+import type { ReviewCategory } from "@/lib/content-api";
 import { locales, type Locale } from "./config";
 
 /** Query that tells the article list the reader came from an article missing in its language. */
@@ -26,6 +27,20 @@ export function walkthroughAlternates(translations: Partial<Record<Locale, strin
     locales.map((locale) => {
       const slug = translations[locale];
       return [locale, slug ? `/${locale}/walkthroughs/${slug}` : `/${locale}/walkthroughs?${WALKTHROUGH_NOT_IN_LANGUAGE}`];
+    }),
+  ) as Record<Locale, string>;
+}
+
+/** Query that tells a review list the reader came from a review missing in its language. */
+export const REVIEW_NOT_IN_LANGUAGE = "unavailable=review";
+
+/** As articleAlternates, for a review: its page, or that language's list of its category. */
+export function reviewAlternates(category: ReviewCategory, translations: Partial<Record<Locale, string>>): Record<Locale, string> {
+  return Object.fromEntries(
+    locales.map((locale) => {
+      const slug = translations[locale];
+      const list = `/${locale}/reviews/${category}`;
+      return [locale, slug ? `${list}/${slug}` : `${list}?${REVIEW_NOT_IN_LANGUAGE}`];
     }),
   ) as Record<Locale, string>;
 }

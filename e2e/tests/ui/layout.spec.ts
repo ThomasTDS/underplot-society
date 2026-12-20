@@ -77,7 +77,7 @@ test.describe("keyboard", () => {
       order.push(await focused(page));
     }
 
-    expect(order.slice(0, 8)).toEqual([
+    expect(order.slice(0, 9)).toEqual([
       `a: ${en.skipLink}`,
       "a: Underplot Society",
       `summary: EN ${localeNames.en}`,
@@ -85,6 +85,7 @@ test.describe("keyboard", () => {
       `a: ${en.nav.home}`,
       `a: ${en.nav.articles}`,
       `a: ${en.nav.walkthroughs}`,
+      `a: ${en.nav.reviews}`,
       `a: ${en.nav.about}`,
     ]);
     // Then the page content, and last the footer's links.

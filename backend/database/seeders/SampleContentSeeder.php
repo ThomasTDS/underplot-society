@@ -6,6 +6,9 @@ use App\Enums\Locale;
 use App\Models\Area;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Enums\ReviewCategory;
+use App\Models\Review;
+use App\Models\ReviewTranslation;
 use App\Models\Walkthrough;
 use App\Models\WalkthroughTranslation;
 use Carbon\CarbonInterface;
@@ -14,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Sample articles and a sample walkthrough for staging and the end-to-end tests, in
+ * Sample articles, a sample walkthrough and a sample review of each category for staging and the end-to-end tests, in
  * all three languages.
  * Every title starts with "Sample", so they are easy to find and delete before
  * launch. Safe to run again: existing samples are left alone.
@@ -42,6 +45,7 @@ class SampleContentSeeder extends Seeder
             }
 
             $this->walkthrough(now()->subDays(5));
+            $this->reviews(now()->subDays(4));
         });
     }
 
@@ -132,6 +136,56 @@ class SampleContentSeeder extends Seeder
             $walkthrough->translations()->create(['locale' => $locale] + $text);
         }
         $walkthrough->publish($publishedAt);
+    }
+
+    /**
+     * A review in each category, with its own details; the card game one leaves its
+     * set empty, which the page must not show.
+     */
+    private function reviews(CarbonInterface $publishedAt): void
+    {
+        $samples = [
+            [ReviewCategory::Games, ['platform' => 'PlayStation 5', 'developer' => 'Sample Studio', 'release_year' => 2024], ['RPG'], [
+                'en' => ['sample-a-game-review', 'Sample: a game review'],
+                'pt-br' => ['exemplo-uma-review-de-jogo', 'Exemplo: uma review de jogo'],
+                'es' => ['ejemplo-una-resena-de-juego', 'Ejemplo: una reseña de juego'],
+            ]],
+            [ReviewCategory::Cardgame, ['card_game' => 'Sample Card Game'], [], [
+                'en' => ['sample-a-card-game-review', 'Sample: a card game review'],
+                'pt-br' => ['exemplo-uma-review-de-cardgame', 'Exemplo: uma review de cardgame'],
+                'es' => ['ejemplo-una-resena-de-juego-de-cartas', 'Ejemplo: una reseña de juego de cartas'],
+            ]],
+            [ReviewCategory::Rpg, ['rpg_system' => 'Sample System', 'publisher' => 'Sample Press', 'release_year' => 2020], [], [
+                'en' => ['sample-an-rpg-review', 'Sample: an RPG review'],
+                'pt-br' => ['exemplo-uma-review-de-rpg', 'Exemplo: uma review de RPG'],
+                'es' => ['ejemplo-una-resena-de-rpg', 'Ejemplo: una reseña de RPG'],
+            ]],
+        ];
+        $texts = [
+            'en' => ['A sample review, to check the card, the list and the page.', 'Sample review text.', 'Verdict'],
+            'pt-br' => ['Uma review de exemplo, para conferir o card, a lista e a página.', 'Texto de review de exemplo.', 'Veredito'],
+            'es' => ['Una reseña de ejemplo, para revisar la tarjeta, la lista y la página.', 'Texto de reseña de ejemplo.', 'Veredicto'],
+        ];
+
+        foreach ($samples as $i => [$category, $details, $genres, $titles]) {
+            if (ReviewTranslation::where('locale', Locale::En)->where('slug', $titles['en'][0])->exists()) {
+                continue;
+            }
+
+            $review = Review::create(['category' => $category] + $details);
+            foreach ($titles as $locale => [$slug, $title]) {
+                [$summary, $text, $heading] = $texts[$locale];
+                $review->translations()->create([
+                    'locale' => $locale,
+                    'slug' => $slug,
+                    'title' => $title,
+                    'summary' => $summary,
+                    'genres' => $genres,
+                    'body' => "{$text}\n\n## {$heading}\n\n{$text}",
+                ]);
+            }
+            $review->publish($publishedAt->copy()->addHours($i));
+        }
     }
 
     private function slug(string $name): string

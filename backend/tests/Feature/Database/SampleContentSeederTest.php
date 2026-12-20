@@ -39,6 +39,24 @@ class SampleContentSeederTest extends TestCase
         }
     }
 
+    public function test_a_review_of_each_category_is_published_in_every_language(): void
+    {
+        config(['features.reviews' => true]);
+        $this->seed(SampleContentSeeder::class);
+        $this->seed(SampleContentSeeder::class);
+
+        foreach (['en', 'pt-br', 'es'] as $locale) {
+            $this->getJson("/api/v1/{$locale}/reviews")->assertJsonPath('meta.total', 3);
+            foreach (['games', 'cardgame', 'rpg'] as $category) {
+                $this->getJson("/api/v1/{$locale}/reviews?category={$category}")->assertJsonPath('meta.total', 1);
+            }
+        }
+        $this->getJson('/api/v1/en/reviews/sample-a-card-game-review')
+            ->assertOk()
+            ->assertJsonPath('data.label', 'Sample Card Game')
+            ->assertJsonPath('data.details.card_set', null);
+    }
+
     public function test_the_xss_probe_is_published_and_reaches_the_api_harmless(): void
     {
         $this->seed([SampleContentSeeder::class, XssProbeSeeder::class, XssProbeSeeder::class]);

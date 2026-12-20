@@ -92,6 +92,55 @@ export type WalkthroughPage = {
   total: number;
 };
 
+/** The three kinds of review; each is also its address segment (/reviews/games). */
+export const REVIEW_CATEGORIES = ["games", "cardgame", "rpg"] as const;
+export type ReviewCategory = (typeof REVIEW_CATEGORIES)[number];
+
+export function isReviewCategory(value: unknown): value is ReviewCategory {
+  return typeof value === "string" && (REVIEW_CATEGORIES as readonly string[]).includes(value);
+}
+
+/** A review in a list. */
+export type ReviewSummary = {
+  /** "Nº 001", counted apart from articles and walkthroughs; null until first published. */
+  number: number | null;
+  category: ReviewCategory;
+  slug: string;
+  title: string;
+  summary: string;
+  publishedAt: string;
+  cover: Cover | null;
+  /** The platform, card game or rules system shown next to the title, or null. */
+  label: string | null;
+};
+
+/** A review's details; which apply depends on the category, and an empty one is null. */
+export type ReviewDetails = {
+  platform: string | null;
+  genres: string[];
+  developer: string | null;
+  cardGame: string | null;
+  cardSet: string | null;
+  rpgSystem: string | null;
+  publisher: string | null;
+  releaseYear: number | null;
+};
+
+export type Review = ReviewSummary & {
+  details: ReviewDetails;
+  bodyHtml: string;
+  translations: Partial<Record<Locale, string>>;
+  seo: { title: string; description: string };
+  updatedAt: string | null;
+};
+
+export type ReviewPage = {
+  items: ReviewSummary[];
+  page: number;
+  lastPage: number;
+  total: number;
+};
+
 /** A survey readers are invited to answer, on an outside service. */
 export type Survey = {
   /** Changes with every new survey: tells which one a reader has already opened. */
@@ -156,6 +205,25 @@ export async function getWalkthrough(locale: Locale, slug: string, options?: Con
     return { kind: "not-found" };
   }
   return request(`/api/v1/${locale}/walkthroughs/${slug}`, (body) => parseWalkthrough(data(body)), options, [404]);
+}
+
+export async function listReviews(
+  locale: Locale,
+  query: { category?: ReviewCategory; page?: number; perPage?: number } = {},
+  options?: ContentOptions,
+): Promise<Result<ReviewPage>> {
+  const params = new URLSearchParams();
+  if (query.category) params.set("category", query.category);
+  if (query.page && query.page > 1) params.set("page", String(query.page));
+  if (query.perPage) params.set("per_page", String(query.perPage));
+  return request(`/api/v1/${locale}/reviews?${params}`, parseReviewPage, options, [404, 422]);
+}
+
+export async function getReview(locale: Locale, slug: string, options?: ContentOptions): Promise<Result<Review>> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 200) {
+    return { kind: "not-found" };
+  }
+  return request(`/api/v1/${locale}/reviews/${slug}`, (body) => parseReview(data(body)), options, [404]);
 }
 
 /** The next scheduled walkthroughs (all due at the same, earliest time), in title order. */
@@ -455,6 +523,68 @@ function parseWalkthrough(value: unknown): Walkthrough | null {
 function parseWalkthroughPage(body: unknown): WalkthroughPage | null {
   if (!isObj(body) || !isObj(body.meta)) return null;
   const items = list(body.data, parseWalkthroughSummary);
+  const { current_page: page, last_page: lastPage, total } = body.meta;
+  if (!items || typeof page !== "number" || typeof lastPage !== "number" || typeof total !== "number") return null;
+  return { items, page, lastPage, total };
+}
+
+function parseReviewSummary(value: unknown): ReviewSummary | null {
+  if (!isObj(value)) return null;
+  const slug = str(value.slug);
+  const title = str(value.title);
+  const summary = str(value.summary);
+  const publishedAt = str(value.published_at);
+  if (!slug || !title || summary === null || !publishedAt || Number.isNaN(Date.parse(publishedAt))) return null;
+  if (!isReviewCategory(value.category)) return null;
+  const cover = value.cover === null ? null : parseCover(value.cover);
+  if (value.cover !== null && !cover) return null;
+
+  return {
+    number: parseNumber(value.number),
+    category: value.category,
+    slug,
+    title,
+    summary,
+    publishedAt,
+    cover,
+    label: optionalText(value.label),
+  };
+}
+
+function parseReview(value: unknown): Review | null {
+  const summary = parseReviewSummary(value);
+  if (!summary || !isObj(value) || !isObj(value.details) || !isObj(value.seo)) return null;
+  const bodyHtml = str(value.body_html);
+  const translations = parseTranslations(value.translations);
+  const seoTitle = str(value.seo.title);
+  const seoDescription = str(value.seo.description);
+  if (bodyHtml === null || !translations || !seoTitle || seoDescription === null) return null;
+  const updatedAt = value.updated_at === null ? null : str(value.updated_at);
+  if (updatedAt === null && value.updated_at !== null) return null;
+
+  const details = value.details;
+  return {
+    ...summary,
+    details: {
+      platform: optionalText(details.platform),
+      genres: parseGenres(details.genres),
+      developer: optionalText(details.developer),
+      cardGame: optionalText(details.card_game),
+      cardSet: optionalText(details.card_set),
+      rpgSystem: optionalText(details.rpg_system),
+      publisher: optionalText(details.publisher),
+      releaseYear: parseNumber(details.release_year),
+    },
+    bodyHtml,
+    translations,
+    seo: { title: seoTitle, description: seoDescription },
+    updatedAt,
+  };
+}
+
+function parseReviewPage(body: unknown): ReviewPage | null {
+  if (!isObj(body) || !isObj(body.meta)) return null;
+  const items = list(body.data, parseReviewSummary);
   const { current_page: page, last_page: lastPage, total } = body.meta;
   if (!items || typeof page !== "number" || typeof lastPage !== "number" || typeof total !== "number") return null;
   return { items, page, lastPage, total };

@@ -7,6 +7,7 @@ import { BackToTop } from "@/components/BackToTop";
 import { SurveyNote } from "@/components/Survey";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { reviewsEnabled } from "@/lib/features";
 import { baseMetadata } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 import { fontVariables } from "@/styles/fonts";
@@ -48,7 +49,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <a href="#content" className={styles.skipLink}>
           {messages.skipLink}
         </a>
-        <SiteHeader lang={lang} messages={messages} />
+        {/* Not awaited: the menu waits for it inside its own Suspense boundary. */}
+        <SiteHeader lang={lang} messages={messages} reviews={reviewsEnabled()} />
         {/* Everything below the header, on the illustrated background. */}
         <div className={styles.below}>
           {/* tabIndex lets the skip link move keyboard focus here, not only the scroll position. */}

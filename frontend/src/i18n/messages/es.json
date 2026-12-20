@@ -28,6 +28,7 @@
     "home": "Inicio",
     "articles": "Artículos",
     "walkthroughs": "Guías",
+    "reviews": "Reseñas",
     "about": "Acerca de"
   },
   "language": {
@@ -82,6 +83,41 @@
     "carouselPrevious": "Guías anteriores",
     "carouselNext": "Próximas guías",
     "comingSoon": "Guías próximamente"
+  },
+  "reviews": {
+    "heading": "Reseñas",
+    "categories": {
+      "games": {
+        "title": "Juegos",
+        "text": "Texto por definir."
+      },
+      "cardgame": {
+        "title": "Juegos de cartas",
+        "text": "Texto por definir."
+      },
+      "rpg": {
+        "title": "RPG",
+        "text": "Texto por definir."
+      }
+    },
+    "empty": "Todavía no hay reseñas aquí.",
+    "unavailable": "Las reseñas no están disponibles ahora. Inténtalo de nuevo en unos minutos.",
+    "published": "Publicada el",
+    "notInLanguage": "Esta reseña no está disponible en español. Aquí están las demás reseñas.",
+    "read": "Leer la reseña",
+    "new": "Nueva",
+    "more": "Más reseñas",
+    "number": "Reseña número",
+    "details": "Detalles",
+    "platform": "Plataforma",
+    "genres": "Género",
+    "developer": "Desarrolladora",
+    "publisher": "Distribuidora",
+    "bookPublisher": "Editorial",
+    "cardGame": "Juego",
+    "cardSet": "Colección",
+    "rpgSystem": "Sistema",
+    "releaseYear": "Lanzamiento"
   },
   "newsletter": {
     "footer": "Boletín"
