@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { authorized, MAX_LINES, parseAlert, rawEmail, wafAlert, wafSummary } from "./alerts.mjs";
+import { authorized, MAX_LINES, parseAlert, rawEmail, WAF_EVENT_LIMIT, wafAlert, wafQuery, wafSummary } from "./alerts.mjs";
 
 describe("parseAlert", () => {
   const alert = { environment: "staging", subject: "Account locked", lines: ["one", "two"] };
@@ -49,17 +49,35 @@ describe("authorized", () => {
 });
 
 describe("WAF events", () => {
+  const events = (n, action, source, host) =>
+    Array.from({ length: n }, () => ({ action, source, clientRequestHTTPHost: host }));
   const answer = {
-    data: { viewer: { zones: [{ firewallEventsAdaptiveGroups: [
-      { count: 250, dimensions: { action: "block", source: "firewallCustom", clientRequestHTTPHost: "example.com" } },
-      { count: 70, dimensions: { action: "managed_challenge", source: "botFight", clientRequestHTTPHost: "admin.example.com" } },
+    data: { viewer: { zones: [{ firewallEventsAdaptive: [
+      ...events(70, "managed_challenge", "botFight", "admin.example.com"),
+      ...events(250, "block", "firewallCustom", "example.com"),
     ] }] } },
   };
 
   it("adds up the groups", () => {
     const summary = wafSummary(answer);
     assert.equal(summary.total, 320);
-    assert.equal(summary.lines[0], "250  block  by firewallCustom  on example.com");
+    assert.deepEqual(summary.lines, [
+      "250  block  by firewallCustom  on example.com",
+      "70  managed_challenge  by botFight  on admin.example.com",
+    ]);
+  });
+
+  it("says when the count stopped at the query's limit", () => {
+    const full = { data: { viewer: { zones: [{ firewallEventsAdaptive: events(WAF_EVENT_LIMIT, "block", "waf", "example.com") }] } } };
+    const summary = wafSummary(full);
+    assert.equal(summary.total, WAF_EVENT_LIMIT);
+    assert.equal(summary.lines.at(-1), `(at least ${WAF_EVENT_LIMIT}: the query stops there)`);
+  });
+
+  it("asks for single events, which a Free zone may read", () => {
+    const { query } = wafQuery("zone", new Date("2026-12-20T12:00:00Z"));
+    assert.match(query, /firewallEventsAdaptive\(/);
+    assert.doesNotMatch(query, /Groups/);
   });
 
   it("alerts from the threshold only", () => {
