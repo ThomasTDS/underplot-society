@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
-import type { ReviewSummary } from "@/lib/content-api";
+import type { ReviewSummary, UpcomingReview } from "@/lib/content-api";
 import articleStyles from "@/components/articles/articles.module.css";
-import { ReviewCard, type ReviewLabels } from "./ReviewCard";
+import { ReviewCard, ReviewComingSoon, type ReviewLabels } from "./ReviewCard";
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000;
 
@@ -10,19 +10,47 @@ function isRecent(publishedAt: string) {
   return age >= 0 && age < TWO_WEEKS;
 }
 
-/** The same grid as the articles; the newest review gets the "New" stamp for two weeks. */
-export function ReviewList({ reviews, lang, labels }: { reviews: ReviewSummary[]; lang: Locale; labels: ReviewLabels }) {
-  if (reviews.length === 0) {
-    return <p className={articleStyles.notice}>{labels.empty}</p>;
-  }
+/**
+ * The same grid as the articles; the newest review gets the "New" stamp for two weeks,
+ * and the next scheduled one, of any kind, closes the grid.
+ */
+export function ReviewList({
+  reviews,
+  upcoming,
+  lang,
+  labels,
+  soon,
+  headingLevel,
+  carousel = false,
+}: {
+  reviews: ReviewSummary[];
+  upcoming?: UpcomingReview | null;
+  lang: Locale;
+  labels: ReviewLabels;
+  /** The ribbon's word, "Em breve". */
+  soon: string;
+  headingLevel?: 2 | 3;
+  /** One row that scrolls sideways (inside a Carousel) instead of a grid. */
+  carousel?: boolean;
+}) {
   return (
-    <ul className={articleStyles.list}>
-      {reviews.map((review, i) => (
-        <li key={review.slug} className={articleStyles.item}>
-          <ReviewCard review={review} lang={lang} labels={labels} isNew={i === 0 && isRecent(review.publishedAt)} />
-        </li>
-      ))}
-    </ul>
+    <>
+      {reviews.length === 0 && <p className={articleStyles.notice}>{labels.empty}</p>}
+      {(reviews.length > 0 || upcoming) && (
+        <ul className={carousel ? `${articleStyles.list} ${articleStyles.row}` : articleStyles.list}>
+          {reviews.map((review, i) => (
+            <li key={review.slug} className={articleStyles.item}>
+              <ReviewCard review={review} lang={lang} labels={labels} headingLevel={headingLevel} isNew={i === 0 && isRecent(review.publishedAt)} />
+            </li>
+          ))}
+          {upcoming && (
+            <li className={articleStyles.item}>
+              <ReviewComingSoon review={upcoming} lang={lang} labels={{ ...labels, soon }} />
+            </li>
+          )}
+        </ul>
+      )}
+    </>
   );
 }
 

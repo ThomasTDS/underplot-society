@@ -2,18 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/articles/ArticleBody";
-import { CoverImage } from "@/components/articles/ArticleCard";
+import { CoverImage, FactList } from "@/components/articles/ArticleCard";
 import { LanguageAlternates } from "@/components/articles/LanguageAlternates";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { Typed } from "@/components/typed/Typed";
-import { reviewLabels, reviewPath, ReviewStrip, type ReviewLabels } from "@/components/reviews/ReviewCard";
-import { ReviewDetails } from "@/components/reviews/ReviewDetails";
+import { reviewFacts, reviewLabels, reviewPath, ReviewStrip, Verdict, type ReviewLabels } from "@/components/reviews/ReviewCard";
 import { ReviewsUnavailable } from "@/components/reviews/ReviewList";
 import styles from "@/components/articles/articles.module.css";
+import reviewStyles from "@/components/reviews/reviews.module.css";
 import { reviewAlternates } from "@/i18n/article-alternates";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
-import { formatDate } from "@/i18n/format";
 import { loadReview, loadReviews } from "@/lib/content";
 import { isReviewCategory, type ReviewCategory, type ReviewSummary } from "@/lib/content-api";
 import { reviewsEnabled } from "@/lib/features";
@@ -86,14 +85,22 @@ async function ReviewContent({ lang, category, slug, labels }: { lang: Locale; c
             <ReviewStrip review={review} labels={labels} className={styles.tag} />
             <Typed as="h1" className={styles.articleTitle} text={review.title} speed={40} />
             {review.summary && <p className={styles.lead}>{review.summary}</p>}
-            <p className={styles.meta}>
-              {labels.published} <time dateTime={review.publishedAt}>{formatDate(review.publishedAt, lang)}</time>
-            </p>
           </div>
-          {review.cover && <CoverImage cover={review.cover} className={styles.openingCover} />}
+          {review.cover && (
+            <div>
+              <CoverImage cover={review.cover} className={styles.openingCover} />
+              {review.cover.credit && <p className={reviewStyles.credit}>{review.cover.credit}</p>}
+            </div>
+          )}
         </header>
-        <ReviewDetails category={category} details={review.details} labels={labels} />
+        <section className={`${styles.factSheet} ${reviewStyles.sheet}`} aria-labelledby="fact-sheet" data-kind="review">
+          <h2 id="fact-sheet" className={styles.factSheetTitle}>
+            {labels.facts}
+          </h2>
+          <FactList facts={reviewFacts(review, lang, labels, "full")} />
+        </section>
         <ArticleBody html={review.bodyHtml} />
+        <Verdict text={review.verdict} labels={labels} className={reviewStyles.pageVerdict} />
       </article>
       {others.length > 0 && <MoreReviews reviews={others} lang={lang} labels={labels} />}
     </div>
@@ -105,7 +112,7 @@ function MoreReviews({ reviews, lang, labels }: { reviews: ReviewSummary[]; lang
     <nav aria-label={labels.more} className={styles.more}>
       {reviews.map((other) => (
         <Link key={other.slug} href={reviewPath(lang, other)} className={styles.moreLink}>
-          {other.label && <span className={styles.moreArea}>{other.label}</span>}
+          <span className={styles.moreArea}>{labels.categories[other.category]}</span>
           <span className={styles.moreTitle}>{other.title}</span>
         </Link>
       ))}

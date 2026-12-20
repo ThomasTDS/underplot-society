@@ -31,10 +31,10 @@ describe("walkthroughAlternates", () => {
 
 describe("reviewAlternates", () => {
   it("links to the review, or to its category's list with the fallback notice", () => {
-    expect(reviewAlternates("rpg", { es: "la-resena" })).toEqual({
-      en: "/en/reviews/rpg?unavailable=review",
-      "pt-br": "/pt-br/reviews/rpg?unavailable=review",
-      es: "/es/reviews/rpg/la-resena",
+    expect(reviewAlternates("tabletop-rpg", { es: "la-resena" })).toEqual({
+      en: "/en/reviews/tabletop-rpg?unavailable=review",
+      "pt-br": "/pt-br/reviews/tabletop-rpg?unavailable=review",
+      es: "/es/reviews/tabletop-rpg/la-resena",
     });
   });
 });

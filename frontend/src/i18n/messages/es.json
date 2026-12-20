@@ -86,38 +86,41 @@
   },
   "reviews": {
     "heading": "Reseñas",
+    "intro": "Videojuegos, juegos de cartas y RPG de mesa, jugados y leídos con calma. Cada reseña trae la ficha de lo analizado y un veredicto en una frase.",
+    "description": "Reseñas de videojuegos, cardgames y RPG de mesa, cada una con la ficha de lo analizado y un veredicto en una frase.",
+    "filters": "Filtrar por tipo",
+    "all": "Todas",
     "categories": {
-      "games": {
-        "title": "Juegos",
-        "text": "Texto por definir."
-      },
-      "cardgame": {
-        "title": "Juegos de cartas",
-        "text": "Texto por definir."
-      },
-      "rpg": {
-        "title": "RPG",
-        "text": "Texto por definir."
-      }
+      "videogames": "Videojuegos",
+      "card-games": "Cardgame",
+      "tabletop-rpg": "RPG de mesa"
     },
     "empty": "Todavía no hay reseñas aquí.",
     "unavailable": "Las reseñas no están disponibles ahora. Inténtalo de nuevo en unos minutos.",
-    "published": "Publicada el",
     "notInLanguage": "Esta reseña no está disponible en español. Aquí están las demás reseñas.",
     "read": "Leer la reseña",
     "new": "Nueva",
     "more": "Más reseñas",
     "number": "Reseña número",
-    "details": "Detalles",
-    "platform": "Plataforma",
-    "genres": "Género",
-    "developer": "Desarrolladora",
-    "publisher": "Distribuidora",
-    "bookPublisher": "Editorial",
-    "cardGame": "Juego",
-    "cardSet": "Colección",
-    "rpgSystem": "Sistema",
-    "releaseYear": "Lanzamiento"
+    "kind": "Tipo",
+    "facts": "Ficha",
+    "verdict": "Veredicto",
+    "latest": "Últimas reseñas",
+    "allLink": "Todas las reseñas",
+    "comingSoon": "Reseña próximamente",
+    "carouselPrevious": "Reseñas anteriores",
+    "carouselNext": "Próximas reseñas",
+    "labels": {
+      "game": "Juego",
+      "platform": "Plataforma",
+      "genre": "Género",
+      "release": "Lanzamiento",
+      "developer": "Desarrolladora",
+      "publisher": "Publisher",
+      "publishingHouse": "Editorial",
+      "product": "Producto",
+      "format": "Formato"
+    }
   },
   "newsletter": {
     "footer": "Boletín"

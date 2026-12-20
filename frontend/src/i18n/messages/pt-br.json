@@ -86,38 +86,41 @@
   },
   "reviews": {
     "heading": "Reviews",
+    "intro": "Videogames, jogos de cartas e RPG de mesa, jogados e lidos com calma. Cada review traz a ficha do que foi analisado e um veredito em uma frase.",
+    "description": "Reviews de videogames, cardgames e RPG de mesa, cada uma com a ficha do que foi analisado e um veredito em uma frase.",
+    "filters": "Filtrar por tipo",
+    "all": "Todas",
     "categories": {
-      "games": {
-        "title": "Jogos",
-        "text": "Texto a definir."
-      },
-      "cardgame": {
-        "title": "Cardgame",
-        "text": "Texto a definir."
-      },
-      "rpg": {
-        "title": "RPG",
-        "text": "Texto a definir."
-      }
+      "videogames": "Videogames",
+      "card-games": "Cardgame",
+      "tabletop-rpg": "RPG de mesa"
     },
     "empty": "Ainda não há reviews aqui.",
     "unavailable": "As reviews estão indisponíveis agora. Tente de novo em alguns minutos.",
-    "published": "Publicada em",
     "notInLanguage": "Esta review não está disponível em português. Veja as outras reviews.",
     "read": "Ler a review",
-    "new": "Nova",
+    "new": "Novo",
     "more": "Outras reviews",
     "number": "Review número",
-    "details": "Detalhes",
-    "platform": "Plataforma",
-    "genres": "Gênero",
-    "developer": "Desenvolvedora",
-    "publisher": "Publicadora",
-    "bookPublisher": "Editora",
-    "cardGame": "Jogo",
-    "cardSet": "Coleção",
-    "rpgSystem": "Sistema",
-    "releaseYear": "Lançamento"
+    "kind": "Tipo",
+    "facts": "Ficha",
+    "verdict": "Veredito",
+    "latest": "Últimas reviews",
+    "allLink": "Todas as reviews",
+    "comingSoon": "Review em breve",
+    "carouselPrevious": "Reviews anteriores",
+    "carouselNext": "Próximas reviews",
+    "labels": {
+      "game": "Jogo",
+      "platform": "Plataforma",
+      "genre": "Gênero",
+      "release": "Lançamento",
+      "developer": "Desenvolvedora",
+      "publisher": "Publisher",
+      "publishingHouse": "Editora",
+      "product": "Produto",
+      "format": "Formato"
+    }
   },
   "newsletter": {
     "footer": "Newsletter"
