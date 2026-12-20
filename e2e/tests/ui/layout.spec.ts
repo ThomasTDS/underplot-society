@@ -91,9 +91,11 @@ test.describe("keyboard", () => {
     // Then the page content, and last the footer's links.
     expect(order).toContain(`a: ${en.articles.all}`);
     expect(order).toContain(`a: ${en.walkthroughs.all}`);
-    expect(order.slice(-8)).toEqual([
+    expect(order).toContain(`a: ${en.reviews.allLink}`);
+    expect(order.slice(-9)).toEqual([
       `a: ${en.nav.articles}`,
       `a: ${en.nav.walkthroughs}`,
+      `a: ${en.nav.reviews}`,
       `a: ${en.nav.about}`,
       `a: ${en.footerNav.privacy}`,
       `a: ${en.footerNav.accessibility}`,

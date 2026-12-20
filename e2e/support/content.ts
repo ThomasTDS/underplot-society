@@ -19,12 +19,12 @@ export const walkthroughSamples = {
   es: { slug: "ejemplo-una-primera-guia", title: "Ejemplo: una primera guía" },
 } as const satisfies Record<Locale, unknown>;
 
-/** SampleContentSeeder: a review of each category in every language. */
+/** SampleContentSeeder: a video game review and a card game review in every language; no RPG one. */
 export const reviewSamples = {
-  en: { games: ["sample-a-game-review", "Sample: a game review"], cardgame: ["sample-a-card-game-review", "Sample: a card game review"], rpg: ["sample-an-rpg-review", "Sample: an RPG review"] },
-  "pt-br": { games: ["exemplo-uma-review-de-jogo", "Exemplo: uma review de jogo"], cardgame: ["exemplo-uma-review-de-cardgame", "Exemplo: uma review de cardgame"], rpg: ["exemplo-uma-review-de-rpg", "Exemplo: uma review de RPG"] },
-  es: { games: ["ejemplo-una-resena-de-juego", "Ejemplo: una reseña de juego"], cardgame: ["ejemplo-una-resena-de-juego-de-cartas", "Ejemplo: una reseña de juego de cartas"], rpg: ["ejemplo-una-resena-de-rpg", "Ejemplo: una reseña de RPG"] },
-} as const satisfies Record<Locale, Record<"games" | "cardgame" | "rpg", readonly [string, string]>>;
+  en: { videogames: ["sample-a-video-game-review", "Sample: a video game review"], "card-games": ["sample-a-card-game-review", "Sample: a card game review"] },
+  "pt-br": { videogames: ["exemplo-uma-review-de-videogame", "Exemplo: uma review de videogame"], "card-games": ["exemplo-uma-review-de-cardgame", "Exemplo: uma review de cardgame"] },
+  es: { videogames: ["ejemplo-una-resena-de-videojuego", "Ejemplo: una reseña de videojuego"], "card-games": ["ejemplo-una-resena-de-cardgame", "Ejemplo: una reseña de cardgame"] },
+} as const satisfies Record<Locale, Record<"videogames" | "card-games", readonly [string, string]>>;
 
 /** XssProbeSeeder: an article made of script attempts, the same slug in every language. */
 export const XSS_PROBE = "xss-probe";
@@ -52,8 +52,8 @@ export function mainPages(options: { fallback?: boolean } = {}) {
     { name: `walkthrough list (${locale})`, path: `/${locale}/walkthroughs` },
     { name: `walkthrough (${locale})`, path: `/${locale}/walkthroughs/${walkthroughSamples[locale].slug}` },
     { name: `reviews (${locale})`, path: `/${locale}/reviews` },
-    { name: `review list (${locale})`, path: `/${locale}/reviews/games` },
-    { name: `review (${locale})`, path: `/${locale}/reviews/cardgame/${reviewSamples[locale].cardgame[0]}` },
+    { name: `review list (${locale})`, path: `/${locale}/reviews/videogames` },
+    { name: `review (${locale})`, path: `/${locale}/reviews/card-games/${reviewSamples[locale]["card-games"][0]}` },
     ...institutionalKeys.map((key) => ({ name: `${key} (${locale})`, path: `/${locale}/${key}` })),
   ]);
 }
