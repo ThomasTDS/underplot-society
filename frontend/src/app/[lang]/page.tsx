@@ -13,9 +13,12 @@ import { SystemStatus } from "@/components/SystemStatus";
 import { walkthroughLabels } from "@/components/walkthroughs/WalkthroughCard";
 import { WalkthroughComingSoon } from "@/components/walkthroughs/WalkthroughComingSoon";
 import { WalkthroughList, WalkthroughsUnavailable } from "@/components/walkthroughs/WalkthroughList";
+import { ReviewComingSoon, reviewLabels } from "@/components/reviews/ReviewCard";
+import { ReviewList, ReviewsUnavailable } from "@/components/reviews/ReviewList";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages, type Messages } from "@/i18n/dictionaries";
-import { loadArticles, loadUpcoming, loadUpcomingWalkthroughs, loadWalkthroughs } from "@/lib/content";
+import { loadArticles, loadReviews, loadUpcoming, loadUpcomingReview, loadUpcomingWalkthroughs, loadWalkthroughs } from "@/lib/content";
+import { reviewsEnabled } from "@/lib/features";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage, SITE_NAME } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 import articleStyles from "@/components/articles/articles.module.css";
@@ -62,6 +65,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           is left out while there is no walkthrough, published or coming. */}
       <Suspense fallback={null}>
         <LatestWalkthroughs lang={lang} messages={messages} />
+      </Suspense>
+
+      {/* Below the walkthroughs, by the same rule. */}
+      <Suspense fallback={null}>
+        <LatestReviews lang={lang} messages={messages} />
       </Suspense>
 
       <Suspense fallback={null}>
@@ -146,6 +154,55 @@ async function LatestWalkthroughs({ lang, messages }: { lang: Locale; messages: 
           <WalkthroughComingSoon items={soon} lang={lang} labels={labels} upcomingLabels={messages.upcoming} />
           <div>{latest}</div>
         </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * The latest reviews, laid out as the walkthroughs, with the next scheduled review (of
+ * any kind, no date) beside them. Nothing at all while the section is off, or none is
+ * published or scheduled.
+ */
+async function LatestReviews({ lang, messages }: { lang: Locale; messages: Messages }) {
+  if (!(await reviewsEnabled())) return null;
+  const labels = reviewLabels(messages);
+  const [result, upcoming] = await Promise.all([loadReviews(lang, { perPage: LATEST }), loadUpcomingReview(lang)]);
+  const soon = upcoming.kind === "ok" ? upcoming.data : null;
+  if (result.kind === "ok" && result.data.items.length === 0 && !soon) return null;
+
+  let latest;
+  if (result.kind !== "ok") {
+    latest = <ReviewsUnavailable labels={labels} />;
+  } else if (!soon && result.data.items.length <= 3) {
+    latest = <ReviewList reviews={result.data.items} lang={lang} labels={labels} soon={messages.upcoming.label} headingLevel={3} />;
+  } else {
+    latest = (
+      <Carousel previous={labels.carouselPrevious} next={labels.carouselNext}>
+        <ReviewList reviews={result.data.items} lang={lang} labels={labels} soon={messages.upcoming.label} headingLevel={3} carousel />
+      </Carousel>
+    );
+  }
+
+  return (
+    <section aria-labelledby="latest-reviews" data-section="reviews">
+      <div className={styles.headingRow}>
+        <h2 id="latest-reviews" className={styles.title}>
+          {labels.latest}
+        </h2>
+        <Link href={`/${lang}/reviews`}>{labels.allLink}</Link>
+      </div>
+      {soon ? (
+        <div className={articleStyles.withUpcoming}>
+          <section className={articleStyles.upcoming} data-upcoming="reviews" aria-label={labels.comingSoon}>
+            <div className={articleStyles.upcomingSlide}>
+              <ReviewComingSoon review={soon} lang={lang} labels={{ ...labels, soon: messages.upcoming.label }} />
+            </div>
+          </section>
+          <div>{latest}</div>
+        </div>
+      ) : (
+        latest
       )}
     </section>
   );

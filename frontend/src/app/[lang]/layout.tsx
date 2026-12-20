@@ -7,7 +7,7 @@ import { BackToTop } from "@/components/BackToTop";
 import { SurveyNote } from "@/components/Survey";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { reviewsEnabled } from "@/lib/features";
+import { reviewsListed } from "@/lib/features";
 import { baseMetadata } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 import { fontVariables } from "@/styles/fonts";
@@ -36,6 +36,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   }
 
   const messages = getMessages(lang);
+  // Not awaited: the menu and the footer wait for it inside their own Suspense boundaries.
+  const reviews = reviewsListed(lang);
 
   // suppressHydrationWarning: the theme script may set data-theme on <html> before React loads.
   return (
@@ -49,15 +51,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <a href="#content" className={styles.skipLink}>
           {messages.skipLink}
         </a>
-        {/* Not awaited: the menu waits for it inside its own Suspense boundary. */}
-        <SiteHeader lang={lang} messages={messages} reviews={reviewsEnabled()} />
+        <SiteHeader lang={lang} messages={messages} reviews={reviews} />
         {/* Everything below the header, on the illustrated background. */}
         <div className={styles.below}>
           {/* tabIndex lets the skip link move keyboard focus here, not only the scroll position. */}
           <main id="content" tabIndex={-1} className={styles.content}>
             {children}
           </main>
-          <SiteFooter lang={lang} messages={messages} />
+          <SiteFooter lang={lang} messages={messages} reviews={reviews} />
         </div>
         <BackToTop label={messages.backToTop} />
         <Suspense fallback={null}>
