@@ -23,7 +23,7 @@ class PageView extends Model
      * The pages that are counted, and nothing else: anything a client sends that is not
      * one of the site's pages is refused, so the table cannot fill with junk.
      */
-    public const PATH = '#^/(en|pt-br|es)(?:/(?:(?:articles|walkthroughs)(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|about|privacy|accessibility))?$#';
+    public const PATH = '#^/(en|pt-br|es)(?:/(?:(?:articles|walkthroughs)(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?|reviews(?:/(?:games|cardgame|rpg)(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?)?|about|privacy|accessibility))?$#';
 
     protected function casts(): array
     {
