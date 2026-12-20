@@ -601,8 +601,9 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 1rem;
-  /* Cards scrolled past would show in the side padding: only the top and bottom keep it. */
-  clip-path: inset(0 1rem);
+  /* Cards scrolled past would show in the right padding, so it is cut. The left one stays:
+     a walkthrough's stamp sticks out there, and at rest the card before is a gap away. */
+  clip-path: inset(0 1rem 0 0);
 }
 
 /* With the arrows there, the scrollbar is only clutter; without the script it stays. */

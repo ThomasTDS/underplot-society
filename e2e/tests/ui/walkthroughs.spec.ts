@@ -130,6 +130,14 @@ test("the home page shows the latest walkthroughs below the articles, with a red
     .getByText(en.walkthroughs.new, { exact: true });
   await expect(stamp).toBeVisible();
   await expect(stamp).toHaveCSS("background-color", RED);
+  // Whole, as an article's: its left end, past the card's edge, is not cut off.
+  await stamp.scrollIntoViewIfNeeded();
+  const box = (await stamp.boundingBox())!;
+  const atLeftEnd = await stamp.evaluate(
+    (el, { x, y }) => el.contains(document.elementFromPoint(x, y)),
+    { x: box.x + 6, y: box.y + box.height / 2 },
+  );
+  expect(atLeftEnd, "the stamp's left end shows").toBe(true);
 
   await home.walkthroughs
     .getByRole("link", { name: en.walkthroughs.all })
