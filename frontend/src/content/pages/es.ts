@@ -64,7 +64,7 @@ export const pages: InstitutionalPages = {
     title: "Privacidad",
     description: "Qué datos trata este sitio, por qué y con quién, según la ley brasileña de protección de datos (LGPD).",
     draft: false,
-    updated: "2026-12-17",
+    updated: "2026-12-20",
     intro: [
       "En resumen: este sitio no pide, no recoge y no vende datos personales. No hay cuentas, formularios, comentarios, anuncios ni rastreo. Abajo está, en detalle, todo lo que ocurre cuando lo visitas.",
     ],
@@ -121,6 +121,7 @@ export const pages: InstitutionalPages = {
         heading: "Métricas de audiencia",
         blocks: [
           "Para saber qué textos se leen, el servidor del sitio cuenta cuántas veces se abre cada página al día. Solo se guarda ese total: ninguna dirección IP, cookie, identificador del navegador ni dato sobre quién leyó. Los robots no cuentan, y ningún script de métricas se ejecuta en tu navegador.",
+          "Cuando alguien llega al sitio desde fuera, el servidor también suma, por día, tres datos por separado: el dominio del sitio de donde vino la persona (por ejemplo, linkedin.com, o \"directo\" cuando no hay ninguno), la campaña indicada en el enlace (el parámetro utm_source, solo para una lista fija de canales) y el país, informado por Cloudflare. Estos conteos no se cruzan entre sí ni con la página visitada. No se guardan la dirección completa de origen, la dirección IP ni la identificación del navegador, y nada de esto queda guardado en tu navegador. Los clics dentro del propio sitio no entran en este conteo.",
         ],
       },
       {

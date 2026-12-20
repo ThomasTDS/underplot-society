@@ -55,7 +55,7 @@ export const pages: InstitutionalPages = {
     title: "Privacy",
     description: "What data this site handles, why and with whom, under Brazil's data protection law (LGPD).",
     draft: false,
-    updated: "2026-12-17",
+    updated: "2026-12-20",
     intro: [
       "In short: this site does not ask for, collect or sell personal data. There are no accounts, forms, comments, ads or tracking. Below is, in detail, everything that happens when you visit.",
     ],
@@ -112,6 +112,7 @@ export const pages: InstitutionalPages = {
         heading: "Audience metrics",
         blocks: [
           "To know which texts are read, the site's server counts how many times each page is opened per day. Only that total is kept: no IP address, cookie, browser identifier or data about who read it. Bots are not counted, and no metrics script runs in your browser.",
+          "When someone arrives at the site from elsewhere, the server also adds up, per day, three separate pieces of information: the domain of the site they came from (for example, linkedin.com, or \"direct\" when there is none), the campaign named in the link (the utm_source parameter, only for a fixed list of channels) and the country, as reported by Cloudflare. These counts are not combined with each other or with the page visited. The full address they came from, the IP address and the browser's identification are not kept, and none of this is saved in your browser. Clicks within the site itself are not counted.",
         ],
       },
       {

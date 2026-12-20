@@ -66,7 +66,7 @@ export const pages: InstitutionalPages = {
     title: "Privacidade",
     description: "Quais dados este site trata, por quê e com quem, de acordo com a LGPD.",
     draft: false,
-    updated: "2026-12-17",
+    updated: "2026-12-20",
     intro: [
       "Resumo: este site não pede, não coleta e não vende dados pessoais. Não há conta, formulário, comentário, anúncio ou rastreamento. Abaixo está, em detalhe, tudo o que acontece quando você o visita.",
     ],
