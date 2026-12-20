@@ -19,10 +19,10 @@ export async function proxy(request: NextRequest) {
   if (isLocale(firstSegment)) {
     // An article or walkthrough that does not exist gets a real 404 status. The page
     // itself cannot set it: by the time it knows, the response has started streaming.
-    const page = CONTENT_PATH.exec(pathname);
+    const page = contentPage(pathname);
     // Client-side navigations and prefetches are left to the page, which shows the
     // same message in place.
-    if (page && !isClientFetch(request) && (await contentExists(page[1] as ContentKind, firstSegment, page[2])) === false) {
+    if (page && !isClientFetch(request) && (await contentExists(page, firstSegment)) === false) {
       const notFound = await notFoundPage(firstSegment);
       if (notFound) return notFound;
     }
@@ -76,27 +76,40 @@ function isClientFetch(request: NextRequest): boolean {
 }
 
 const CONTENT_PATH = /^\/[^/]+\/(articles|walkthroughs)\/([^/]+)\/?$/;
+/** A review lives one level deeper, under its kind: /pt-br/reviews/card-games/slug. */
+const REVIEW_PATH = /^\/[^/]+\/(reviews)\/([^/]+)\/([^/]+)\/?$/;
 
-type ContentKind = "articles" | "walkthroughs";
+type ContentKind = "articles" | "walkthroughs" | "reviews";
+type ContentPage = { kind: ContentKind; slug: string; category?: string };
 
 const EXISTS: Record<ContentKind, string> = {
   articles: "/internal/article-exists",
   walkthroughs: "/internal/walkthrough-exists",
+  reviews: "/internal/review-exists",
 };
+
+function contentPage(pathname: string): ContentPage | null {
+  const page = CONTENT_PATH.exec(pathname);
+  if (page) return { kind: page[1] as ContentKind, slug: page[2] };
+  const review = REVIEW_PATH.exec(pathname);
+  if (review) return { kind: "reviews", category: review[2], slug: review[3] };
+  return null;
+}
 
 /** The site's own server, from inside the container (never through Cloudflare). */
 const SELF = `http://127.0.0.1:${process.env.PORT ?? "3000"}`;
 
 /**
- * Asks /internal/article-exists (or walkthrough-exists), which reads the same tagged
+ * Asks /internal/article-exists (or walkthrough-exists, review-exists), which reads the same tagged
  * cache as the page. null when it cannot tell (timeout, API down): the page then
  * renders as usual.
  */
-async function contentExists(kind: ContentKind, locale: string, slug: string): Promise<boolean | null> {
+async function contentExists({ kind, slug, category }: ContentPage, locale: string): Promise<boolean | null> {
   try {
     const url = new URL(EXISTS[kind], SELF);
     url.searchParams.set("locale", locale);
     url.searchParams.set("slug", slug);
+    if (category !== undefined) url.searchParams.set("category", category);
     const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(3000) });
     if (!response.ok) return null;
     const { exists } = (await response.json()) as { exists?: unknown };
