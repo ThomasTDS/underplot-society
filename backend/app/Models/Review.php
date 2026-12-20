@@ -18,52 +18,60 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 /**
- * What the language versions of a review share: its category (games, card games or
- * tabletop RPG), its number (its own sequence), cover, and the details that read the
- * same in every language; which details apply depends on the category. Text, genres,
- * slug and publication state live in ReviewTranslation. Publishing works as it does
- * for walkthroughs.
+ * What the language versions of a review share: its kind (video games, card games or
+ * tabletop RPG), its number (its own sequence), cover, and the fact sheet's proper
+ * names. Text, verdict, the translatable entries, slug and publication state live in
+ * ReviewTranslation. Publishing works as it does for walkthroughs.
  *
  * @property int $id
  * @property ReviewCategory $category
  * @property int|null $number "Nº 003"; given on the first publication
  * @property int|null $cover_media_id
- * @property string|null $platform Games
- * @property string|null $developer Games
- * @property string|null $card_game Card games, such as Magic: The Gathering
- * @property string|null $card_set Card games: the set reviewed
- * @property string|null $rpg_system Tabletop RPG: the rules system
- * @property string|null $publisher Games and tabletop RPG
- * @property int|null $release_year Games and tabletop RPG
+ * @property string $game The game's name, or the brand of the card game or RPG
+ * @property string|null $platform Video games only
+ * @property string|null $release "1998" or "1994-03-12"
+ * @property string|null $developer
+ * @property string|null $publisher
  * @property-read Media|null $cover
  */
-#[Fillable([
-    'category', 'number', 'cover_media_id', 'platform', 'developer', 'card_game', 'card_set',
-    'rpg_system', 'publisher', 'release_year',
-])]
+#[Fillable(['category', 'number', 'cover_media_id', 'game', 'platform', 'release', 'developer', 'publisher'])]
 class Review extends Model
 {
     /** @use HasFactory<ReviewFactory> */
     use HasFactory;
 
-    /** The details each category uses; the others are emptied on save. */
-    public const DETAILS = [
-        'games' => ['platform', 'developer', 'publisher', 'release_year'],
-        'cardgame' => ['card_game', 'card_set'],
-        'rpg' => ['rpg_system', 'publisher', 'release_year'],
-    ];
+    /** A year, or a full date: what the release accepts. */
+    public const RELEASE_PATTERN = '/^\d{4}(-\d{2}-\d{2})?$/';
 
     protected static function booted(): void
     {
-        // A review moved to another category keeps no details of the old one.
+        // Only video games have a platform.
         static::saving(function (self $review) {
-            $kept = self::DETAILS[$review->category->value];
-            foreach (array_unique(array_merge(...array_values(self::DETAILS))) as $field) {
-                if (! in_array($field, $kept, true)) {
-                    $review->{$field} = null;
-                }
+            if ($review->category !== ReviewCategory::Videogames) {
+                $review->platform = null;
             }
         });
+
+        // Moved to another kind: its translations drop the entries the new kind lacks.
+        static::saved(function (self $review) {
+            if ($review->wasChanged('category')) {
+                $review->translations()->get()->each->save();
+            }
+        });
+    }
+
+    /** Whether $value is a year or a real calendar date. */
+    public static function isRelease(?string $value): bool
+    {
+        if ($value === null || preg_match(self::RELEASE_PATTERN, $value) !== 1) {
+            return false;
+        }
+        if (strlen($value) === 4) {
+            return true;
+        }
+        [$year, $month, $day] = array_map('intval', explode('-', $value));
+
+        return checkdate($month, $day, $year);
     }
 
     /**
@@ -90,21 +98,6 @@ class Review extends Model
     public function translations(): HasMany
     {
         return $this->hasMany(ReviewTranslation::class);
-    }
-
-    /**
-     * What the cards show next to the title: the platform of a game, the card game,
-     * or the rules system of a tabletop RPG.
-     */
-    public function cardLabel(): ?string
-    {
-        $label = match ($this->category) {
-            ReviewCategory::Games => $this->platform,
-            ReviewCategory::Cardgame => $this->card_game,
-            ReviewCategory::Rpg => $this->rpg_system,
-        };
-
-        return filled($label) ? $label : null;
     }
 
     /**

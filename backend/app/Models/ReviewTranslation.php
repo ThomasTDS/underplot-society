@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Locale;
 use App\Enums\PublicationStatus;
+use App\Enums\ReviewCategory;
 use Carbon\CarbonImmutable;
 use Database\Factories\ReviewTranslationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,8 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Locale $locale
  * @property string $slug
  * @property string $title
- * @property string $summary Shown in the cards
- * @property list<string>|null $genres Games only
+ * @property string $summary For search results and the "coming soon" card
+ * @property string $verdict One sentence
+ * @property string|null $genre Video games only
+ * @property string|null $product Card games and tabletop RPG
+ * @property string|null $format Card games only
  * @property string $body Markdown
  * @property PublicationStatus $status
  * @property CarbonImmutable|null $published_at
@@ -31,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Review $review
  */
 #[Fillable([
-    'locale', 'slug', 'title', 'summary', 'genres', 'body', 'status', 'published_at',
+    'locale', 'slug', 'title', 'summary', 'verdict', 'genre', 'product', 'format', 'body', 'status', 'published_at',
     'seo_title', 'seo_description',
 ])]
 class ReviewTranslation extends Model
@@ -39,13 +43,22 @@ class ReviewTranslation extends Model
     /** @use HasFactory<ReviewTranslationFactory> */
     use HasFactory;
 
-    /** One or two genres per game review. */
-    public const MAX_GENRES = 2;
-
     protected static function booted(): void
     {
-        // Published without a date means published now.
+        // Published without a date means published now. Entries the review's kind does
+        // not have are dropped.
         static::saving(function (self $translation) {
+            $category = $translation->review->category;
+            if ($category !== ReviewCategory::Videogames) {
+                $translation->genre = null;
+            }
+            if ($category === ReviewCategory::Videogames) {
+                $translation->product = null;
+            }
+            if ($category !== ReviewCategory::CardGames) {
+                $translation->format = null;
+            }
+
             if ($translation->status === PublicationStatus::Published && $translation->published_at === null) {
                 $translation->published_at = CarbonImmutable::now();
             }
@@ -75,7 +88,6 @@ class ReviewTranslation extends Model
             'locale' => Locale::class,
             'status' => PublicationStatus::class,
             'published_at' => 'immutable_datetime',
-            'genres' => 'array',
         ];
     }
 
@@ -99,21 +111,6 @@ class ReviewTranslation extends Model
     protected function inLocale(Builder $query, Locale $locale): void
     {
         $query->where('locale', $locale);
-    }
-
-    /**
-     * The genres, trimmed, without blanks, at most two.
-     *
-     * @return list<string>
-     */
-    public function genreList(): array
-    {
-        $genres = array_values(array_filter(
-            array_map(fn ($g) => trim((string) $g), $this->genres ?? []),
-            fn (string $g) => $g !== '',
-        ));
-
-        return array_slice($genres, 0, self::MAX_GENRES);
     }
 
     /**

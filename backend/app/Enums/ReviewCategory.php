@@ -3,14 +3,14 @@
 namespace App\Enums;
 
 /**
- * The three kinds of review, each with its own page on the site. The value is also
- * the address segment (/reviews/games).
+ * The three kinds of review. The value is also the filter's address segment
+ * (/reviews/card-games).
  */
 enum ReviewCategory: string
 {
-    case Games = 'games';
-    case Cardgame = 'cardgame';
-    case Rpg = 'rpg';
+    case Videogames = 'videogames';
+    case CardGames = 'card-games';
+    case TabletopRpg = 'tabletop-rpg';
 
     /**
      * @return list<string>
@@ -23,9 +23,9 @@ enum ReviewCategory: string
     public function label(): string
     {
         return match ($this) {
-            self::Games => 'Games',
-            self::Cardgame => 'Card games',
-            self::Rpg => 'Tabletop RPG',
+            self::Videogames => 'Video games',
+            self::CardGames => 'Cardgame',
+            self::TabletopRpg => 'Tabletop RPG',
         };
     }
 }

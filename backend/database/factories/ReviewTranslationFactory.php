@@ -27,7 +27,7 @@ class ReviewTranslationFactory extends Factory
             'slug' => Str::slug($title),
             'title' => rtrim($title, '.'),
             'summary' => fake()->paragraph(),
-            'genres' => ['RPG'],
+            'verdict' => 'A sample verdict in one sentence.',
             'body' => "## Chapter 1\n\n".fake()->paragraph()."\n\n## Chapter 2\n\n".fake()->paragraph(),
             'status' => PublicationStatus::Draft,
             'published_at' => null,

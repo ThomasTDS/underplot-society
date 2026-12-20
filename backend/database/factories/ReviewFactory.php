@@ -17,9 +17,11 @@ class ReviewFactory extends Factory
     public function definition(): array
     {
         return [
-            'category' => ReviewCategory::Games,
+            'category' => ReviewCategory::Videogames,
             'cover_media_id' => null,
+            'game' => 'Sample Game',
             'platform' => 'PlayStation',
+            'release' => '1998',
         ];
     }
 }

@@ -11,27 +11,25 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // What the three language versions of a review share: its category, its own
-        // number sequence, the cover, and the details that read the same in every
-        // language. Which details apply depends on the category; all are optional and
-        // the site shows only those filled in.
+        // What the three language versions of a review share: its kind, its own number
+        // sequence, the cover, and the fact sheet's proper names, which read the same
+        // in every language. Only the game is required; the site shows only the
+        // entries filled in.
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();
             $table->enum('category', ReviewCategory::values());
             // "Nº 003", separate from articles and walkthroughs. Given on the first publication.
             $table->unsignedInteger('number')->nullable()->unique();
             $table->foreignId('cover_media_id')->nullable()->constrained('media')->nullOnDelete();
-            // Games.
+            // The game's name, or the brand of the card game or RPG.
+            $table->string('game', 120);
+            // Video games only.
             $table->string('platform', 120)->nullable();
+            // Only a year ("1998") or a full date ("1994-03-12"), shown as entered.
+            $table->string('release', 10)->nullable();
             $table->string('developer', 120)->nullable();
-            // Card games: the game (Magic: The Gathering) and the set reviewed.
-            $table->string('card_game', 120)->nullable();
-            $table->string('card_set', 120)->nullable();
-            // Tabletop RPG: the rules system.
-            $table->string('rpg_system', 120)->nullable();
-            // Games and tabletop RPG.
+            // Publisher of a video game; publishing house of a card game or RPG.
             $table->string('publisher', 120)->nullable();
-            $table->unsignedSmallInteger('release_year')->nullable();
             $table->timestamps();
 
             $table->index('category');
@@ -43,10 +41,17 @@ return new class extends Migration
             $table->enum('locale', Locale::values());
             $table->string('slug', 150);
             $table->string('title', 200);
-            // Shown in the cards.
+            // For search results and the "coming soon" card.
             $table->text('summary');
-            // Games only: one or two genres, in this language.
-            $table->json('genres')->nullable();
+            // The verdict in one sentence: on the card and at the end of the review.
+            $table->string('verdict', 250);
+            // Video games only.
+            $table->string('genre', 80)->nullable();
+            // Card games and tabletop RPG: the item reviewed (core rulebook, starter deck).
+            $table->string('product', 120)->nullable();
+            // Card games only (Commander, two players).
+            $table->string('format', 120)->nullable();
+            // Markdown.
             $table->longText('body');
             $table->enum('status', PublicationStatus::values())->default(PublicationStatus::Draft->value);
             // Set when published; a future date schedules the publication.

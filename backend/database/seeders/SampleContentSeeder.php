@@ -3,10 +3,10 @@
 namespace Database\Seeders;
 
 use App\Enums\Locale;
+use App\Enums\ReviewCategory;
 use App\Models\Area;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
-use App\Enums\ReviewCategory;
 use App\Models\Review;
 use App\Models\ReviewTranslation;
 use App\Models\Walkthrough;
@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Sample articles, a sample walkthrough and a sample review of each category for staging and the end-to-end tests, in
+ * Sample articles, a sample walkthrough and two sample reviews (a video game and a
+ * card game; no tabletop RPG, so its filter stays hidden) for staging and the end-to-end tests, in
  * all three languages.
  * Every title starts with "Sample", so they are easy to find and delete before
  * launch. Safe to run again: existing samples are left alone.
@@ -139,50 +140,46 @@ class SampleContentSeeder extends Seeder
     }
 
     /**
-     * A review in each category, with its own details; the card game one leaves its
-     * set empty, which the page must not show.
+     * A review of each kind. The video game one has a full release date and no
+     * developer; the card game one only a release year: the page must show the date as
+     * entered and leave the empty entry out.
      */
     private function reviews(CarbonInterface $publishedAt): void
     {
         $samples = [
-            [ReviewCategory::Games, ['platform' => 'PlayStation 5', 'developer' => 'Sample Studio', 'release_year' => 2024], ['RPG'], [
-                'en' => ['sample-a-game-review', 'Sample: a game review'],
-                'pt-br' => ['exemplo-uma-review-de-jogo', 'Exemplo: uma review de jogo'],
-                'es' => ['ejemplo-una-resena-de-juego', 'Ejemplo: una reseña de juego'],
+            [ReviewCategory::Videogames, ['game' => 'Sample Quest', 'platform' => 'Mega Drive', 'release' => '1994-03-12', 'publisher' => 'Sample Publisher'], ['genre' => ['en' => 'Action RPG', 'pt-br' => 'RPG de ação', 'es' => 'RPG de acción']], [
+                'en' => ['sample-a-video-game-review', 'Sample: a video game review'],
+                'pt-br' => ['exemplo-uma-review-de-videogame', 'Exemplo: uma review de videogame'],
+                'es' => ['ejemplo-una-resena-de-videojuego', 'Ejemplo: una reseña de videojuego'],
             ]],
-            [ReviewCategory::Cardgame, ['card_game' => 'Sample Card Game'], [], [
+            [ReviewCategory::CardGames, ['game' => 'Sample Card Game', 'release' => '2022', 'developer' => 'Sample Studio', 'publisher' => 'Sample House'], ['product' => ['en' => 'Starter box', 'pt-br' => 'Caixa de estreia', 'es' => 'Caja de inicio'], 'format' => ['en' => 'Two players', 'pt-br' => 'Dois jogadores', 'es' => 'Dos jugadores']], [
                 'en' => ['sample-a-card-game-review', 'Sample: a card game review'],
                 'pt-br' => ['exemplo-uma-review-de-cardgame', 'Exemplo: uma review de cardgame'],
-                'es' => ['ejemplo-una-resena-de-juego-de-cartas', 'Ejemplo: una reseña de juego de cartas'],
-            ]],
-            [ReviewCategory::Rpg, ['rpg_system' => 'Sample System', 'publisher' => 'Sample Press', 'release_year' => 2020], [], [
-                'en' => ['sample-an-rpg-review', 'Sample: an RPG review'],
-                'pt-br' => ['exemplo-uma-review-de-rpg', 'Exemplo: uma review de RPG'],
-                'es' => ['ejemplo-una-resena-de-rpg', 'Ejemplo: una reseña de RPG'],
+                'es' => ['ejemplo-una-resena-de-cardgame', 'Ejemplo: una reseña de cardgame'],
             ]],
         ];
         $texts = [
-            'en' => ['A sample review, to check the card, the list and the page.', 'Sample review text.', 'Verdict'],
-            'pt-br' => ['Uma review de exemplo, para conferir o card, a lista e a página.', 'Texto de review de exemplo.', 'Veredito'],
-            'es' => ['Una reseña de ejemplo, para revisar la tarjeta, la lista y la página.', 'Texto de reseña de ejemplo.', 'Veredicto'],
+            'en' => ['A sample review, to check the card, the list and the page.', 'Sample review text.', 'A sample verdict in one sentence.'],
+            'pt-br' => ['Uma review de exemplo, para conferir o card, a lista e a página.', 'Texto de review de exemplo.', 'Um veredito de exemplo em uma frase.'],
+            'es' => ['Una reseña de ejemplo, para revisar la tarjeta, la lista y la página.', 'Texto de reseña de ejemplo.', 'Un veredicto de ejemplo en una frase.'],
         ];
 
-        foreach ($samples as $i => [$category, $details, $genres, $titles]) {
+        foreach ($samples as $i => [$category, $facts, $translated, $titles]) {
             if (ReviewTranslation::where('locale', Locale::En)->where('slug', $titles['en'][0])->exists()) {
                 continue;
             }
 
-            $review = Review::create(['category' => $category] + $details);
+            $review = Review::create(['category' => $category] + $facts);
             foreach ($titles as $locale => [$slug, $title]) {
-                [$summary, $text, $heading] = $texts[$locale];
+                [$summary, $text, $verdict] = $texts[$locale];
                 $review->translations()->create([
                     'locale' => $locale,
                     'slug' => $slug,
                     'title' => $title,
                     'summary' => $summary,
-                    'genres' => $genres,
-                    'body' => "{$text}\n\n## {$heading}\n\n{$text}",
-                ]);
+                    'verdict' => $verdict,
+                    'body' => "{$text}\n\n{$text}",
+                ] + array_map(fn (array $byLocale) => $byLocale[$locale], $translated));
             }
             $review->publish($publishedAt->copy()->addHours($i));
         }
