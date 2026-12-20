@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fill, formatDate, formatRelease } from "./format";
+import { fill, formatDate, formatRelease, formatReleaseEntry } from "./format";
 
 describe("formatDate", () => {
   it.each([
@@ -60,5 +60,17 @@ describe("formatRelease", () => {
 describe("fill", () => {
   it("replaces known placeholders and keeps unknown ones", () => {
     expect(fill("Page {page} of {total} {x}", { page: 2, total: 5 })).toBe("Page 2 of 5 {x}");
+  });
+});
+
+describe("formatReleaseEntry", () => {
+  it("keeps a year as it is", () => {
+    expect(formatReleaseEntry("1998", "pt-br")).toBe("1998");
+  });
+
+  it("writes a full date with numbers, in the language's order", () => {
+    expect(formatReleaseEntry("1994-03-12", "pt-br")).toBe("12/03/1994");
+    expect(formatReleaseEntry("1994-03-12", "es")).toBe("12/03/1994");
+    expect(formatReleaseEntry("1994-03-12", "en")).toBe("03/12/1994");
   });
 });

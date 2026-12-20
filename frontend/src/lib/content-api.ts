@@ -9,7 +9,8 @@ import { DEFAULT_TIMEOUT_MS } from "./api-status";
  */
 
 export type Area = { slug: string; name: string };
-export type Cover = { url: string; alt: string; width: number; height: number };
+/** credit: who made or owns the image, or null. */
+export type Cover = { url: string; alt: string; width: number; height: number; credit?: string | null };
 /** One line of an article's fact sheet, in the page's language: "Game: Monster Rancher". */
 export type Fact = { label: string; value: string };
 
@@ -92,13 +93,29 @@ export type WalkthroughPage = {
   total: number;
 };
 
-/** The three kinds of review; each is also its address segment (/reviews/games). */
-export const REVIEW_CATEGORIES = ["games", "cardgame", "rpg"] as const;
+/** The three kinds of review; each is also its filter's address segment (/reviews/card-games). */
+export const REVIEW_CATEGORIES = ["videogames", "card-games", "tabletop-rpg"] as const;
 export type ReviewCategory = (typeof REVIEW_CATEGORIES)[number];
 
 export function isReviewCategory(value: unknown): value is ReviewCategory {
   return typeof value === "string" && (REVIEW_CATEGORIES as readonly string[]).includes(value);
 }
+
+/**
+ * A review's fact sheet. Only the game is always set; an entry left empty in the
+ * panel, or one the review's kind does not have, is null and not shown.
+ */
+export type ReviewFacts = {
+  game: string;
+  platform: string | null;
+  genre: string | null;
+  /** Only a year ("1998") or a full date ("1994-03-12"), as entered. */
+  release: string | null;
+  developer: string | null;
+  publisher: string | null;
+  product: string | null;
+  format: string | null;
+};
 
 /** A review in a list. */
 export type ReviewSummary = {
@@ -108,26 +125,21 @@ export type ReviewSummary = {
   slug: string;
   title: string;
   summary: string;
+  /** The verdict in one sentence. */
+  verdict: string;
+  /** Not shown; only tells which review is new. */
   publishedAt: string;
   cover: Cover | null;
-  /** The platform, card game or rules system shown next to the title, or null. */
-  label: string | null;
+  facts: ReviewFacts;
 };
 
-/** A review's details; which apply depends on the category, and an empty one is null. */
-export type ReviewDetails = {
-  platform: string | null;
-  genres: string[];
-  developer: string | null;
-  cardGame: string | null;
-  cardSet: string | null;
-  rpgSystem: string | null;
-  publisher: string | null;
-  releaseYear: number | null;
-};
+/** The next scheduled review, as its "coming soon" card shows it: nothing to open, no date. */
+export type UpcomingReview = Omit<ReviewSummary, "slug" | "verdict" | "publishedAt">;
+
+/** How many reviews of a kind are out, and whether one is scheduled. */
+export type ReviewCategoryCount = { category: ReviewCategory; published: number; scheduled: boolean };
 
 export type Review = ReviewSummary & {
-  details: ReviewDetails;
   bodyHtml: string;
   translations: Partial<Record<Locale, string>>;
   seo: { title: string; description: string };
@@ -139,6 +151,8 @@ export type ReviewPage = {
   page: number;
   lastPage: number;
   total: number;
+  /** Every kind, in order, whatever the filter. */
+  categories: ReviewCategoryCount[];
 };
 
 /** A survey readers are invited to answer, on an outside service. */
@@ -224,6 +238,21 @@ export async function getReview(locale: Locale, slug: string, options?: ContentO
     return { kind: "not-found" };
   }
   return request(`/api/v1/${locale}/reviews/${slug}`, (body) => parseReview(data(body)), options, [404]);
+}
+
+/** The next scheduled review, of any kind, or null when none is. */
+export async function getUpcomingReview(locale: Locale, options?: ContentOptions): Promise<Result<UpcomingReview | null>> {
+  return request(
+    `/api/v1/${locale}/upcoming/reviews`,
+    (body) => {
+      if (!isObj(body) || !("data" in body)) return null;
+      if (body.data === null) return { value: null };
+      const item = parseReviewFields(body.data);
+      return item ? { value: item } : null;
+    },
+    options,
+    [],
+  ).then((result) => (result.kind === "ok" ? { kind: "ok", data: result.data.value } : result));
 }
 
 /** The next scheduled walkthroughs (all due at the same, earliest time), in title order. */
@@ -341,7 +370,8 @@ function parseCover(value: unknown): Cover | null {
   } catch {
     return null;
   }
-  return { url, alt, width, height };
+  const credit = optionalText(value.credit);
+  return credit ? { url, alt, width, height, credit } : { url, alt, width, height };
 }
 
 /** Optional extras: a missing or odd value means none, not an unusable article. */
@@ -528,32 +558,47 @@ function parseWalkthroughPage(body: unknown): WalkthroughPage | null {
   return { items, page, lastPage, total };
 }
 
-function parseReviewSummary(value: unknown): ReviewSummary | null {
+function parseReviewFacts(value: unknown): ReviewFacts | null {
   if (!isObj(value)) return null;
-  const slug = str(value.slug);
+  const game = str(value.game);
+  if (!game) return null;
+  return {
+    game,
+    platform: optionalText(value.platform),
+    genre: optionalText(value.genre),
+    release: typeof value.release === "string" && /^\d{4}(-\d{2}-\d{2})?$/.test(value.release) ? value.release : null,
+    developer: optionalText(value.developer),
+    publisher: optionalText(value.publisher),
+    product: optionalText(value.product),
+    format: optionalText(value.format),
+  };
+}
+
+function parseReviewFields(value: unknown): UpcomingReview | null {
+  if (!isObj(value)) return null;
   const title = str(value.title);
   const summary = str(value.summary);
-  const publishedAt = str(value.published_at);
-  if (!slug || !title || summary === null || !publishedAt || Number.isNaN(Date.parse(publishedAt))) return null;
-  if (!isReviewCategory(value.category)) return null;
+  if (!title || summary === null || !isReviewCategory(value.category)) return null;
   const cover = value.cover === null ? null : parseCover(value.cover);
   if (value.cover !== null && !cover) return null;
+  const facts = parseReviewFacts(value.facts);
+  if (!facts) return null;
+  return { number: parseNumber(value.number), category: value.category, title, summary, cover, facts };
+}
 
-  return {
-    number: parseNumber(value.number),
-    category: value.category,
-    slug,
-    title,
-    summary,
-    publishedAt,
-    cover,
-    label: optionalText(value.label),
-  };
+function parseReviewSummary(value: unknown): ReviewSummary | null {
+  const fields = parseReviewFields(value);
+  if (!fields || !isObj(value)) return null;
+  const slug = str(value.slug);
+  const verdict = str(value.verdict);
+  const publishedAt = str(value.published_at);
+  if (!slug || verdict === null || !publishedAt || Number.isNaN(Date.parse(publishedAt))) return null;
+  return { ...fields, slug, verdict, publishedAt };
 }
 
 function parseReview(value: unknown): Review | null {
   const summary = parseReviewSummary(value);
-  if (!summary || !isObj(value) || !isObj(value.details) || !isObj(value.seo)) return null;
+  if (!summary || !isObj(value) || !isObj(value.seo)) return null;
   const bodyHtml = str(value.body_html);
   const translations = parseTranslations(value.translations);
   const seoTitle = str(value.seo.title);
@@ -561,25 +606,7 @@ function parseReview(value: unknown): Review | null {
   if (bodyHtml === null || !translations || !seoTitle || seoDescription === null) return null;
   const updatedAt = value.updated_at === null ? null : str(value.updated_at);
   if (updatedAt === null && value.updated_at !== null) return null;
-
-  const details = value.details;
-  return {
-    ...summary,
-    details: {
-      platform: optionalText(details.platform),
-      genres: parseGenres(details.genres),
-      developer: optionalText(details.developer),
-      cardGame: optionalText(details.card_game),
-      cardSet: optionalText(details.card_set),
-      rpgSystem: optionalText(details.rpg_system),
-      publisher: optionalText(details.publisher),
-      releaseYear: parseNumber(details.release_year),
-    },
-    bodyHtml,
-    translations,
-    seo: { title: seoTitle, description: seoDescription },
-    updatedAt,
-  };
+  return { ...summary, bodyHtml, translations, seo: { title: seoTitle, description: seoDescription }, updatedAt };
 }
 
 function parseReviewPage(body: unknown): ReviewPage | null {
@@ -587,5 +614,14 @@ function parseReviewPage(body: unknown): ReviewPage | null {
   const items = list(body.data, parseReviewSummary);
   const { current_page: page, last_page: lastPage, total } = body.meta;
   if (!items || typeof page !== "number" || typeof lastPage !== "number" || typeof total !== "number") return null;
-  return { items, page, lastPage, total };
+  const counts = Array.isArray(body.meta.categories) ? body.meta.categories : [];
+  const categories = REVIEW_CATEGORIES.map((category) => {
+    const found = counts.find((c): c is Record<string, unknown> => isObj(c) && c.category === category);
+    return {
+      category,
+      published: found && typeof found.published === "number" ? found.published : 0,
+      scheduled: found?.scheduled === true,
+    };
+  });
+  return { items, page, lastPage, total, categories };
 }

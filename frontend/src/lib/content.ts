@@ -5,6 +5,7 @@ import {
   getArticle,
   getSurvey,
   getReview,
+  getUpcomingReview,
   getWalkthrough,
   listAreas,
   listArticles,
@@ -19,6 +20,7 @@ import {
   type Review,
   type ReviewCategory,
   type ReviewPage,
+  type UpcomingReview,
   type Survey,
   type Upcoming,
   type UpcomingWalkthrough,
@@ -111,6 +113,13 @@ async function cachedReview(locale: Locale, slug: string) {
   return cachedOrThrow(await getReview(locale, slug));
 }
 
+async function cachedUpcomingReview(locale: Locale) {
+  "use cache";
+  cacheLife(UPCOMING_LIFE);
+  cacheTag(...contentTags.reviews(locale));
+  return cachedOrThrow(await getUpcomingReview(locale));
+}
+
 async function cachedSurvey(locale: Locale) {
   "use cache";
   cacheLife(UPCOMING_LIFE);
@@ -175,6 +184,11 @@ export function loadReviews(
 
 export function loadReview(locale: Locale, slug: string): Promise<Result<Review>> {
   return orError(() => cachedReview(locale, slug));
+}
+
+/** The next scheduled review, of any kind, or null. */
+export function loadUpcomingReview(locale: Locale): Promise<Result<UpcomingReview | null>> {
+  return orError(() => cachedUpcomingReview(locale));
 }
 
 /** The next scheduled walkthroughs; as loadUpcoming, never one whose time has come. */
