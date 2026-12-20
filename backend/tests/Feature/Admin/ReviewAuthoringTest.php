@@ -50,8 +50,9 @@ class ReviewAuthoringTest extends TestCase
             ->assertHasNoFormErrors();
 
         $review = Review::sole();
-        $this->assertSame(ReviewCategory::Cardgame, $review->category);
-        $this->assertSame('Magic: The Gathering', $review->card_game);
+        $this->assertSame(ReviewCategory::CardGames, $review->category);
+        $this->assertSame('Magic: The Gathering', $review->game);
+        $this->assertSame('Starter deck', $review->translations()->where('locale', Locale::En)->value('product'));
         $this->assertSame(3, $review->translations()->where('status', PublicationStatus::Draft)->count());
         $this->getJson('/api/v1/en/reviews')->assertJsonPath('meta.total', 0);
 
@@ -62,7 +63,8 @@ class ReviewAuthoringTest extends TestCase
         $this->getJson('/api/v1/pt-br/reviews/a-analise')
             ->assertOk()
             ->assertJsonPath('data.number', 1)
-            ->assertJsonPath('data.details.card_set', 'Alpha');
+            ->assertJsonPath('data.facts.release', '1993-08-05')
+            ->assertJsonPath('data.facts.format', 'Dois jogadores');
 
         Livewire::test(ListReviews::class)
             ->callAction(TestAction::make('unpublish')->table($review))
@@ -71,7 +73,7 @@ class ReviewAuthoringTest extends TestCase
         $this->getJson('/api/v1/pt-br/reviews/a-analise')->assertNotFound();
     }
 
-    public function test_a_review_needs_a_category(): void
+    public function test_a_review_needs_a_kind_a_game_a_verdict_and_a_valid_release(): void
     {
         $data = $this->formData();
         $data['category'] = null;
@@ -80,6 +82,16 @@ class ReviewAuthoringTest extends TestCase
             ->fillForm($data)
             ->call('create')
             ->assertHasFormErrors(['category' => 'required']);
+
+        $data = $this->formData();
+        $data['game'] = '';
+        $data['release'] = '03/2024';
+        $data['translations'][0]['verdict'] = '';
+
+        Livewire::test(CreateReview::class)
+            ->fillForm($data)
+            ->call('create')
+            ->assertHasFormErrors(['game' => 'required', 'release', 'translations.0.verdict' => 'required']);
 
         $this->assertSame(0, Review::count());
     }
@@ -101,15 +113,17 @@ class ReviewAuthoringTest extends TestCase
             'title' => $title,
             'slug' => $slug,
             'summary' => "Summary: $title",
-            'genres' => [],
+            'verdict' => "Verdict: $title",
+            'product' => $locale === Locale::En ? 'Starter deck' : 'Deck de estreia',
+            'format' => $locale === Locale::En ? 'Two players' : 'Dois jogadores',
             'body' => "## Veredito\n\nTexto.",
             'status' => PublicationStatus::Draft->value,
         ];
 
         return [
-            'category' => ReviewCategory::Cardgame->value,
-            'card_game' => 'Magic: The Gathering',
-            'card_set' => 'Alpha',
+            'category' => ReviewCategory::CardGames->value,
+            'game' => 'Magic: The Gathering',
+            'release' => '1993-08-05',
             'translations' => [
                 $translation(Locale::En, 'The review', 'the-review'),
                 $translation(Locale::PtBr, 'A análise', 'a-analise'),
