@@ -6,6 +6,8 @@ use App\Enums\Locale;
 use App\Models\Area;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\Review;
+use App\Models\ReviewTranslation;
 use App\Models\Survey;
 use App\Models\Walkthrough;
 use App\Models\WalkthroughTranslation;
@@ -143,6 +145,31 @@ class SiteCacheTest extends TestCase
 
         $walkthrough->delete();
         $this->assertContains('walkthrough:pt-br:guia', $this->sendAndRecord()[0]['tags']);
+    }
+
+    public function test_review_changes_drop_its_pages_and_the_review_lists(): void
+    {
+        $review = Review::factory()->create();
+        foreach ([[Locale::En, 'review'], [Locale::PtBr, 'analise'], [Locale::Es, 'resena']] as [$locale, $slug]) {
+            ReviewTranslation::factory()->for($review)->create(['locale' => $locale, 'slug' => $slug]);
+        }
+        $this->sendAndRecord();
+
+        $review->publish();
+        $calls = $this->sendAndRecord();
+        $this->assertCount(1, $calls);
+        foreach (['review:en:review', 'review:pt-br:analise', 'review:es:resena', 'reviews:en', 'reviews:pt-br', 'reviews:es'] as $tag) {
+            $this->assertContains($tag, $calls[0]['tags']);
+        }
+        $this->assertNotContains('walkthroughs:en', $calls[0]['tags']);
+
+        $review->translations()->where('locale', Locale::En)->firstOrFail()->update(['slug' => 'review-2']);
+        $tags = $this->sendAndRecord()[0]['tags'];
+        $this->assertContains('review:en:review', $tags);
+        $this->assertContains('review:en:review-2', $tags);
+
+        $review->unpublish();
+        $this->assertContains('review:es:resena', $this->sendAndRecord()[0]['tags']);
     }
 
     public function test_a_survey_change_drops_the_survey_button_in_every_language(): void
