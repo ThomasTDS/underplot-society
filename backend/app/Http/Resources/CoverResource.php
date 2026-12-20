@@ -37,6 +37,8 @@ class CoverResource extends JsonResource
             'alt' => $this->alt_text,
             'width' => $this->media->width,
             'height' => $this->media->height,
+            /** Who made or owns the image, or null. */
+            'credit' => $this->media->credit,
         ];
     }
 }

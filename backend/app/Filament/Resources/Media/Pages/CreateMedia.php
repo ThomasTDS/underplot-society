@@ -29,7 +29,10 @@ class CreateMedia extends CreateRecord
                 throw new InvalidMedia('Choose an image file.');
             }
 
-            return app(MediaLibrary::class)->store($file, $alt);
+            $media = app(MediaLibrary::class)->store($file, $alt);
+            $media->update(['credit' => filled($data['credit'] ?? null) ? trim((string) $data['credit']) : null]);
+
+            return $media;
         } catch (InvalidMedia $e) {
             Notification::make()->danger()->title('Image not saved')->body($e->getMessage())->send();
 

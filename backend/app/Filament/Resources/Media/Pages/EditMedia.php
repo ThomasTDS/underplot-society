@@ -55,6 +55,7 @@ class EditMedia extends EditRecord
 
         try {
             app(MediaLibrary::class)->updateAltTexts($record, is_array($data['alt'] ?? null) ? $data['alt'] : []);
+            $record->update(['credit' => filled($data['credit'] ?? null) ? trim((string) $data['credit']) : null]);
         } catch (InvalidMedia $e) {
             Notification::make()->danger()->title('Not saved')->body($e->getMessage())->send();
 
