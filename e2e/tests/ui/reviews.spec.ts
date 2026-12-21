@@ -173,6 +173,9 @@ test.describe("a scheduled review", () => {
     // Scheduled is enough for its kind's filter, which counts nothing out yet.
     await expect(filters.nth(3)).toHaveAttribute("href", "/en/reviews/tabletop-rpg");
     await expect(filters.nth(3)).toHaveText(`${text.reviews.categories["tabletop-rpg"]} 0`);
+
+    // Each kind has its drawing; "All" has none.
+    for (const [i, icons] of [0, 1, 1, 1].entries()) await expect(filters.nth(i).locator("svg")).toHaveCount(icons);
   });
 
   test("on the home page, ends where the cards beside it end", async ({ page }) => {
