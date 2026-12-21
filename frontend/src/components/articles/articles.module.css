@@ -63,9 +63,9 @@
   pointer-events: none;
 }
 
-/* Walkthroughs have their own paper (the author's art, also in grey). */
-.card[data-kind="walkthrough"]::before,
-.upcomingCard[data-kind="walkthrough"]::before {
+/* Walkthroughs and reviews share another paper (the author's art, also in grey). */
+.card:is([data-kind="walkthrough"], [data-kind="review"])::before,
+.upcomingCard:is([data-kind="walkthrough"], [data-kind="review"])::before {
   background-image: url("/walkthrough-paper.webp");
 }
 

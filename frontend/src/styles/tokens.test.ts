@@ -21,7 +21,7 @@ function block(selector: string): Record<string, string> {
   );
 }
 
-/** The paper textures' blend and strength (articles.module.css: public/paper.webp, and public/walkthrough-paper.webp for walkthroughs). */
+/** The paper textures' blend and strength (articles.module.css: public/paper.webp, and public/walkthrough-paper.webp for walkthroughs and reviews). */
 function paper(selector: string): { blend: string; opacity: number } {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const body = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`))![1];

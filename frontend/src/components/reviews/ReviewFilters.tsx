@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/config";
 import type { ReviewCategory, ReviewCategoryCount } from "@/lib/content-api";
 import articleStyles from "@/components/articles/articles.module.css";
 import type { ReviewLabels } from "./ReviewCard";
+import { ReviewIcon } from "./ReviewIcon";
 import styles from "./reviews.module.css";
 
 /** A kind has a filter once a review of it is out or scheduled. */
@@ -28,9 +29,10 @@ export function ReviewFilters({
   const listed = listedCategories(counts);
   const total = counts.reduce((sum, c) => sum + c.published, 0);
   const options = [
-    { key: "all", href: `/${lang}/reviews`, name: labels.all, count: total, active: current === undefined },
+    { key: "all", category: undefined, href: `/${lang}/reviews`, name: labels.all, count: total, active: current === undefined },
     ...listed.map((c) => ({
       key: c.category,
+      category: c.category,
       href: `/${lang}/reviews/${c.category}`,
       name: labels.categories[c.category],
       count: c.published,
@@ -49,6 +51,7 @@ export function ReviewFilters({
               className={`${articleStyles.filterLink} ${styles.filterLink}`}
               data-category={option.key}
             >
+              {option.category && <ReviewIcon category={option.category} />}
               <span>{option.name}</span>{" "}
               <span className={styles.filterCount}>{option.count}</span>
             </Link>
