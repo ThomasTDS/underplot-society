@@ -198,6 +198,8 @@ async function LatestReviews({ lang, messages }: { lang: Locale; messages: Messa
             <div className={articleStyles.upcomingSlide}>
               <ReviewComingSoon review={soon} lang={lang} labels={{ ...labels, soon: messages.upcoming.label }} />
             </div>
+            {/* The row of arrows the carousel beside it has, empty: the card ends where its cards end. */}
+            <div className={articleStyles.upcomingControls} aria-hidden="true" />
           </section>
           <div>{latest}</div>
         </div>

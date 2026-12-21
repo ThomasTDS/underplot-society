@@ -174,4 +174,20 @@ test.describe("a scheduled review", () => {
     await expect(filters.nth(3)).toHaveAttribute("href", "/en/reviews/tabletop-rpg");
     await expect(filters.nth(3)).toHaveText(`${text.reviews.categories["tabletop-rpg"]} 0`);
   });
+
+  test("on the home page, ends where the cards beside it end", async ({ page }) => {
+    const section = page.locator('[data-section="reviews"]');
+    const soon = section.locator('[data-upcoming="reviews"] article');
+    for (const width of [1440, 1000]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(async () => {
+        await page.goto("/en");
+        await expect(soon.getByRole("heading", { name: title })).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+
+      const own = await soon.boundingBox();
+      const beside = await section.locator("li article").first().boundingBox();
+      expect(Math.abs(own!.y + own!.height - (beside!.y + beside!.height)), `${width}px`).toBeLessThan(2);
+    }
+  });
 });
