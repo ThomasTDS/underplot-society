@@ -145,10 +145,21 @@ def injection_problem(kind, payload, response):
     return None
 
 
+def wait_out_rate_limit(client, target, sleep):
+    """Start with the API answering. Whatever ran just before (ZAP, in CI) may have used
+    up this minute's requests: the injected ones would then be refused with 429, not
+    answered with the 4xx the burst_4xx event counts, and `detection` would miss it."""
+    response = client.get(f"{target.api}/api/v1/en/areas")
+    if response.status == 429:
+        retry_after = response.headers.get("retry-after", "")
+        sleep(min(int(retry_after) if retry_after.isdigit() else 60, 65) + 1)
+
+
 def injection(target, new_client, sleep=time.sleep):
     """Send each payload to every place a visitor can put text. Every answer must be
     a refusal or an ordinary page: no server error, no delay, no leak, no echo."""
     client = new_client()
+    wait_out_rate_limit(client, target, sleep)
     checks = []
     for kind, payloads in PAYLOADS.items():
         for surface, templates in SURFACES.items():
