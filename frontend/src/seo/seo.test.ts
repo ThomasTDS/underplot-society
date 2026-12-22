@@ -61,4 +61,10 @@ describe("pageAlternates", () => {
   it("emits nothing without a site URL, since hreflang must be absolute", () => {
     expect(pageAlternates(siteConfigFrom({}), "/en", samePathInEveryLanguage(""), "/")).toBeUndefined();
   });
+
+  it("points each page to its own language's RSS feed", () => {
+    expect(pageAlternates(production, "/pt-br/articles?area=qa", {}, undefined)?.types).toEqual({
+      "application/rss+xml": [{ url: "/pt-br/feed.xml", title: "Underplot Society (RSS)" }],
+    });
+  });
 });

@@ -57,7 +57,7 @@ export function baseMetadata(site: SiteConfig, locale: Locale, description: stri
   };
 }
 
-/** canonical and hreflang, only when absolute URLs can be built. */
+/** canonical, hreflang and the language's RSS feed, only when absolute URLs can be built. */
 export function pageAlternates(
   site: SiteConfig,
   canonical: string,
@@ -65,5 +65,11 @@ export function pageAlternates(
   xDefault: string | undefined,
 ): Metadata["alternates"] {
   if (!site.url) return undefined;
-  return { canonical, languages: languageAlternates(paths, xDefault) };
+  // Every page is under its language (/en/...): readers find that language's feed.
+  const locale = canonical.split("/")[1];
+  return {
+    canonical,
+    languages: languageAlternates(paths, xDefault),
+    types: { "application/rss+xml": [{ url: `/${locale}/feed.xml`, title: `${SITE_NAME} (RSS)` }] },
+  };
 }

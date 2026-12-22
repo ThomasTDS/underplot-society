@@ -91,6 +91,7 @@ The [threat model](security/threat-model.md) uses these IDs as the proof of each
 | SEO-4 | Crawlers and link previews get the metadata in `<head>`, before the body. | E2E: `ui/seo.spec.ts` |
 | SEO-5 | Missing pages are kept out of search engines. Outside production, every page is too, by tag, header and `robots.txt`. | E2E: `ui/seo.spec.ts`. Frontend: `proxy.test.ts`, `seo/seo.test.ts`, `app/robots.test.ts` |
 | SEO-6 | `robots.txt` lets search crawlers in, and asks AI training crawlers and agents to stay away. | E2E: `ui/seo.spec.ts`. Frontend: `app/robots.test.ts` |
+| SEO-7 | One RSS feed per language (`/{language}/feed.xml`): the 20 newest articles, walkthroughs and reviews in it, newest first. Every page points to its language's feed. | E2E: `ui/feed.spec.ts`. Frontend: `lib/feed.test.ts`, `seo/seo.test.ts` |
 
 ## Privacy
 
