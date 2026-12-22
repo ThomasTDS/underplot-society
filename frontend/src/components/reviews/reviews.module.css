@@ -2,12 +2,6 @@
    and article page these build on). Doubled classes outrank the articles' rules
    whatever order the two stylesheets load in. */
 
-.intro {
-  max-width: 38rem;
-  margin: calc(-1 * var(--space-4)) 0 var(--space-8);
-  color: var(--color-text-muted);
-}
-
 .filters {
   margin-bottom: 2.5rem;
 }

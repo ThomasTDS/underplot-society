@@ -53,6 +53,7 @@ export default async function ArticlesPage({ params, searchParams }: PageProps<"
     <div className={styles.page}>
       <PageViewCounter path={`/${lang}/articles`} />
       <Typed as="h1" className={styles.pageTitle} text={labels.heading} />
+      <p className={styles.intro}>{labels.intro}</p>
       <Suspense fallback={<Thinking label={labels.thinking} />}>
         <Articles lang={lang} labels={labels} searchParams={searchParams} />
       </Suspense>

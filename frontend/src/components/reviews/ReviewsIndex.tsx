@@ -13,7 +13,6 @@ import { getSiteConfig } from "@/seo/site";
 import { reviewLabels } from "./ReviewCard";
 import { ReviewFilters } from "./ReviewFilters";
 import { ReviewList, ReviewsUnavailable } from "./ReviewList";
-import reviewStyles from "./reviews.module.css";
 
 export const PAGE = /^[1-9]\d{0,3}$/;
 
@@ -80,7 +79,7 @@ export async function ReviewsIndex({
     <div className={styles.page}>
       <PageViewCounter path={path} />
       <Typed as="h1" className={styles.pageTitle} text={labels.heading} />
-      <p className={reviewStyles.intro}>{labels.intro}</p>
+      <p className={styles.intro}>{labels.intro}</p>
       {query.unavailable === "review" && (
         <p className={styles.fallback} role="status">
           {labels.notInLanguage}

@@ -36,6 +36,7 @@
   },
   "articles": {
     "heading": "Artículos",
+    "intro": "Las subtramas de la industria de los juegos, del software al hardware: decisiones de producto, marketing, desarrollo y calidad, y la percepción del público, leídas a través de la ingeniería inversa.",
     "latest": "Últimos artículos",
     "all": "Todos los artículos",
     "filterLabel": "Filtrar por área",
@@ -61,6 +62,7 @@
   },
   "walkthroughs": {
     "heading": "Guías",
+    "intro": "El mapa del tesoro de los juegos clásicos: guías completas y fáciles de navegar para una experiencia de juego fluida y gratificante.",
     "latest": "Últimas guías",
     "all": "Todas las guías",
     "empty": "Todavía no hay guías aquí.",
@@ -86,7 +88,7 @@
   },
   "reviews": {
     "heading": "Reseñas",
-    "intro": "Videojuegos, juegos de cartas y RPG de mesa, jugados y leídos con calma. Cada reseña trae la ficha de lo analizado y un veredicto en una frase.",
+    "intro": "Reseñas de videojuegos nuevos y antiguos, lanzamientos de juegos de cartas que he estado jugando, y nuevas ediciones y suplementos de juegos de rol de mesa.",
     "description": "Reseñas de videojuegos, cardgames y RPG de mesa, cada una con la ficha de lo analizado y un veredicto en una frase.",
     "filters": "Filtrar por tipo",
     "all": "Todas",

@@ -36,6 +36,7 @@
   },
   "articles": {
     "heading": "Articles",
+    "intro": "The subplots of the games industry, from software to hardware: product, marketing, development, and quality decisions, and public perception, read through reverse engineering",
     "latest": "Latest articles",
     "all": "All articles",
     "filterLabel": "Filter by area",
@@ -61,6 +62,7 @@
   },
   "walkthroughs": {
     "heading": "Walkthroughs",
+    "intro": "The treasure map to classic games: complete, easy-to-navigate guides for a smooth, rewarding playthrough.",
     "latest": "Latest walkthroughs",
     "all": "All walkthroughs",
     "empty": "No walkthroughs here yet.",
@@ -86,7 +88,7 @@
   },
   "reviews": {
     "heading": "Reviews",
-    "intro": "Video games, card games and tabletop RPGs, played and read without hurry. Each review has a fact sheet of what was reviewed and a verdict in one sentence.",
+    "intro": "Reviews of video games new and old, releases of card games I've been playing, and new editions and supplements for tabletop RPGs.",
     "description": "Reviews of video games, card games and tabletop RPGs, each with a fact sheet of what was reviewed and a verdict in one sentence.",
     "filters": "Filter by kind",
     "all": "All",
