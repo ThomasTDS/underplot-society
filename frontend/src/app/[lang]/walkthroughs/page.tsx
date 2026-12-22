@@ -47,6 +47,7 @@ export default async function WalkthroughsPage({ params, searchParams }: PagePro
     <div className={styles.page}>
       <PageViewCounter path={`/${lang}/walkthroughs`} />
       <Typed as="h1" className={styles.pageTitle} text={messages.walkthroughs.heading} />
+      <p className={styles.intro}>{messages.walkthroughs.intro}</p>
       <Suspense fallback={<Thinking label={messages.articles.thinking} />}>
         <Walkthroughs lang={lang} messages={messages} searchParams={searchParams} />
       </Suspense>

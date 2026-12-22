@@ -237,6 +237,13 @@
   background: var(--color-surface);
 }
 
+/* What the section is, in a sentence, under its title (articles, walkthroughs, reviews). */
+.intro {
+  max-width: 38rem;
+  margin: calc(-1 * var(--space-4)) 0 var(--space-8);
+  color: var(--color-text-muted);
+}
+
 .filter {
   display: flex;
   flex-wrap: wrap;
