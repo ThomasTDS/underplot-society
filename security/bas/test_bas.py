@@ -16,6 +16,32 @@ def response(status=200, body="", elapsed=0.1, headers=None):
     return Response(status, headers or {}, body, elapsed)
 
 
+class FakeClient:
+    def __init__(self, answers):
+        self.answers = list(answers)
+        self.urls = []
+
+    def get(self, url):
+        self.urls.append(url)
+        return self.answers.pop(0) if self.answers else response(404)
+
+
+class InjectionStart(unittest.TestCase):
+    TARGET = bas.TARGETS["local"]
+
+    def test_waits_for_the_api_when_it_starts_refused(self):
+        client, waits = FakeClient([response(429, headers={"retry-after": "41"})]), []
+        scenarios.injection(self.TARGET, lambda: client, sleep=waits.append)
+        self.assertEqual(waits, [42])
+        self.assertTrue(client.urls[0].endswith("/api/v1/en/areas"))
+
+    def test_starts_at_once_when_the_api_answers(self):
+        client, waits = FakeClient([response(200)]), []
+        checks = scenarios.injection(self.TARGET, lambda: client, sleep=waits.append)
+        self.assertEqual(waits, [])
+        self.assertTrue(all(c.outcome == "pass" for c in checks))
+
+
 class Targets(unittest.TestCase):
     def test_production_is_not_a_target(self):
         self.assertNotIn("production", bas.TARGETS)
