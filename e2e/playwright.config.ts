@@ -24,6 +24,10 @@ const dbDownRun = process.env.E2E_DB_DOWN === "1";
  * Tests tagged @quarantine are flaky ones set aside while they are fixed (see the
  * README): no suite runs them but E2E_SUITE=quarantine, which CI runs without
  * blocking.
+ *
+ * E2E_SUITE=visual runs only the visual regression in tests/visual, and no other suite
+ * runs it: its pages must hold nothing but the seeded content, so it runs alone,
+ * before tests that add their own.
  */
 const SMOKE = /@smoke/;
 const QUARANTINE = /@quarantine/;
@@ -56,8 +60,22 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
+  expect: {
+    // Up to 0.1% of a page's pixels may differ (antialiasing); a moved or resized
+    // element changes far more.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.001 },
+  },
   projects: dbDownRun
     ? [{ name: "api-db-down", testDir: "./tests/api", grep: DB_DOWN, grepInvert: QUARANTINE, use: { baseURL: API_URL } }]
+    : suite === "visual"
+    ? [
+        {
+          name: "visual",
+          testDir: "./tests/visual",
+          snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
+          use: { ...devices["Desktop Chrome"], baseURL: BASE_URL },
+        },
+      ]
     : [
         { name: "api", testDir: "./tests/api", ...selected, grepInvert: exclude(DB_DOWN), use: { baseURL: API_URL } },
         // OWASP API Top 10 checks against the local stack (docs/security/testing-scope.md).
