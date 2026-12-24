@@ -58,6 +58,12 @@ test.describe("a choice in the switcher is remembered", () => {
 
     test(`choosing ${target} on a ${from} article`, async ({ page, site }) => {
       await site.article(from).goto(samples[from].slug);
+      // An article's translations reach the switcher once the page is interactive; a
+      // click before that (a slow CI machine) would follow the generic address.
+      await expect(site.article(from).header.languages.link(target)).toHaveAttribute(
+        "href",
+        `/${target}/articles/${samples[target].slug}`,
+      );
       await site.article(from).header.languages.choose(target);
 
       await expect(page).toHaveURL(`/${target}/articles/${samples[target].slug}`);
