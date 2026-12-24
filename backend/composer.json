@@ -93,6 +93,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout ODS/XLSX readers (GHSA-84qc-g7hh-cwgg). Fixed only in 5.16.1; filament/actions requires ^4.23, which has no fix. Unused: the site reads no spreadsheets and has no Filament import or export. Remove once filament allows openspout 5. Review by 2027-01-23."
+            }
         }
     },
     "minimum-stability": "stable",
