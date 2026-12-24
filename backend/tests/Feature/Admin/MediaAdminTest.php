@@ -7,6 +7,7 @@ use App\Filament\Resources\Media\Pages\EditMedia;
 use App\Filament\Resources\Media\Pages\ListMedia;
 use App\Models\Media;
 use App\Models\User;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -126,7 +127,11 @@ class MediaAdminTest extends TestCase
         $address = '/storage/'.$media->path;
         $this->assertGreaterThan(32, strlen($address));
 
-        $column = Livewire::test(ListMedia::class)->instance()->getTable()->getColumn('address')->record($media);
+        $page = Livewire::test(ListMedia::class)->instance();
+        $this->assertInstanceOf(ListMedia::class, $page);
+        $column = $page->getTable()->getColumn('address');
+        $this->assertInstanceOf(TextColumn::class, $column);
+        $column->record($media);
 
         $this->assertStringEndsWith('...', (string) $column->formatState($column->getState()));
         $this->assertSame($address, $column->getCopyableState($column->getState()));
