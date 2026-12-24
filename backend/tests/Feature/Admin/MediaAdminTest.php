@@ -7,6 +7,7 @@ use App\Filament\Resources\Media\Pages\EditMedia;
 use App\Filament\Resources\Media\Pages\ListMedia;
 use App\Models\Media;
 use App\Models\User;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -115,5 +116,24 @@ class MediaAdminTest extends TestCase
         $this->assertSame('/storage/'.$media->path, $media->relativeUrl());
         Livewire::test(ListMedia::class)
             ->assertTableColumnStateSet('address', '/storage/'.$media->path, $media);
+    }
+
+    public function test_clicking_the_address_copies_it_whole_although_the_list_cuts_it_short(): void
+    {
+        Livewire::test(CreateMedia::class)
+            ->fillForm(['file' => UploadedFile::fake()->image('cover.png', 1200, 630), 'alt' => self::ALT])
+            ->call('create');
+        $media = Media::sole();
+        $address = '/storage/'.$media->path;
+        $this->assertGreaterThan(32, strlen($address));
+
+        $page = Livewire::test(ListMedia::class)->instance();
+        $this->assertInstanceOf(ListMedia::class, $page);
+        $column = $page->getTable()->getColumn('address');
+        $this->assertInstanceOf(TextColumn::class, $column);
+        $column->record($media);
+
+        $this->assertStringEndsWith('...', (string) $column->formatState($column->getState()));
+        $this->assertSame($address, $column->getCopyableState($column->getState()));
     }
 }

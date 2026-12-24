@@ -30,6 +30,8 @@ class MediaTable
                     ->tooltip('Click to copy. In an article: ![alternative text](address)')
                     ->state(fn (Media $record) => $record->relativeUrl())
                     ->copyable()
+                    // The whole address: the list shows it cut short, and the copy would be too.
+                    ->copyableState(fn (Media $record) => $record->relativeUrl())
                     ->copyMessage('Address copied')
                     ->limit(32),
                 TextColumn::make('dimensions')
