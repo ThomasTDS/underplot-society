@@ -29,9 +29,22 @@ npm run test:smoke        # only @smoke
 npm run test:regression   # everything else
 npm test                  # both
 npm run test:quarantine   # only @quarantine (see Flaky tests)
+npm run test:visual       # only the visual regression (see Visual regression)
 ```
 
 CI runs the smoke tests first and the regression only if they pass, so a broken critical path fails the job in about a minute. The whole CI pipeline also runs every night on `main` (03:00 in Brasília), with the full regression and the dependency audits; GitHub emails the maintainer when it fails, and the run can be started by hand from **Actions → CI → Run workflow**. To add a test to the smoke suite, give it `{ tag: "@smoke" }`. Keep the suite small: it is for "is the site up and usable", not for every rule.
+
+### Visual regression
+
+`tests/visual/pages.spec.ts` takes a full-page screenshot of every main page in Portuguese, at desktop and phone widths, and of one page of each layout in the dark theme. It compares each with its reference image in `tests/visual/__screenshots__/`. Dates are masked, since the sample content is dated from the day it is seeded. Up to 0.1% of the pixels may differ.
+
+- **It runs alone**, in its own CI step after the smoke tests: the pages must hold only the seeded content, before the regression adds its own. No other suite runs it.
+- **Reference images are made on CI's Linux.** Fonts render slightly differently on another system, so the spec skips itself elsewhere.
+- **When the look changes on purpose** (or a new page has no reference yet), the step fails. CI then shoots every page again and uploads the whole set as the `visual-references` artifact. Check the differences in `playwright-report-visual` (in the `playwright-report` artifact), then replace the folder with the artifact's images and commit them with the change:
+
+  ```sh
+  gh run download <run id> --name visual-references --dir tests/visual/__screenshots__
+  ```
 
 ### Flaky tests
 
