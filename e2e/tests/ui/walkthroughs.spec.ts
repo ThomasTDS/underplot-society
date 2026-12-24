@@ -1,3 +1,4 @@
+import type { Locator, Page } from "@playwright/test";
 import { canReachBackend, tinker } from "../../support/backend";
 import { walkthroughSamples } from "../../support/content";
 import { expect, test } from "../../support/fixtures";
@@ -13,6 +14,19 @@ import { testSlug } from "../../support/test-data";
 
 const en = messages.en;
 const RED = "rgb(255, 95, 79)";
+
+/**
+ * Scrolls to the bottom until the back-to-top button shows. On a slow machine the
+ * chapters may still be arriving when the page opens: the first scroll then stops
+ * short of a screen down, and the page grows with no scroll to show the button.
+ * A reader scrolling down meets the button once it is a screen down.
+ */
+async function scrollToBottom(page: Page, button: Locator) {
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(button).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+}
 
 for (const locale of locales) {
   const sample = walkthroughSamples[locale];
@@ -210,8 +224,7 @@ test.describe("walkthroughs a test creates", () => {
       const button = page.getByRole("button", { name: en.backToTop });
       await expect(button).toBeHidden();
 
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await expect(button).toBeVisible();
+      await scrollToBottom(page, button);
       const box = (await button.boundingBox())!;
       expect(box.x).toBeLessThan(40); // bottom left
 
@@ -229,8 +242,9 @@ test.describe("walkthroughs a test creates", () => {
     test("with less motion, the button jumps straight to the top", async ({ page, site }) => {
       const guide = site.walkthrough("en");
       await guide.goto(`${slug}-en`);
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await page.getByRole("button", { name: en.backToTop }).click();
+      const button = page.getByRole("button", { name: en.backToTop });
+      await scrollToBottom(page, button);
+      await button.click();
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     });
 
