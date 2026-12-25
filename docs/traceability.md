@@ -26,6 +26,7 @@ The [threat model](security/threat-model.md) uses these IDs as the proof of each
 - [Administration panel](#administration-panel)
 - [Accessibility](#accessibility)
 - [Theme](#theme)
+- [Look](#look)
 - [Not covered by tests](#not-covered-by-tests)
 
 ## Languages
@@ -147,6 +148,12 @@ The target is WCAG 2.2 AA. See [`accessibility.md`](accessibility.md) for the me
 | THEME-1 | The theme follows the system until the reader chooses light or dark. The choice is remembered, and automatic is restored on request. | E2E: `ui/theme.spec.ts`. Frontend: `theme/theme.test.ts`, `theme/ThemeSwitcher.test.tsx` |
 | THEME-2 | A saved theme applies before the page shows, with no flash, even if the site's scripts never load. | E2E: `ui/theme.spec.ts`. Frontend: `theme/theme.test.ts` |
 
+## Look
+
+| ID | Rule | Tests |
+|---|---|---|
+| LOOK-1 | The main pages look as they did, at desktop and phone widths and in both themes, unless the change means them to. | E2E: `visual/pages.spec.ts` |
+
 ## Not covered by tests
 
 | Rule | Why | How it is checked instead |
@@ -154,5 +161,4 @@ The target is WCAG 2.2 AA. See [`accessibility.md`](accessibility.md) for the me
 | AI training crawlers are blocked at Cloudflare, not just asked to stay away. | It is Cloudflare configuration, out of reach of the local stack. | `deploy/cloudflare/configure.py` sets it, and is the only way it changes. |
 | HTTPS everywhere, with HSTS for a year. | Cloudflare configuration. | Same script; visible in any response from the live site. |
 | Deploys accept only commits on `main`. | It runs on the servers. | `deploy/app/deploy.sh` checks it before anything else. |
-| The site's look. | Visual regression tests wait for the redesign, so their reference images are not redone at once. | Review of the change. |
 | Rate limit, 429 response through the whole stack. | The local stack raises the limit so the end-to-end suite can run. | Backend: `Feature/Api/RateLimitAndCacheTest.php`, `Feature/Api/ApiContractTest.php`. |
