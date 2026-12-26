@@ -168,6 +168,29 @@ npm run web-vitals -- https://staging.underplotsociety.com.br
 - **Self-test:** `WEB_VITALS_SELF_TEST=1` plants a layout shift and a slow click handler. Every page must then fail, which proves the measurement works.
 - **Git Bash on Windows:** set `MSYS_NO_PATHCONV=1` when passing `WEB_VITALS_PAGES=/pt-br,...`, or Git Bash rewrites the paths.
 
+### Page weight budgets
+
+The same run adds up what each first visit downloads, up to the moment the page settles: bytes over the wire by kind (JavaScript, CSS, fonts, images) and the number of requests. Against the local stack, each page must stay within its budget in `web-vitals/budgets.json`:
+
+| Limit | Checked |
+|---|---|
+| JavaScript | bytes |
+| CSS | bytes |
+| Total | bytes |
+| Requests | count |
+
+- **Why weight:** unlike timings, it is the same on every run, so a change that bloats a page fails at once instead of hiding in noise.
+- **Where:** only against the local stack, whose content is the seeded sample. Other sites hold other content, so their weight is printed but not checked.
+- **When a page gets heavier on purpose,** rewrite the budgets from a run of the local stack and commit them with the change. Each limit leaves 15% of room above the weight measured.
+
+  ```sh
+  WEB_VITALS_UPDATE_BUDGETS=1 npm run web-vitals
+  ```
+
+### In CI
+
+CI runs `npm run web-vitals` after the visual regression, against its own stack, and writes the timings and weights to the job summary. A page over its weight budget fails the job. Timings are reported only (`WEB_VITALS_REPORT_ONLY=1`): they move on a shared runner, and on the phone profile the pages are over the LCP limit today. Most of what they download is the background textures and, on the live site, every cover in the home carousels.
+
 ## Structure
 
 | Path | Contents |
