@@ -10,6 +10,8 @@ use Illuminate\Console\Command;
 /**
  * Makes the smaller copies of images stored before they existed (or that lack one).
  * Changes no image and no text: it only adds files next to each one. Safe to repeat.
+ * Runs at every deploy, after the migrations: an image it cannot read is reported and
+ * skipped (it keeps showing at full size), never a reason to stop the deploy.
  */
 class MakeMediaVariants extends Command
 {
@@ -20,19 +22,17 @@ class MakeMediaVariants extends Command
     public function handle(MediaLibrary $library): int
     {
         $made = 0;
-        $failed = 0;
 
         foreach (Media::query()->orderBy('id')->lazy() as $media) {
             try {
                 $made += $library->makeVariants($media);
             } catch (InvalidMedia $e) {
-                $failed++;
                 $this->components->error("#{$media->id}: {$e->getMessage()}");
             }
         }
 
         $this->components->info("{$made} smaller copies made.");
 
-        return $failed === 0 ? self::SUCCESS : self::FAILURE;
+        return self::SUCCESS;
     }
 }

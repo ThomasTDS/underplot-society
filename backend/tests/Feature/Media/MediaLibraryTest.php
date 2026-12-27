@@ -109,6 +109,16 @@ class MediaLibraryTest extends TestCase
         Storage::disk('public')->assertExists(array_column($variants, 'path'));
     }
 
+    public function test_an_unreadable_image_is_reported_and_skipped_without_failing_the_command(): void
+    {
+        Storage::disk('public')->put('media/broken.webp', 'not an image');
+        $broken = Media::factory()->create(['disk' => 'public', 'path' => 'media/broken.webp', 'width' => 1600, 'height' => 1000]);
+
+        $this->makeVariants()->expectsOutputToContain("#{$broken->id}")->assertSuccessful();
+
+        $this->assertNull($broken->refresh()->variants);
+    }
+
     public function test_metadata_and_anything_appended_to_the_file_are_dropped(): void
     {
         $jpeg = $this->image('jpeg', 200, 100);
