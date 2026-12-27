@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { WalkthroughSummary } from "@/lib/content-api";
+import { EAGER_CAROUSEL_COVERS } from "@/components/articles/ArticleCard";
 import articleStyles from "@/components/articles/articles.module.css";
 import { WalkthroughCard, type WalkthroughLabels } from "./WalkthroughCard";
 
@@ -40,6 +41,7 @@ export function WalkthroughList({
             labels={labels}
             headingLevel={headingLevel}
             isNew={stampNewest && i === 0 && isRecent(walkthrough.publishedAt)}
+            deferCover={carousel && i >= EAGER_CAROUSEL_COVERS}
           />
         </li>
       ))}

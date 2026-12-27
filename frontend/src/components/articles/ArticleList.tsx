@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
 import type { ArticleSummary } from "@/lib/content-api";
-import { ArticleCard } from "./ArticleCard";
+import { ArticleCard, EAGER_CAROUSEL_COVERS } from "./ArticleCard";
 import styles from "./articles.module.css";
 
 export function ArticleList({
@@ -34,6 +34,7 @@ export function ArticleList({
             labels={labels}
             headingLevel={headingLevel}
             isNew={stampNewest && i === 0 && isRecent(article.publishedAt)}
+            deferCover={carousel && i >= EAGER_CAROUSEL_COVERS}
           />
         </li>
       ))}

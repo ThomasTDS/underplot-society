@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { ReviewSummary, UpcomingReview } from "@/lib/content-api";
+import { EAGER_CAROUSEL_COVERS } from "@/components/articles/ArticleCard";
 import articleStyles from "@/components/articles/articles.module.css";
 import { ReviewCard, ReviewComingSoon, type ReviewLabels } from "./ReviewCard";
 
@@ -40,7 +41,14 @@ export function ReviewList({
         <ul className={carousel ? `${articleStyles.list} ${articleStyles.row}` : articleStyles.list}>
           {reviews.map((review, i) => (
             <li key={review.slug} className={articleStyles.item}>
-              <ReviewCard review={review} lang={lang} labels={labels} headingLevel={headingLevel} isNew={i === 0 && isRecent(review.publishedAt)} />
+              <ReviewCard
+                review={review}
+                lang={lang}
+                labels={labels}
+                headingLevel={headingLevel}
+                isNew={i === 0 && isRecent(review.publishedAt)}
+                deferCover={carousel && i >= EAGER_CAROUSEL_COVERS}
+              />
             </li>
           ))}
           {upcoming && (

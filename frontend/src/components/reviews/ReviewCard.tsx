@@ -62,18 +62,21 @@ export function ReviewCard({
   labels,
   headingLevel = 2,
   isNew = false,
+  deferCover = false,
 }: {
   review: ReviewSummary;
   lang: Locale;
   labels: ReviewLabels;
   headingLevel?: 2 | 3;
   isNew?: boolean;
+  /** Far along a carousel: the cover waits until the card comes near (see Carousel). */
+  deferCover?: boolean;
 }) {
   const Heading = `h${headingLevel}` as const;
 
   return (
     <article className={articleStyles.card} data-kind="review">
-      <CoverImage cover={review.cover} decorative className={articleStyles.cardCover} />
+      <CoverImage cover={review.cover} decorative className={articleStyles.cardCover} deferred={deferCover} />
       <ReviewStrip review={review} labels={labels} className={articleStyles.strip} />
       <Heading className={articleStyles.cardTitle}>
         <Link href={reviewPath(lang, review)}>{review.title}</Link>
