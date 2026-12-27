@@ -23,9 +23,10 @@ use Illuminate\Support\Facades\Storage;
  * @property int|null $width
  * @property int|null $height
  * @property string|null $credit Who made or owns the image, in every language
+ * @property list<array{path: string, width: int, height: int}>|null $variants Smaller copies, narrowest first
  */
 #[Table('media')]
-#[Fillable(['disk', 'path', 'mime_type', 'size_bytes', 'width', 'height', 'credit'])]
+#[Fillable(['disk', 'path', 'mime_type', 'size_bytes', 'width', 'height', 'credit', 'variants'])]
 class Media extends Model
 {
     /** @use HasFactory<MediaFactory> */
@@ -33,9 +34,20 @@ class Media extends Model
 
     protected static function booted(): void
     {
-        // The file goes with the record. Articles using it as a cover keep going,
+        // The files go with the record. Articles using it as a cover keep going,
         // without a cover (the foreign key is set to null).
-        static::deleted(fn (self $media) => Storage::disk($media->disk)->delete($media->path));
+        static::deleted(fn (self $media) => Storage::disk($media->disk)->delete([
+            $media->path,
+            ...array_column($media->variants ?? [], 'path'),
+        ]));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['variants' => 'array'];
     }
 
     /**
@@ -57,6 +69,19 @@ class Media extends Model
     public function url(): string
     {
         return Storage::disk($this->disk)->url($this->path);
+    }
+
+    /**
+     * The smaller copies with their addresses, narrowest first.
+     *
+     * @return list<array{url: string, width: int, height: int}>
+     */
+    public function variantUrls(): array
+    {
+        return array_map(
+            fn (array $variant) => ['url' => Storage::disk($this->disk)->url($variant['path']), 'width' => $variant['width'], 'height' => $variant['height']],
+            $this->variants ?? [],
+        );
     }
 
     /**

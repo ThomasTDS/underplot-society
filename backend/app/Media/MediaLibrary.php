@@ -20,7 +20,8 @@ use Throwable;
  * - the image is decoded and encoded again as WebP, at most 2400 pixels wide. Only
  *   pixels survive: metadata (camera, GPS position) and anything hidden in or
  *   appended to the file are dropped;
- * - stored under a random name, never the uploaded one;
+ * - stored under a random name, never the uploaded one, with smaller copies
+ *   (VARIANT_WIDTHS) for cards and phones;
  * - alternative text is required in every language.
  */
 final class MediaLibrary
@@ -32,6 +33,12 @@ final class MediaLibrary
     public const MAX_PIXELS = 16_000_000;
 
     public const MAX_WIDTH = 2400;
+
+    /**
+     * Widths of the smaller copies: a card on a desktop (about 360 CSS pixels) and a
+     * phone's full width at its pixel density. Only those narrower than the image are made.
+     */
+    public const VARIANT_WIDTHS = [480, 1024];
 
     public const MAX_ALT_LENGTH = 300;
 
@@ -70,7 +77,7 @@ final class MediaLibrary
         }
 
         try {
-            return DB::transaction(function () use ($path, $encoded, $width, $height, $altTexts) {
+            $media = DB::transaction(function () use ($path, $encoded, $width, $height, $altTexts) {
                 $media = Media::create([
                     'disk' => self::DISK,
                     'path' => $path,
@@ -91,6 +98,72 @@ final class MediaLibrary
 
             throw $e;
         }
+
+        try {
+            $this->makeVariants($media);
+        } catch (Throwable $e) {
+            $media->delete();
+
+            throw $e;
+        }
+
+        return $media;
+    }
+
+    /**
+     * Makes the smaller copies an image lacks, from the stored file. Safe to repeat.
+     * Returns how many were made.
+     *
+     * @throws InvalidMedia
+     */
+    public function makeVariants(Media $media): int
+    {
+        $disk = Storage::disk($media->disk);
+        $variants = $media->variants ?? [];
+        $missing = array_values(array_filter(
+            self::VARIANT_WIDTHS,
+            fn (int $width) => $width < (int) $media->width && ! in_array($width, array_column($variants, 'width'), true),
+        ));
+
+        if ($missing === []) {
+            return 0;
+        }
+
+        $bytes = $disk->get($media->path);
+        $image = $bytes === null ? false : @imagecreatefromstring($bytes);
+
+        if ($image === false) {
+            throw new InvalidMedia("The stored image {$media->path} could not be read.");
+        }
+
+        try {
+            foreach ($missing as $width) {
+                $scaled = imagescale($image, $width, -1, IMG_BICUBIC);
+
+                if ($scaled === false) {
+                    throw new InvalidMedia('The image could not be resized.');
+                }
+
+                try {
+                    $path = Str::replaceLast('.webp', "-{$width}.webp", $media->path);
+
+                    if (! $disk->put($path, $this->encodeWebp($scaled))) {
+                        throw new InvalidMedia('The image could not be saved. Try again.');
+                    }
+
+                    $variants[] = ['path' => $path, 'width' => $width, 'height' => imagesy($scaled)];
+                } finally {
+                    imagedestroy($scaled);
+                }
+            }
+        } finally {
+            imagedestroy($image);
+        }
+
+        usort($variants, fn (array $a, array $b) => $a['width'] <=> $b['width']);
+        $media->update(['variants' => $variants]);
+
+        return count($missing);
     }
 
     /**
