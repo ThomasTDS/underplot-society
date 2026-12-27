@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/articles/ArticleBody";
-import { CoverImage, FactList } from "@/components/articles/ArticleCard";
+import { CoverImage, FactList, OPENING_COVER_SIZES } from "@/components/articles/ArticleCard";
 import { LanguageAlternates } from "@/components/articles/LanguageAlternates";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { Typed } from "@/components/typed/Typed";
@@ -88,7 +88,7 @@ async function ReviewContent({ lang, category, slug, labels }: { lang: Locale; c
           </div>
           {review.cover && (
             <div>
-              <CoverImage cover={review.cover} className={styles.openingCover} />
+              <CoverImage cover={review.cover} className={styles.openingCover} sizes={OPENING_COVER_SIZES} />
               {review.cover.credit && <p className={reviewStyles.credit}>{review.cover.credit}</p>}
             </div>
           )}

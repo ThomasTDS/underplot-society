@@ -1215,6 +1215,29 @@
                             "null"
                         ]
                     },
+                    "variants": {
+                        "type": "array",
+                        "description": "Smaller copies of the same image, narrowest first, for a srcset. Empty when\nthe image is already small, or before they are made.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "url": {
+                                    "type": "string"
+                                },
+                                "width": {
+                                    "type": "integer"
+                                },
+                                "height": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "url",
+                                "width",
+                                "height"
+                            ]
+                        }
+                    },
                     "credit": {
                         "type": [
                             "string",
@@ -1228,6 +1251,7 @@
                     "alt",
                     "width",
                     "height",
+                    "variants",
                     "credit"
                 ],
                 "title": "CoverResource"

@@ -9,6 +9,7 @@ use App\Models\Media;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\PendingCommand;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -71,6 +72,51 @@ class MediaLibraryTest extends TestCase
         $media = $this->library->store($this->upload($this->image('jpeg', 3000, 600)), self::ALT);
 
         $this->assertSame([2400, 480], [$media->width, $media->height]);
+    }
+
+    public function test_smaller_copies_are_made_for_cards_and_phones(): void
+    {
+        $media = $this->library->store($this->upload($this->image('jpeg', 1600, 1000)), self::ALT);
+
+        $this->assertSame([480, 1024], array_column($media->variants ?? [], 'width'));
+        $this->assertSame([300, 640], array_column($media->variants ?? [], 'height'));
+        foreach ($media->variants ?? [] as $variant) {
+            $this->assertStringStartsWith(substr($media->path, 0, -5).'-', $variant['path']);
+            $this->assertSame('image/webp', (new \finfo(FILEINFO_MIME_TYPE))->buffer((string) Storage::disk('public')->get($variant['path'])));
+        }
+    }
+
+    public function test_only_copies_narrower_than_the_image_are_made(): void
+    {
+        $small = $this->library->store($this->upload($this->image('png', 400, 300)), self::ALT);
+        $medium = $this->library->store($this->upload($this->image('png', 800, 600)), self::ALT);
+
+        $this->assertSame([], $small->variantUrls());
+        $this->assertSame([480], array_column($medium->variants ?? [], 'width'));
+    }
+
+    public function test_the_command_makes_the_copies_an_older_image_lacks_and_is_safe_to_repeat(): void
+    {
+        $media = $this->library->store($this->upload($this->image('jpeg', 1600, 1000)), self::ALT);
+        Storage::disk('public')->delete(array_column($media->variants ?? [], 'path'));
+        $media->update(['variants' => null]);
+
+        $this->makeVariants()->expectsOutputToContain('2 smaller copies made.')->assertSuccessful();
+        $this->makeVariants()->expectsOutputToContain('0 smaller copies made.')->assertSuccessful();
+
+        $variants = $media->refresh()->variants ?? [];
+        $this->assertSame([480, 1024], array_column($variants, 'width'));
+        Storage::disk('public')->assertExists(array_column($variants, 'path'));
+    }
+
+    public function test_an_unreadable_image_is_reported_and_skipped_without_failing_the_command(): void
+    {
+        Storage::disk('public')->put('media/broken.webp', 'not an image');
+        $broken = Media::factory()->create(['disk' => 'public', 'path' => 'media/broken.webp', 'width' => 1600, 'height' => 1000]);
+
+        $this->makeVariants()->expectsOutputToContain("#{$broken->id}")->assertSuccessful();
+
+        $this->assertNull($broken->refresh()->variants);
     }
 
     public function test_metadata_and_anything_appended_to_the_file_are_dropped(): void
@@ -168,13 +214,25 @@ class MediaLibraryTest extends TestCase
 
     public function test_deleting_an_image_deletes_the_file_and_clears_covers(): void
     {
-        $media = $this->library->store($this->upload($this->image('png')), self::ALT);
+        $media = $this->library->store($this->upload($this->image('png', 1200, 800)), self::ALT);
         $article = Article::factory()->for($media, 'cover')->create();
 
         $media->delete();
 
         Storage::disk('public')->assertMissing($media->path);
+        $this->assertSame([], Storage::disk('public')->allFiles());
         $this->assertNull($article->refresh()->cover_media_id);
+    }
+
+    private function makeVariants(): PendingCommand
+    {
+        $command = $this->artisan('media:variants');
+
+        if (! $command instanceof PendingCommand) {
+            $this->fail('The command ran outside the test.');
+        }
+
+        return $command;
     }
 
     private function assertRefused(callable $store, ?string $message = null): void

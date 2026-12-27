@@ -136,7 +136,9 @@ class ArticlesApiTest extends TestCase
         $area = Area::factory()->create();
         AreaTranslation::factory()->for($area)->create(['locale' => Locale::En, 'name' => 'Design', 'slug' => 'design']);
         AreaTranslation::factory()->for($area)->create(['locale' => Locale::Es, 'name' => 'Diseño', 'slug' => 'diseno']);
-        $cover = Media::factory()->create(['path' => 'media/cover.webp', 'width' => 1200, 'height' => 630]);
+        $cover = Media::factory()->create(['path' => 'media/cover.webp', 'width' => 1200, 'height' => 630, 'variants' => [
+            ['path' => 'media/cover-480.webp', 'width' => 480, 'height' => 252],
+        ]]);
         MediaTranslation::factory()->for($cover)->create(['locale' => Locale::En, 'alt_text' => 'A raven']);
         MediaTranslation::factory()->for($cover)->create(['locale' => Locale::Es, 'alt_text' => 'Un cuervo']);
         $article = Article::factory()->for($area)->for($cover, 'cover')->create();
@@ -146,7 +148,9 @@ class ArticlesApiTest extends TestCase
             ->assertJsonPath('data.0.area', ['slug' => 'diseno', 'name' => 'Diseño'])
             ->assertJsonPath('data.0.cover.alt', 'Un cuervo')
             ->assertJsonPath('data.0.cover.width', 1200)
-            ->assertJsonPath('data.0.cover.height', 630);
+            ->assertJsonPath('data.0.cover.height', 630)
+            ->assertJsonPath('data.0.cover.variants.0.width', 480)
+            ->assertJsonPath('data.0.cover.variants.0.height', 252);
 
         $this->assertStringEndsWith('/media/cover.webp', (string) $this->getJson('/api/v1/es/articles/hola')->json('data.cover.url'));
     }

@@ -37,6 +37,13 @@ class CoverResource extends JsonResource
             'alt' => $this->alt_text,
             'width' => $this->media->width,
             'height' => $this->media->height,
+            /**
+             * Smaller copies of the same image, narrowest first, for a srcset. Empty when
+             * the image is already small, or before they are made.
+             *
+             * @var list<array{url: string, width: int, height: int}>
+             */
+            'variants' => $this->media->variantUrls(),
             /** Who made or owns the image, or null. */
             'credit' => $this->media->credit,
         ];

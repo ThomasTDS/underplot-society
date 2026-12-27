@@ -71,9 +71,13 @@ services:
       timeout: 3s
       retries: 10
 
+  # Migrates, then makes the smaller copies any stored image lacks (safe to repeat:
+  # a deploy with nothing new makes none).
   migrate:
     <<: *backend
-    command: ["php", "artisan", "migrate", "--force", "--no-interaction"]
+    command: ["sh", "-c", "php artisan migrate --force --no-interaction && php artisan media:variants"]
+    volumes:
+      - media:/app/storage/app/public
     depends_on:
       db:
         condition: service_healthy

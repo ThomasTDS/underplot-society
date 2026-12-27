@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/articles/ArticleBody";
-import { CoverImage } from "@/components/articles/ArticleCard";
+import { CoverImage, OPENING_COVER_SIZES } from "@/components/articles/ArticleCard";
 import { LanguageAlternates } from "@/components/articles/LanguageAlternates";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { Typed } from "@/components/typed/Typed";
@@ -94,7 +94,7 @@ async function WalkthroughContent({ lang, slug, labels }: { lang: Locale; slug: 
               {labels.published} <time dateTime={walkthrough.publishedAt}>{formatDate(walkthrough.publishedAt, lang)}</time>
             </p>
           </div>
-          {walkthrough.cover && <CoverImage cover={walkthrough.cover} className={styles.openingCover} />}
+          {walkthrough.cover && <CoverImage cover={walkthrough.cover} className={styles.openingCover} sizes={OPENING_COVER_SIZES} />}
         </header>
         <GameDetails game={walkthrough.game} labels={labels} />
         {walkthrough.toc.length > 0 ? (
