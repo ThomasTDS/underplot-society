@@ -10,7 +10,9 @@ import { DEFAULT_TIMEOUT_MS } from "./api-status";
 
 export type Area = { slug: string; name: string };
 /** credit: who made or owns the image, or null. */
-export type Cover = { url: string; alt: string; width: number; height: number; credit?: string | null };
+/** A smaller copy of a cover, for a srcset. */
+export type CoverVariant = { url: string; width: number; height: number };
+export type Cover = { url: string; alt: string; width: number; height: number; credit?: string | null; variants?: CoverVariant[] };
 /** One line of an article's fact sheet, in the page's language: "Game: Monster Rancher". */
 export type Fact = { label: string; value: string };
 
@@ -363,15 +365,32 @@ function parseCover(value: unknown): Cover | null {
   const alt = str(value.alt);
   const { width, height } = value;
   if (!url || alt === null || typeof width !== "number" || typeof height !== "number") return null;
-  // Only web URLs may become an image source.
+  if (!isWebUrl(url)) return null;
+  const credit = optionalText(value.credit);
+  const variants = parseVariants(value.variants);
+  return { url, alt, width, height, ...(credit ? { credit } : {}), ...(variants.length ? { variants } : {}) };
+}
+
+/** Only web URLs may become an image source. */
+function isWebUrl(url: string): boolean {
   try {
     const { protocol } = new URL(url);
-    if (protocol !== "https:" && protocol !== "http:") return null;
+    return protocol === "https:" || protocol === "http:";
   } catch {
-    return null;
+    return false;
   }
-  const credit = optionalText(value.credit);
-  return credit ? { url, alt, width, height, credit } : { url, alt, width, height };
+}
+
+/** Smaller copies are an extra: an odd one is left out, and the cover still shows. */
+function parseVariants(value: unknown): CoverVariant[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!isObj(item)) return [];
+    const url = str(item.url);
+    const { width, height } = item;
+    const ok = url && isWebUrl(url) && Number.isInteger(width) && Number.isInteger(height) && (width as number) > 0 && (height as number) > 0;
+    return ok ? [{ url, width: width as number, height: height as number }] : [];
+  });
 }
 
 /** Optional extras: a missing or odd value means none, not an unusable article. */

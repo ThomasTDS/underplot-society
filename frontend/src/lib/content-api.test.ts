@@ -78,6 +78,16 @@ describe("listArticles", () => {
     ]);
   });
 
+  it("keeps a cover's smaller copies and leaves out odd ones", async () => {
+    const variants = [
+      { url: "https://site.test/storage/media/a-480.webp", width: 480, height: 360 },
+      { url: "javascript:alert(1)", width: 640, height: 480 },
+      { url: "https://site.test/storage/media/a-700.webp", width: "700", height: 525 },
+    ];
+    const result = await listArticles("en", {}, { baseUrl, fetchFn: respond(200, { ...page, data: [{ ...summary, cover: { ...summary.cover, variants } }] }) });
+    expect(result.kind === "ok" && result.data.items[0].cover?.variants).toEqual([variants[0]]);
+  });
+
   it.each([404, 422])("treats a %s (unknown area or page) as not found", async (status) => {
     expect(await listArticles("en", {}, { baseUrl, fetchFn: respond(status, {}) })).toEqual({ kind: "not-found" });
   });

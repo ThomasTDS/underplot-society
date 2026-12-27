@@ -80,25 +80,40 @@ export function FactList({ facts, className }: { facts: Fact[]; className?: stri
   );
 }
 
+/** How wide a cover shows on a card: the full width on a phone, about 360px beside others. */
+export const CARD_COVER_SIZES = "(max-width: 700px) 100vw, 360px";
+
+/** How wide a cover shows at the top of its page: the full width, then a 38.75rem column. */
+export const OPENING_COVER_SIZES = "(max-width: 900px) 100vw, 620px";
+
 /**
  * The article's cover art, cropped to 16:10. Without one, a hatched placeholder keeps
- * the same shape. A plain <img>: covers are already resized WebP files from the backend.
+ * the same shape. A plain <img>: covers are already resized WebP files from the backend,
+ * with smaller copies the browser picks from by `sizes` (a phone or a card downloads
+ * far less than the full image).
  */
 export function CoverImage({
   cover,
   decorative = false,
   className,
+  sizes = CARD_COVER_SIZES,
 }: {
   cover: Cover | null;
   decorative?: boolean;
   className?: string;
+  sizes?: string;
 }) {
+  const srcSet = cover?.variants?.length
+    ? [...cover.variants, cover].map((image) => `${image.url} ${image.width}w`).join(", ")
+    : undefined;
   return (
     <div className={`${styles.cover} ${className ?? ""}`}>
       {cover && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={cover.url}
+          srcSet={srcSet}
+          sizes={srcSet ? sizes : undefined}
           alt={decorative ? "" : cover.alt}
           width={cover.width}
           height={cover.height}

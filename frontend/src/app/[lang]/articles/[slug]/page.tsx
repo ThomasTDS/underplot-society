@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/articles/ArticleBody";
 import Link from "next/link";
-import { ArticleMeta, ArticleTag, CoverImage, FactList } from "@/components/articles/ArticleCard";
+import { ArticleMeta, ArticleTag, CoverImage, FactList, OPENING_COVER_SIZES } from "@/components/articles/ArticleCard";
 import { ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { LanguageAlternates } from "@/components/articles/LanguageAlternates";
 import styles from "@/components/articles/articles.module.css";
@@ -90,7 +90,7 @@ async function ArticleContent({ lang, slug, labels }: { lang: Locale; slug: stri
             {article.summary && <p className={styles.lead}>{article.summary}</p>}
             <ArticleMeta article={article} lang={lang} labels={labels} />
           </div>
-          {article.cover && <CoverImage cover={article.cover} className={styles.openingCover} />}
+          {article.cover && <CoverImage cover={article.cover} className={styles.openingCover} sizes={OPENING_COVER_SIZES} />}
         </header>
         {article.facts.length > 0 ? (
           <div className={styles.reading}>
