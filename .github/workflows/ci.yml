@@ -261,6 +261,16 @@ jobs:
           path: e2e/tests/visual/__screenshots__/
           retention-days: 14
 
+      # Core Web Vitals and page weight of the main pages (e2e/scripts/web-vitals.mjs),
+      # in the job summary. Fails when a page goes over its weight budget in
+      # e2e/web-vitals/budgets.json; timings are reported only.
+      - name: Speed and page weight
+        if: ${{ !cancelled() && steps.smoke.outcome == 'success' }}
+        working-directory: e2e
+        run: npm run web-vitals
+        env:
+          WEB_VITALS_REPORT_ONLY: "1"
+
       - name: Regression tests
         if: ${{ !cancelled() && steps.smoke.outcome == 'success' }}
         working-directory: e2e
