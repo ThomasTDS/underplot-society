@@ -24,6 +24,16 @@ describe("CoverImage", () => {
     expect(container.querySelector("img")?.getAttribute("sizes")).toBe(OPENING_COVER_SIZES);
   });
 
+  it("deferred, keeps its addresses aside, with a copy for browsers without scripts", () => {
+    const { container } = render(<CoverImage cover={{ ...cover, variants }} deferred />);
+    const img = container.querySelector("img");
+    expect(img?.hasAttribute("src")).toBe(false);
+    expect(img?.hasAttribute("srcset")).toBe(false);
+    expect(img?.dataset.src).toBe(cover.url);
+    expect(img?.dataset.srcset).toContain("a-480.webp 480w");
+    expect(container.querySelector("noscript")).not.toBeNull();
+  });
+
   it("is a plain image without smaller copies", () => {
     const { container } = render(<CoverImage cover={cover} />);
     const img = container.querySelector("img");

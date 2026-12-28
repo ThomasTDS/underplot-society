@@ -20,18 +20,21 @@ export function WalkthroughCard({
   labels,
   headingLevel = 2,
   isNew = false,
+  deferCover = false,
 }: {
   walkthrough: WalkthroughSummary;
   lang: Locale;
   labels: WalkthroughLabels;
   headingLevel?: 2 | 3;
   isNew?: boolean;
+  /** Far along a carousel: the cover waits until the card comes near (see Carousel). */
+  deferCover?: boolean;
 }) {
   const Heading = `h${headingLevel}` as const;
 
   return (
     <article className={articleStyles.card} data-kind="walkthrough">
-      <CoverImage cover={walkthrough.cover} decorative className={articleStyles.cardCover} />
+      <CoverImage cover={walkthrough.cover} decorative className={articleStyles.cardCover} deferred={deferCover} />
       <WalkthroughStrip walkthrough={walkthrough} labels={labels} className={articleStyles.strip} />
       <Heading className={articleStyles.cardTitle}>
         <Link href={`/${lang}/walkthroughs/${walkthrough.slug}`}>{walkthrough.title}</Link>

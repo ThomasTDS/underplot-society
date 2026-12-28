@@ -15,19 +15,22 @@ export function ArticleCard({
   labels,
   headingLevel = 2,
   isNew = false,
+  deferCover = false,
 }: {
   article: ArticleSummary;
   lang: Locale;
   labels: Messages["articles"];
   headingLevel?: 2 | 3;
   isNew?: boolean;
+  /** Far along a carousel: the cover waits until the card comes near (see Carousel). */
+  deferCover?: boolean;
 }) {
   const Heading = `h${headingLevel}` as const;
 
   return (
     <article className={styles.card}>
       {/* In a card the picture repeats the title, so screen readers skip it. */}
-      <CoverImage cover={article.cover} decorative className={styles.cardCover} />
+      <CoverImage cover={article.cover} decorative className={styles.cardCover} deferred={deferCover} />
       <p className={styles.strip}>
         {article.number !== null && <ArticleNumber number={article.number} labels={labels} />}
         {article.area && (
@@ -86,6 +89,9 @@ export const CARD_COVER_SIZES = "(max-width: 700px) 100vw, 360px";
 /** How wide a cover shows at the top of its page: the full width, then a 38.75rem column. */
 export const OPENING_COVER_SIZES = "(max-width: 900px) 100vw, 620px";
 
+/** In a carousel, the first cards load their covers at once; the rest wait (see Carousel). */
+export const EAGER_CAROUSEL_COVERS = 3;
+
 /**
  * The article's cover art, cropped to 16:10. Without one, a hatched placeholder keeps
  * the same shape. A plain <img>: covers are already resized WebP files from the backend,
@@ -97,29 +103,46 @@ export function CoverImage({
   decorative = false,
   className,
   sizes = CARD_COVER_SIZES,
+  deferred = false,
 }: {
   cover: Cover | null;
   decorative?: boolean;
   className?: string;
   sizes?: string;
+  /**
+   * The image's address waits in data-src and data-srcset until the Carousel around it
+   * sees the card come near. A browser fetches every lazy image within about a screen
+   * or two, and a carousel's hidden cards are all that close. Without scripts, the
+   * <noscript> copy shows as before.
+   */
+  deferred?: boolean;
 }) {
   const srcSet = cover?.variants?.length
     ? [...cover.variants, cover].map((image) => `${image.url} ${image.width}w`).join(", ")
     : undefined;
+  const image = cover && {
+    alt: decorative ? "" : cover.alt,
+    width: cover.width,
+    height: cover.height,
+    sizes: srcSet ? sizes : undefined,
+    loading: "lazy" as const,
+    decoding: "async" as const,
+  };
   return (
     <div className={`${styles.cover} ${className ?? ""}`}>
-      {cover && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={cover.url}
-          srcSet={srcSet}
-          sizes={srcSet ? sizes : undefined}
-          alt={decorative ? "" : cover.alt}
-          width={cover.width}
-          height={cover.height}
-          loading="lazy"
-          decoding="async"
-        />
+      {cover && image && !deferred && (
+        // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+        <img src={cover.url} srcSet={srcSet} {...image} />
+      )}
+      {cover && image && deferred && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+          <img data-src={cover.url} data-srcset={srcSet} {...image} />
+          <noscript>
+            {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+            <img src={cover.url} srcSet={srcSet} {...image} />
+          </noscript>
+        </>
       )}
     </div>
   );
