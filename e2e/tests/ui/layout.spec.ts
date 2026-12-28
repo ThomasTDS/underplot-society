@@ -67,6 +67,9 @@ test("under the cursor, a link's underline turns the brand's gold, in the footer
 test.describe("keyboard", () => {
   test("Tab reaches every control in reading order, starting with the skip link", async ({ page, site }) => {
     await site.home("en").goto();
+    // The menu streams in whole after a first version without Reviews (known only once
+    // the server has checked there is one): tabbing before it would walk the old one.
+    await expect(page.getByRole("banner").getByRole("link", { name: en.nav.reviews, exact: true })).toBeVisible();
 
     // Tab through the whole page, until the footer's last link (with no survey on,
     // there is no skull button after it).

@@ -2,37 +2,37 @@
   "/pt-br": {
     "js": 194560,
     "css": 22528,
-    "total": 1027072,
+    "total": 728064,
     "requests": 46
   },
   "/en/articles": {
     "js": 196608,
     "css": 22528,
-    "total": 915456,
+    "total": 694272,
     "requests": 46
   },
   "/es/articles/ejemplo-leyendo-la-letra-pequena": {
     "js": 196608,
     "css": 22528,
-    "total": 830464,
+    "total": 607232,
     "requests": 44
   },
   "/pt-br/walkthroughs/exemplo-um-primeiro-guia": {
     "js": 197632,
     "css": 22528,
-    "total": 942080,
+    "total": 643072,
     "requests": 44
   },
   "/en/reviews/card-games/sample-a-card-game-review": {
     "js": 196608,
     "css": 22528,
-    "total": 827392,
+    "total": 607232,
     "requests": 43
   },
   "/pt-br/about": {
     "js": 194560,
     "css": 22528,
-    "total": 819200,
+    "total": 599040,
     "requests": 40
   }
 }

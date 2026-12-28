@@ -221,8 +221,14 @@ describe("the illustrated background", () => {
   }
 
   for (const [name, theme] of Object.entries(themes)) {
+    // Lossy WebP cannot hold every colour exactly (#f5f3f7 comes back as #f6f3f9), so
+    // the plain parts may be up to 2 levels off per channel: far below what the eye
+    // sees, where the page colour meets the picture.
     it(`${name}: its plain parts are the page colour`, async () => {
-      expect((await pixels(name)).plain).toBe(theme["color-bg"]);
+      const channels = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+      const { plain } = await pixels(name);
+      const page = channels(theme["color-bg"]);
+      channels(plain).forEach((value, i) => expect(Math.abs(value - page[i]), `${plain} vs ${theme["color-bg"]}`).toBeLessThanOrEqual(2));
     });
 
     it.each([
