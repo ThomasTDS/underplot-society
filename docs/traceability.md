@@ -80,7 +80,7 @@ The [threat model](security/threat-model.md) uses these IDs as the proof of each
 | API-3 | Each visitor gets 60 requests a minute; over that, a 429. Behind the proxy, a visitor is told apart by the proxy's header, and only when that header is configured and valid. The health check is not limited. | Backend: `Feature/Api/RateLimitAndCacheTest.php` |
 | API-4 | Responses carry an ETag; an unchanged one is a 304 with no body. | E2E: `api/contract.spec.ts`. Backend: `Feature/Api/RateLimitAndCacheTest.php` |
 | API-5 | The health check answers 200 when the database is up and a generic 503 when it is not, within the connect timeout. It accepts only GET. | E2E: `api/health.spec.ts`. Backend: `Feature/Api/HealthCheckTest.php`, `Feature/Api/HealthCheckConnectAttemptsTest.php` |
-| API-6 | A query cannot run longer than the statement timeout. Listing articles costs the same number of queries whatever the page. | Backend: `Feature/Database/StatementTimeoutTest.php`, `Feature/Api/ArticlesApiTest.php` |
+| API-6 | A query cannot run longer than the statement timeout. Every public list costs the same number of queries with one item or ten. A query slower than `DB_SLOW_QUERY_MS` (250 ms by default) is logged as a warning, with its SQL and without its values. | Backend: `Feature/Database/StatementTimeoutTest.php`, `Feature/Api/ArticlesApiTest.php`, `Feature/Api/QueryCountTest.php`, `Feature/Database/SlowQueryLogTest.php` |
 
 ## Search engines and AI crawlers
 
