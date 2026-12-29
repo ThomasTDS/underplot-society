@@ -13,10 +13,13 @@ const counts: ReviewCategoryCount[] = [
 ];
 
 function links(current: ReviewCategory[], given = counts) {
-  render(<ReviewFilters counts={given} current={current} lang="en" labels={labels} />);
-  return Object.fromEntries(
+  const { unmount } = render(<ReviewFilters counts={given} current={current} lang="en" labels={labels} />);
+  const found = Object.fromEntries(
     screen.getAllByRole("link").map((a) => [a.dataset.category, { href: a.getAttribute("href"), current: a.getAttribute("aria-current") }]),
   );
+  // Unmounted here, before the file ends: nothing is left for React to run once the page is gone.
+  unmount();
+  return found;
 }
 
 describe("review filters", () => {
