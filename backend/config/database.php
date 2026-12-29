@@ -20,6 +20,13 @@ return [
     'default' => env('DB_CONNECTION', 'sqlite'),
 
     /*
+    | A query at least this slow (milliseconds) is logged as a warning (see
+    | AppServiceProvider). 0 turns the log off.
+    */
+
+    'slow_query_ms' => (int) env('DB_SLOW_QUERY_MS', 250),
+
+    /*
     |--------------------------------------------------------------------------
     | Database Connections
     |--------------------------------------------------------------------------

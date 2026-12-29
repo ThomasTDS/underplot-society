@@ -18,7 +18,10 @@ use App\Models\WalkthroughTranslation;
 use App\Support\SiteCache;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -60,6 +63,27 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => Password::min(12)->max(128));
 
         self::defineRateLimits();
+
+        $this->logSlowQueries();
+    }
+
+    /**
+     * A query slower than database.slow_query_ms goes to the log as a warning, with its
+     * time and SQL. Never its bindings: they can hold what a visitor sent.
+     */
+    private function logSlowQueries(): void
+    {
+        $limit = config()->integer('database.slow_query_ms');
+
+        if ($limit <= 0) {
+            return;
+        }
+
+        DB::listen(function (QueryExecuted $query) use ($limit) {
+            if ($query->time >= $limit) {
+                Log::warning('Slow database query', ['ms' => round($query->time), 'sql' => $query->sql, 'connection' => $query->connectionName]);
+            }
+        });
     }
 
     /**
