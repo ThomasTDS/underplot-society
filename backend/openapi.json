@@ -423,9 +423,9 @@
                     {
                         "name": "category",
                         "in": "query",
-                        "description": "Only reviews of this category; all of them when absent.",
+                        "description": "Only reviews of these categories, separated by commas; all of them when absent.",
                         "schema": {
-                            "$ref": "#/components/schemas/ReviewCategory"
+                            "type": "string"
                         }
                     }
                 ],

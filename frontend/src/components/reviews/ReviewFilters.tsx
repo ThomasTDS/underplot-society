@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
-import type { ReviewCategory, ReviewCategoryCount } from "@/lib/content-api";
+import { sortCategories, type ReviewCategory, type ReviewCategoryCount } from "@/lib/content-api";
 import articleStyles from "@/components/articles/articles.module.css";
 import type { ReviewLabels } from "./ReviewCard";
 import { ReviewIcon } from "./ReviewIcon";
@@ -12,8 +12,20 @@ export function listedCategories(counts: ReviewCategoryCount[]): ReviewCategoryC
 }
 
 /**
- * Plain links, so the filter works without JavaScript and each kind has its own
- * address (/reviews/card-games). Each shows how many reviews of its kind are out.
+ * The address of a choice of kinds: every review for none, a kind's own page for one
+ * (/reviews/card-games), and "?category=" for more (/reviews?category=videogames,card-games).
+ */
+export function reviewsPath(lang: Locale, categories: readonly ReviewCategory[]): string {
+  const sorted = sortCategories(categories);
+  if (sorted.length === 0) return `/${lang}/reviews`;
+  if (sorted.length === 1) return `/${lang}/reviews/${sorted[0]}`;
+  return `/${lang}/reviews?category=${sorted.join(",")}`;
+}
+
+/**
+ * Plain links, so the filter works without JavaScript and each choice has its own
+ * address. The kinds add up: each link turns its kind on or off, and every listed kind
+ * on is the same as all of them. Each shows how many reviews of its kind are out.
  */
 export function ReviewFilters({
   counts,
@@ -22,21 +34,29 @@ export function ReviewFilters({
   labels,
 }: {
   counts: ReviewCategoryCount[];
-  current: ReviewCategory | undefined;
+  /** The kinds on; empty for all of them. */
+  current: readonly ReviewCategory[];
   lang: Locale;
   labels: ReviewLabels;
 }) {
   const listed = listedCategories(counts);
   const total = counts.reduce((sum, c) => sum + c.published, 0);
+  const toggled = (category: ReviewCategory) => {
+    const next = current.includes(category) ? current.filter((c) => c !== category) : [...current, category];
+    return listed.every((c) => next.includes(c.category)) ? [] : next;
+  };
+  // One kind on is that kind's page; several on, each is the current item of the choice.
+  const currentAttr: "page" | "true" = current.length === 1 ? "page" : "true";
   const options = [
-    { key: "all", category: undefined, href: `/${lang}/reviews`, name: labels.all, count: total, active: current === undefined },
+    { key: "all", category: undefined, href: `/${lang}/reviews`, name: labels.all, count: total, active: current.length === 0, attr: "page" as const },
     ...listed.map((c) => ({
       key: c.category,
       category: c.category,
-      href: `/${lang}/reviews/${c.category}`,
+      href: reviewsPath(lang, toggled(c.category)),
       name: labels.categories[c.category],
       count: c.published,
-      active: c.category === current,
+      active: current.includes(c.category),
+      attr: currentAttr,
     })),
   ];
 
@@ -47,7 +67,7 @@ export function ReviewFilters({
           <li key={option.key}>
             <Link
               href={option.href}
-              aria-current={option.active ? "page" : undefined}
+              aria-current={option.active ? option.attr : undefined}
               className={`${articleStyles.filterLink} ${styles.filterLink}`}
               data-category={option.key}
             >

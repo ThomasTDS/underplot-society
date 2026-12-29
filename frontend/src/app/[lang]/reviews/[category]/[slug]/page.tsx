@@ -61,7 +61,7 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/reviews/
 }
 
 async function ReviewContent({ lang, category, slug, labels }: { lang: Locale; category: ReviewCategory; slug: string; labels: ReviewLabels }) {
-  const [result, latest] = await Promise.all([loadReview(lang, slug), loadReviews(lang, { category, perPage: 3 })]);
+  const [result, latest] = await Promise.all([loadReview(lang, slug), loadReviews(lang, { categories: [category], perPage: 3 })]);
   // A review lives under its own category only.
   if (result.kind === "not-found" || (result.kind === "ok" && result.data.category !== category)) notFound();
   if (result.kind === "error") {

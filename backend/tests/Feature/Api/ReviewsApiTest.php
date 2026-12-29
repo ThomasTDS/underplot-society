@@ -60,6 +60,26 @@ class ReviewsApiTest extends TestCase
         $this->getJson('/api/v1/en/reviews?per_page=51')->assertUnprocessable();
     }
 
+    public function test_the_list_can_be_filtered_by_several_categories(): void
+    {
+        $this->published('a-game', now()->subDays(3));
+        $this->published('a-card-game', now()->subDays(2), ReviewCategory::CardGames);
+        $this->published('an-rpg', now()->subDay(), ReviewCategory::TabletopRpg);
+
+        $this->getJson('/api/v1/en/reviews?category=videogames,tabletop-rpg')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.slug', 'an-rpg')
+            ->assertJsonPath('data.1.slug', 'a-game');
+        // The counts behind the filters stay those of every category.
+        $this->getJson('/api/v1/en/reviews?category=videogames,videogames')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('meta.categories.1.published', 1);
+        $this->getJson('/api/v1/en/reviews?category=videogames,movies')->assertUnprocessable();
+        $this->getJson('/api/v1/en/reviews?category=videogames,')->assertUnprocessable();
+    }
+
     public function test_a_review_shows_its_fact_sheet_and_translations(): void
     {
         $review = Review::factory()->create([

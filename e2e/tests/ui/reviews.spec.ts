@@ -52,6 +52,31 @@ for (const locale of locales) {
       await expect(filters.first()).not.toHaveAttribute("aria-current");
       await expect(main.getByRole("article")).toHaveCount(1);
       await expect(main.getByRole("heading", { name: samples["card-games"][1] })).toBeVisible();
+
+      // The kinds add up: the other one on as well is every listed kind, so every review.
+      await filters.nth(1).click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/reviews$`));
+      await expect(filters.first()).toHaveAttribute("aria-current", "page");
+      await expect(main.getByRole("article")).toHaveCount(2);
+    });
+
+    test("several kinds at once have one address, kept out of search engines", async ({ page, site }) => {
+      // One kind goes to its own page; the same choice in another order to the one address.
+      await page.goto(`/${locale}/reviews?category=card-games`);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/reviews/card-games$`));
+      await page.goto(`/${locale}/reviews?category=tabletop-rpg,videogames`);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/reviews\\?category=videogames,tabletop-rpg$`));
+
+      const filters = page.getByRole("navigation", { name: text.reviews.filters }).getByRole("link");
+      await expect(filters.nth(1)).toHaveAttribute("aria-current", "true");
+      await expect(filters.first()).not.toHaveAttribute("aria-current");
+      await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
+      await expect(site.head.meta("robots")).toHaveAttribute("content", /noindex/);
+
+      // Streamed, so the status is already sent: what shows is the not-found page.
+      await page.goto(`/${locale}/reviews?category=videogames,movies`);
+      await expect(site.notFound(locale).heading).toBeVisible();
+      await expect(page.getByRole("main").getByRole("article")).toHaveCount(0);
     });
 
     test("a kind with nothing out says so, and is kept out of search engines", async ({ page, site }) => {
@@ -170,8 +195,9 @@ test.describe("a scheduled review", () => {
     await expect(card.getByText(/Secret/)).toHaveCount(0);
     await expect(card.locator("dd")).toHaveText(["Soon Game", "2025"]);
 
-    // Scheduled is enough for its kind's filter, which counts nothing out yet.
-    await expect(filters.nth(3)).toHaveAttribute("href", "/en/reviews/tabletop-rpg");
+    // Scheduled is enough for its kind's filter, which counts nothing out yet; from the
+    // video games, it turns its kind on as well.
+    await expect(filters.nth(3)).toHaveAttribute("href", "/en/reviews?category=videogames,tabletop-rpg");
     await expect(filters.nth(3)).toHaveText(`${text.reviews.categories["tabletop-rpg"]} 0`);
 
     // Each kind has its drawing; "All" has none.

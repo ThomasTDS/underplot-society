@@ -52,7 +52,7 @@ describe("reviews", () => {
   it("lists one kind's reviews with every kind's counts", async () => {
     const fetchFn = respond(200, { data: [summary], meta: { current_page: 1, last_page: 1, per_page: 12, total: 1, categories } });
 
-    const result = await listReviews("en", { category: "card-games", page: 2 }, { baseUrl, fetchFn });
+    const result = await listReviews("en", { categories: ["card-games"], page: 2 }, { baseUrl, fetchFn });
 
     expect(String(fetchFn.mock.calls[0]?.[0])).toBe("http://api.test/api/v1/en/reviews?category=card-games&page=2");
     expect(result.kind).toBe("ok");

@@ -11,54 +11,62 @@ import type { ReviewCategory } from "@/lib/content-api";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 import { reviewLabels } from "./ReviewCard";
-import { ReviewFilters } from "./ReviewFilters";
+import { ReviewFilters, reviewsPath } from "./ReviewFilters";
 import { ReviewList, ReviewsUnavailable } from "./ReviewList";
 
 export const PAGE = /^[1-9]\d{0,3}$/;
 
-/** The list's metadata: every filter is its own canonical page, in every language. */
+/**
+ * The list's metadata: all reviews and each kind are their own canonical page, in every
+ * language. A choice of several kinds is a page to browse, not one to find in a search.
+ */
 export async function reviewsMetadata(
   lang: Locale,
-  category: ReviewCategory | undefined,
+  categories: readonly ReviewCategory[],
   pageParam: string | string[] | undefined,
 ): Promise<Metadata> {
   const site = await getSiteConfig();
   const labels = getMessages(lang).reviews;
-  const title = category ? `${labels.categories[category]} · ${labels.heading}` : labels.heading;
+  const names = categories.map((c) => labels.categories[c]).join(", ");
+  const title = categories.length > 0 ? `${names} · ${labels.heading}` : labels.heading;
   const base = baseMetadata(site, lang, labels.description);
 
   // Later pages are their own canonical pages; the fallback notice is not.
   const later = typeof pageParam === "string" && PAGE.test(pageParam) && pageParam !== "1";
-  const path = category ? `/reviews/${category}` : "/reviews";
-  const canonical = `/${lang}${path}${later ? `?page=${pageParam}` : ""}`;
+  const path = reviewsPath(lang, categories).slice(lang.length + 1);
+  const canonical = `/${lang}${path}${later ? `${path.includes("?") ? "&" : "?"}page=${pageParam}` : ""}`;
 
   // A kind with nothing out yet is an empty page: not one to find in a search.
   let robots: Metadata["robots"];
-  if (category) {
-    const result = await loadReviews(lang, { category, perPage: 1 });
+  if (categories.length > 1) {
+    robots = { index: false, follow: true };
+  } else if (categories.length === 1) {
+    const result = await loadReviews(lang, { categories, perPage: 1 });
     if (result.kind === "ok" && result.data.total === 0) robots = { index: false, follow: true };
   }
 
+  const ownPage = !later && categories.length <= 1;
   return {
     ...base,
     title,
     ...(robots ? { robots } : {}),
-    alternates: later ? pageAlternates(site, canonical, {}, undefined) : pageAlternates(site, canonical, samePathInEveryLanguage(path), path),
+    alternates: ownPage ? pageAlternates(site, canonical, samePathInEveryLanguage(path), path) : pageAlternates(site, canonical, {}, undefined),
     openGraph: { ...base.openGraph, url: canonical, title },
   };
 }
 
 /**
- * The reviews, all or of one kind, newest first: the title, a few words on the
+ * The reviews, all or of the kinds chosen, newest first: the title, a few words on the
  * section, the filters, then the grid, which the next scheduled review closes.
  */
 export async function ReviewsIndex({
   lang,
-  category,
+  categories,
   query,
 }: {
   lang: Locale;
-  category: ReviewCategory | undefined;
+  /** Empty for every kind. */
+  categories: readonly ReviewCategory[];
   query: Record<string, string | string[] | undefined>;
 }) {
   const messages = getMessages(lang);
@@ -68,16 +76,17 @@ export async function ReviewsIndex({
   if (pageParam !== undefined && !PAGE.test(pageParam)) notFound();
   const page = pageParam ? Number(pageParam) : 1;
 
-  const [result, upcoming] = await Promise.all([loadReviews(lang, { category, page }), loadUpcomingReview(lang)]);
+  const [result, upcoming] = await Promise.all([loadReviews(lang, { categories, page }), loadUpcomingReview(lang)]);
   if (result.kind === "not-found") notFound();
   if (result.kind !== "error" && page > result.data.lastPage && page > 1) notFound();
 
-  const path = `/${lang}/reviews${category ? `/${category}` : ""}`;
-  const href = (target: number) => `${path}${target > 1 ? `?page=${target}` : ""}`;
+  const path = reviewsPath(lang, categories);
+  const href = (target: number) => `${path}${target > 1 ? `${path.includes("?") ? "&" : "?"}page=${target}` : ""}`;
 
   return (
     <div className={styles.page}>
-      <PageViewCounter path={path} />
+      {/* A choice of several kinds counts as the reviews page. */}
+      <PageViewCounter path={categories.length > 1 ? `/${lang}/reviews` : path} />
       <Typed as="h1" className={styles.pageTitle} text={labels.heading} />
       <p className={styles.intro}>{labels.intro}</p>
       {query.unavailable === "review" && (
@@ -89,7 +98,7 @@ export async function ReviewsIndex({
         <ReviewsUnavailable labels={labels} />
       ) : (
         <>
-          <ReviewFilters counts={result.data.categories} current={category} lang={lang} labels={labels} />
+          <ReviewFilters counts={result.data.categories} current={categories} lang={lang} labels={labels} />
           <ReviewList
             reviews={result.data.items}
             upcoming={page === 1 && upcoming.kind === "ok" ? upcoming.data : null}
