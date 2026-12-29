@@ -73,7 +73,10 @@ for (const locale of locales) {
       await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
       await expect(site.head.meta("robots")).toHaveAttribute("content", /noindex/);
 
-      expect((await page.request.get(`/${locale}/reviews?category=videogames,movies`)).status()).toBe(404);
+      // Streamed, so the status is already sent: what shows is the not-found page.
+      await page.goto(`/${locale}/reviews?category=videogames,movies`);
+      await expect(site.notFound(locale).heading).toBeVisible();
+      await expect(page.getByRole("main").getByRole("article")).toHaveCount(0);
     });
 
     test("a kind with nothing out says so, and is kept out of search engines", async ({ page, site }) => {
@@ -192,8 +195,9 @@ test.describe("a scheduled review", () => {
     await expect(card.getByText(/Secret/)).toHaveCount(0);
     await expect(card.locator("dd")).toHaveText(["Soon Game", "2025"]);
 
-    // Scheduled is enough for its kind's filter, which counts nothing out yet.
-    await expect(filters.nth(3)).toHaveAttribute("href", "/en/reviews/tabletop-rpg");
+    // Scheduled is enough for its kind's filter, which counts nothing out yet; from the
+    // video games, it turns its kind on as well.
+    await expect(filters.nth(3)).toHaveAttribute("href", "/en/reviews?category=videogames,tabletop-rpg");
     await expect(filters.nth(3)).toHaveText(`${text.reviews.categories["tabletop-rpg"]} 0`);
 
     // Each kind has its drawing; "All" has none.
