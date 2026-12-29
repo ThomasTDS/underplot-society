@@ -79,7 +79,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   );
 }
 
-/** Up to this many of the latest articles; more than fit on one row turn into a carousel. */
+/** Up to this many of the latest articles. Two or more are a carousel: side by side on a phone, arrows hidden while they all fit. */
 const LATEST = 9;
 
 async function LatestArticles({ lang, messages }: { lang: Locale; messages: Messages }) {
@@ -95,7 +95,7 @@ async function LatestArticles({ lang, messages }: { lang: Locale; messages: Mess
   let latest;
   if (result.kind !== "ok") {
     latest = <ArticlesUnavailable labels={labels} />;
-  } else if (soon.length === 0 && result.data.items.length <= 3) {
+  } else if (soon.length === 0 && result.data.items.length <= 1) {
     // The newest article gets the "New" stamp for its first two weeks.
     latest = <ArticleList articles={result.data.items} lang={lang} labels={labels} stampNewest />;
   } else {
@@ -129,7 +129,7 @@ async function LatestWalkthroughs({ lang, messages }: { lang: Locale; messages: 
   let latest;
   if (result.kind !== "ok") {
     latest = <WalkthroughsUnavailable labels={labels} />;
-  } else if (soon.length === 0 && result.data.items.length <= 3) {
+  } else if (soon.length === 0 && result.data.items.length <= 1) {
     latest = <WalkthroughList walkthroughs={result.data.items} lang={lang} labels={labels} headingLevel={3} stampNewest />;
   } else {
     latest = (
@@ -174,7 +174,7 @@ async function LatestReviews({ lang, messages }: { lang: Locale; messages: Messa
   let latest;
   if (result.kind !== "ok") {
     latest = <ReviewsUnavailable labels={labels} />;
-  } else if (!soon && result.data.items.length <= 3) {
+  } else if (!soon && result.data.items.length <= 1) {
     latest = <ReviewList reviews={result.data.items} lang={lang} labels={labels} soon={messages.upcoming.label} headingLevel={3} />;
   } else {
     latest = (
