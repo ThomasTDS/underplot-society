@@ -18,6 +18,7 @@ import {
   type ArticlePage,
   type Result,
   type Review,
+  sortCategories,
   type ReviewCategory,
   type ReviewPage,
   type UpcomingReview,
@@ -99,11 +100,11 @@ async function cachedUpcomingWalkthroughs(locale: Locale) {
   return cachedOrThrow(await listUpcomingWalkthroughs(locale));
 }
 
-async function cachedReviews(locale: Locale, category: ReviewCategory | undefined, page: number, perPage: number | undefined) {
+async function cachedReviews(locale: Locale, categories: ReviewCategory[], page: number, perPage: number | undefined) {
   "use cache";
   cacheLife(CONTENT_LIFE);
   cacheTag(...contentTags.reviews(locale));
-  return cachedOrThrow(await listReviews(locale, { category, page, perPage }));
+  return cachedOrThrow(await listReviews(locale, { categories, page, perPage }));
 }
 
 async function cachedReview(locale: Locale, slug: string) {
@@ -177,9 +178,10 @@ export function loadWalkthrough(locale: Locale, slug: string): Promise<Result<Wa
 
 export function loadReviews(
   locale: Locale,
-  query: { category?: ReviewCategory; page?: number; perPage?: number } = {},
+  query: { categories?: readonly ReviewCategory[]; page?: number; perPage?: number } = {},
 ): Promise<Result<ReviewPage>> {
-  return orError(() => cachedReviews(locale, query.category, query.page ?? 1, query.perPage));
+  // Sorted, so one choice of kinds is one cache entry.
+  return orError(() => cachedReviews(locale, sortCategories(query.categories ?? []), query.page ?? 1, query.perPage));
 }
 
 export function loadReview(locale: Locale, slug: string): Promise<Result<Review>> {

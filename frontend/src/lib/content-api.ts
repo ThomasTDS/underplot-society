@@ -103,6 +103,22 @@ export function isReviewCategory(value: unknown): value is ReviewCategory {
   return typeof value === "string" && (REVIEW_CATEGORIES as readonly string[]).includes(value);
 }
 
+/** Each kind once, in the site's order: the same choice always gives the same address. */
+export function sortCategories(categories: readonly ReviewCategory[]): ReviewCategory[] {
+  return REVIEW_CATEGORIES.filter((c) => categories.includes(c));
+}
+
+/**
+ * The kinds in a "?category=videogames,card-games" value; empty when there is none,
+ * null when a part is not a kind.
+ */
+export function parseCategories(value: string | string[] | undefined): ReviewCategory[] | null {
+  if (value === undefined) return [];
+  if (typeof value !== "string" || value === "") return null;
+  const parts = value.split(",");
+  return parts.every(isReviewCategory) ? sortCategories(parts) : null;
+}
+
 /**
  * A review's fact sheet. Only the game is always set; an entry left empty in the
  * panel, or one the review's kind does not have, is null and not shown.
@@ -225,11 +241,11 @@ export async function getWalkthrough(locale: Locale, slug: string, options?: Con
 
 export async function listReviews(
   locale: Locale,
-  query: { category?: ReviewCategory; page?: number; perPage?: number } = {},
+  query: { categories?: readonly ReviewCategory[]; page?: number; perPage?: number } = {},
   options?: ContentOptions,
 ): Promise<Result<ReviewPage>> {
   const params = new URLSearchParams();
-  if (query.category) params.set("category", query.category);
+  if (query.categories?.length) params.set("category", sortCategories(query.categories).join(","));
   if (query.page && query.page > 1) params.set("page", String(query.page));
   if (query.perPage) params.set("per_page", String(query.perPage));
   return request(`/api/v1/${locale}/reviews?${params}`, parseReviewPage, options, [404, 422]);
