@@ -52,6 +52,28 @@ for (const locale of locales) {
       await expect(filters.first()).not.toHaveAttribute("aria-current");
       await expect(main.getByRole("article")).toHaveCount(1);
       await expect(main.getByRole("heading", { name: samples["card-games"][1] })).toBeVisible();
+
+      // The kinds add up: the other one on as well is every listed kind, so every review.
+      await filters.nth(1).click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/reviews$`));
+      await expect(filters.first()).toHaveAttribute("aria-current", "page");
+      await expect(main.getByRole("article")).toHaveCount(2);
+    });
+
+    test("several kinds at once have one address, kept out of search engines", async ({ page, site }) => {
+      // One kind goes to its own page; the same choice in another order to the one address.
+      await page.goto(`/${locale}/reviews?category=card-games`);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/reviews/card-games$`));
+      await page.goto(`/${locale}/reviews?category=tabletop-rpg,videogames`);
+      await expect(page).toHaveURL(new RegExp(`/${locale}/reviews\\?category=videogames,tabletop-rpg$`));
+
+      const filters = page.getByRole("navigation", { name: text.reviews.filters }).getByRole("link");
+      await expect(filters.nth(1)).toHaveAttribute("aria-current", "true");
+      await expect(filters.first()).not.toHaveAttribute("aria-current");
+      await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
+      await expect(site.head.meta("robots")).toHaveAttribute("content", /noindex/);
+
+      expect((await page.request.get(`/${locale}/reviews?category=videogames,movies`)).status()).toBe(404);
     });
 
     test("a kind with nothing out says so, and is kept out of search engines", async ({ page, site }) => {
