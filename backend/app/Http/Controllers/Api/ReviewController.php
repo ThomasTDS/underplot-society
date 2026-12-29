@@ -27,10 +27,10 @@ class ReviewController extends Controller
     #[DocumentedResponse(429, 'Too many requests from this visitor; retry after the number of seconds in Retry-After.', type: 'array{message: string}')]
     public function index(ListReviewsRequest $request, Locale $locale): JsonResponse
     {
-        $category = $request->category();
+        $categories = $request->categories();
 
         $page = $this->visibleIn($locale)
-            ->when($category, fn (Builder $q) => $q->whereHas('review', fn (Builder $r) => $r->where('category', $category)))
+            ->when($categories !== [], fn (Builder $q) => $q->whereHas('review', fn (Builder $r) => $r->whereIn('category', $categories)))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate(perPage: $request->perPage(), page: $request->page());

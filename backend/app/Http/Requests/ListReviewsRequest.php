@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Enums\ReviewCategory;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class ListReviewsRequest extends FormRequest
 {
@@ -20,8 +19,14 @@ class ListReviewsRequest extends FormRequest
         return [
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
-            // Only reviews of this category; all of them when absent.
-            'category' => ['sometimes', 'string', Rule::enum(ReviewCategory::class)],
+            // Only reviews of these categories, separated by commas; all of them when absent.
+            'category' => ['sometimes', 'string', 'max:100', function (string $attribute, mixed $value, \Closure $fail) {
+                foreach (explode(',', (string) $value) as $category) {
+                    if (ReviewCategory::tryFrom($category) === null) {
+                        $fail('Unknown category: '.$category.'.');
+                    }
+                }
+            }],
         ];
     }
 
@@ -30,9 +35,19 @@ class ListReviewsRequest extends FormRequest
         return $this->integer('page', 1);
     }
 
-    public function category(): ?ReviewCategory
+    /**
+     * The categories asked for, each once; empty for all of them.
+     *
+     * @return list<ReviewCategory>
+     */
+    public function categories(): array
     {
-        return $this->enum('category', ReviewCategory::class);
+        $value = $this->string('category')->toString();
+        if ($value === '') {
+            return [];
+        }
+
+        return array_values(array_unique(array_map(ReviewCategory::from(...), explode(',', $value)), SORT_REGULAR));
     }
 
     public function perPage(): int
