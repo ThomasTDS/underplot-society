@@ -425,8 +425,7 @@
                         "in": "query",
                         "description": "Only reviews of these categories, separated by commas; all of them when absent.",
                         "schema": {
-                            "type": "string",
-                            "maxLength": 100
+                            "type": "string"
                         }
                     }
                 ],

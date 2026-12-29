@@ -20,7 +20,7 @@ class ListReviewsRequest extends FormRequest
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
             // Only reviews of these categories, separated by commas; all of them when absent.
-            'category' => ['sometimes', 'string', 'max:100', function (string $attribute, mixed $value, \Closure $fail) {
+            'category' => ['sometimes', 'string', function (string $attribute, mixed $value, \Closure $fail) {
                 foreach (explode(',', (string) $value) as $category) {
                     if (ReviewCategory::tryFrom($category) === null) {
                         $fail('Unknown category: '.$category.'.');
