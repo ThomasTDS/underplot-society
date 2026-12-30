@@ -3,7 +3,10 @@
 namespace App\Media;
 
 use App\Enums\Locale;
+use App\Models\ArticleTranslation;
 use App\Models\Media;
+use App\Models\ReviewTranslation;
+use App\Models\WalkthroughTranslation;
 use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -59,22 +62,7 @@ final class MediaLibrary
     public function store(UploadedFile $file, array $altTexts): Media
     {
         $altTexts = $this->checkAltTexts($altTexts);
-        $image = $this->decode($file);
-
-        try {
-            $image = $this->limitWidth($image);
-            $encoded = $this->encodeWebp($image);
-            $width = imagesx($image);
-            $height = imagesy($image);
-        } finally {
-            imagedestroy($image);
-        }
-
-        $path = 'media/'.Str::uuid7()->toString().'.webp';
-
-        if (! Storage::disk(self::DISK)->put($path, $encoded)) {
-            throw new InvalidMedia('The image could not be saved. Try again.');
-        }
+        [$path, $encoded, $width, $height] = $this->save($file);
 
         try {
             $media = DB::transaction(function () use ($path, $encoded, $width, $height, $altTexts) {
@@ -108,6 +96,105 @@ final class MediaLibrary
         }
 
         return $media;
+    }
+
+    /**
+     * Puts another file in an image's place, with the same checks as a new one. The
+     * image keeps its id and alternative texts, so covers stay linked; every text that
+     * shows it (articles, walkthroughs, reviews) is moved to the new address, and the
+     * old file and its smaller copies are deleted.
+     *
+     * @throws InvalidMedia
+     */
+    public function replace(Media $media, UploadedFile $file): Media
+    {
+        [$path, $encoded, $width, $height] = $this->save($file);
+        $old = [$media->path, ...array_column($media->variants ?? [], 'path')];
+        $oldDisk = $media->disk;
+
+        try {
+            DB::transaction(function () use ($media, $path, $encoded, $width, $height, $old) {
+                $media->update([
+                    'disk' => self::DISK,
+                    'path' => $path,
+                    'mime_type' => 'image/webp',
+                    'size_bytes' => strlen($encoded),
+                    'width' => $width,
+                    'height' => $height,
+                    'variants' => null,
+                ]);
+                $this->moveReferences($old, $path);
+            });
+        } catch (Throwable $e) {
+            Storage::disk(self::DISK)->delete($path);
+
+            throw $e;
+        }
+
+        // The new file already shows everywhere; a missing smaller copy only makes
+        // cards load the full file, and the deploy's media:variants makes it later.
+        try {
+            $this->makeVariants($media);
+        } catch (InvalidMedia) {
+        }
+
+        Storage::disk($oldDisk)->delete($old);
+
+        return $media->refresh();
+    }
+
+    /**
+     * Rewrites the texts that show any of the old files (the image or a smaller copy,
+     * by its full or relative address) to the new one. The paths hold a random id, so
+     * nothing else can match. Each text is saved on its own, so its pages drop from
+     * the site's cache.
+     *
+     * @param  list<string>  $oldPaths
+     */
+    private function moveReferences(array $oldPaths, string $newPath): void
+    {
+        foreach ([ArticleTranslation::class, WalkthroughTranslation::class, ReviewTranslation::class] as $model) {
+            $model::query()
+                ->where(function ($query) use ($oldPaths) {
+                    foreach ($oldPaths as $old) {
+                        $query->orWhere('body', 'like', '%'.$old.'%');
+                    }
+                })
+                ->get()
+                ->each(function (ArticleTranslation|WalkthroughTranslation|ReviewTranslation $translation) use ($oldPaths, $newPath) {
+                    $translation->body = str_replace($oldPaths, $newPath, $translation->body);
+                    $translation->save();
+                });
+        }
+    }
+
+    /**
+     * Checks, converts and stores an upload under a new random name.
+     *
+     * @return array{0: string, 1: string, 2: int, 3: int} path, encoded bytes, width, height
+     *
+     * @throws InvalidMedia
+     */
+    private function save(UploadedFile $file): array
+    {
+        $image = $this->decode($file);
+
+        try {
+            $image = $this->limitWidth($image);
+            $encoded = $this->encodeWebp($image);
+            $width = imagesx($image);
+            $height = imagesy($image);
+        } finally {
+            imagedestroy($image);
+        }
+
+        $path = 'media/'.Str::uuid7()->toString().'.webp';
+
+        if (! Storage::disk(self::DISK)->put($path, $encoded)) {
+            throw new InvalidMedia('The image could not be saved. Try again.');
+        }
+
+        return [$path, $encoded, $width, $height];
     }
 
     /**
