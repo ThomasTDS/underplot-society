@@ -62,6 +62,35 @@ class MediaAdminTest extends TestCase
         $this->assertNull($media->fresh()?->credit);
     }
 
+    public function test_the_file_is_replaced_from_the_edit_page(): void
+    {
+        Livewire::test(CreateMedia::class)
+            ->fillForm(['file' => UploadedFile::fake()->image('wrong.png', 1200, 630), 'alt' => self::ALT])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $media = Media::query()->sole();
+        $old = $media->path;
+
+        // Saved without a file, only the texts change.
+        Livewire::test(EditMedia::class, ['record' => $media->getRouteKey()])
+            ->fillForm(['credit' => 'Art: Someone'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame($old, $media->refresh()->path);
+
+        Livewire::test(EditMedia::class, ['record' => $media->getRouteKey()])
+            ->fillForm(['file' => UploadedFile::fake()->image('right.png', 800, 600)])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $media->refresh();
+        $this->assertNotSame($old, $media->path);
+        $this->assertSame([800, 600], [$media->width, $media->height]);
+        $this->assertSame('Art: Someone', $media->credit);
+        Storage::disk('public')->assertMissing($old);
+        Storage::disk('public')->assertExists($media->path);
+    }
+
     public function test_a_disguised_file_is_refused(): void
     {
         $script = UploadedFile::fake()->createWithContent('cover.jpg', '<?php system($_GET["c"]); ?>');

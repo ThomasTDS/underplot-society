@@ -12,9 +12,10 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
 
 /**
- * Only the alternative texts can change; a different image is a new upload.
+ * The alternative texts, the credit and, optionally, the file itself change here.
  */
 class EditMedia extends EditRecord
 {
@@ -53,9 +54,19 @@ class EditMedia extends EditRecord
     {
         assert($record instanceof Media);
 
+        $file = $data['file'] ?? null;
+        $file = is_array($file) ? reset($file) : $file;
+        $library = app(MediaLibrary::class);
+
         try {
-            app(MediaLibrary::class)->updateAltTexts($record, is_array($data['alt'] ?? null) ? $data['alt'] : []);
+            $library->updateAltTexts($record, is_array($data['alt'] ?? null) ? $data['alt'] : []);
             $record->update(['credit' => filled($data['credit'] ?? null) ? trim((string) $data['credit']) : null]);
+
+            if ($file instanceof UploadedFile) {
+                $library->replace($record, $file);
+                // The preview and the empty upload field show the new file on this page.
+                $this->fillForm();
+            }
         } catch (InvalidMedia $e) {
             Notification::make()->danger()->title('Not saved')->body($e->getMessage())->send();
 
