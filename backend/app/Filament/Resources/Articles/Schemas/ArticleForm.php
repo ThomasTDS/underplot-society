@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Articles\Schemas;
 
 use App\Enums\PublicationStatus;
+use App\Filament\Support\InsertImage;
 use App\Filament\Support\Translations;
 use App\Models\Area;
 use App\Models\Media;
@@ -63,8 +64,9 @@ class ArticleForm
                         ->maxLength(500),
                     MarkdownEditor::make('body')
                         ->required()
-                        ->helperText('Markdown. Start sections at ##. For an image inside the text, copy its address under Images and write ![alternative text](address), with the alternative text in this language.')
-                        // Uploads come with item 6.3, with type checks and alternative text.
+                        ->helperText('Markdown. Start sections at ##. For an image, put the cursor where it goes and use "Insert image" above.')
+                        ->hintAction(InsertImage::action())
+                        // Images go through Insert image, with type checks and alternative text.
                         ->fileAttachments(false),
                     Repeater::make('facts')
                         ->label('Fact sheet')

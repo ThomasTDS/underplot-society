@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Reviews\Schemas;
 
 use App\Enums\PublicationStatus;
 use App\Enums\ReviewCategory;
+use App\Filament\Support\InsertImage;
 use App\Filament\Support\Translations;
 use App\Models\Media;
 use App\Models\Review;
@@ -119,7 +120,8 @@ class ReviewForm
                         ->visible($isInItem(ReviewCategory::CardGames)),
                     MarkdownEditor::make('body')
                         ->required()
-                        ->helperText('Markdown. For an image, copy its address under Images and write ![alternative text](address).')
+                        ->helperText('Markdown. For an image, put the cursor where it goes and use "Insert image" above.')
+                        ->hintAction(InsertImage::action())
                         ->fileAttachments(false),
                     Select::make('status')
                         ->options([
