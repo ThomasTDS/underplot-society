@@ -1,4 +1,4 @@
-FROM composer:2.11.2 AS composer
+FROM composer:2.11.3 AS composer
 
 # FrankenPHP (Caddy-based) as the production application server, pinned by digest.
 # It replaces the PHP built-in development server (`php artisan serve`), which the
