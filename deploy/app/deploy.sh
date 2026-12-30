@@ -55,7 +55,11 @@ compose=(docker compose --env-file "$env_file")
 "${compose[@]}" up --detach --wait --wait-timeout 180 --remove-orphans
 
 echo "$tag" > "$state"
-docker image prune --force --filter "until=168h" >/dev/null
+# Every image the running containers do not use, older than two days. Without --all,
+# prune only drops untagged images, and each deploy's images are tagged with their
+# commit: they piled up until the disk filled (249 images, 48 GB on staging). A
+# rollback pulls its images again.
+docker image prune --all --force --filter "until=48h" >/dev/null
 
 echo "== deployed $tag to $env_name"
 "${compose[@]}" ps --format '{{.Service}}\t{{.Status}}'
