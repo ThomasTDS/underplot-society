@@ -67,9 +67,12 @@ services:
     mem_limit: 256m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
-      interval: 5s
+      # Every 30 seconds once up, every second while starting.
+      interval: 30s
       timeout: 3s
-      retries: 10
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
 
   # Migrates, then makes the smaller copies any stored image lacks (safe to repeat:
   # a deploy with nothing new makes none).

@@ -59,7 +59,9 @@ ENV APP_ENV=production \
 
 EXPOSE 8000
 
-HEALTHCHECK --interval=10s --timeout=6s --start-period=30s --retries=3 \
+# Every 30 seconds once up: the production VM has only a sliver of guaranteed CPU,
+# and a check every few seconds spends it. While starting, every 2 seconds.
+HEALTHCHECK --interval=30s --timeout=6s --start-period=30s --start-interval=2s --retries=3 \
     CMD php -r 'exit(@file_get_contents("http://127.0.0.1:8000/api/health") === false ? 1 : 0);'
 
 CMD ["sh", "docker/start.sh"]
