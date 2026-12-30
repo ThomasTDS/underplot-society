@@ -25,19 +25,20 @@ class MediaForm
             ->components([
                 Section::make('Image')
                     ->schema([
-                        FileUpload::make('file')
-                            ->label('Image file')
-                            ->helperText('JPEG, PNG or WebP, up to 5 MB. It is converted to WebP, at most 2400 pixels wide, without metadata (camera, location).')
-                            ->acceptedFileTypes(array_keys(MediaLibrary::ACCEPTED))
-                            ->maxSize(MediaLibrary::MAX_BYTES / 1024)
-                            ->storeFiles(false)
-                            ->required()
-                            ->visibleOn('create'),
                         ImageEntry::make('preview')
                             ->hiddenLabel()
                             ->state(fn (?Media $record) => $record?->url())
                             ->imageHeight(240)
                             ->visibleOn('edit'),
+                        FileUpload::make('file')
+                            ->label(fn (string $operation) => $operation === 'create' ? 'Image file' : 'Replace the file')
+                            ->helperText(fn (string $operation) => $operation === 'create'
+                                ? 'JPEG, PNG or WebP, up to 5 MB. It is converted to WebP, at most 2400 pixels wide, without metadata (camera, location).'
+                                : 'Optional. Another file in this image\'s place: covers stay linked, and every article, walkthrough and review that shows it moves to the new file. JPEG, PNG or WebP, up to 5 MB.')
+                            ->acceptedFileTypes(array_keys(MediaLibrary::ACCEPTED))
+                            ->maxSize(MediaLibrary::MAX_BYTES / 1024)
+                            ->storeFiles(false)
+                            ->required(fn (string $operation) => $operation === 'create'),
                     ]),
                 Section::make('Credit')
                     ->schema([

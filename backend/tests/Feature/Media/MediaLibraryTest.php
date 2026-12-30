@@ -2,10 +2,14 @@
 
 namespace Tests\Feature\Media;
 
+use App\Enums\Locale;
 use App\Media\InvalidMedia;
 use App\Media\MediaLibrary;
 use App\Models\Article;
+use App\Models\ArticleTranslation;
 use App\Models\Media;
+use App\Models\Walkthrough;
+use App\Models\WalkthroughTranslation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -222,6 +226,68 @@ class MediaLibraryTest extends TestCase
         Storage::disk('public')->assertMissing($media->path);
         $this->assertSame([], Storage::disk('public')->allFiles());
         $this->assertNull($article->refresh()->cover_media_id);
+    }
+
+    // Replacing the file.
+
+    public function test_another_file_takes_the_image_s_place_and_the_old_files_go(): void
+    {
+        $media = $this->library->store($this->upload($this->image('png', 1200, 800)), self::ALT);
+        $article = Article::factory()->for($media, 'cover')->create();
+        $old = [$media->path, ...array_column($media->variants ?? [], 'path')];
+        $id = $media->id;
+
+        $this->library->replace($media, $this->upload($this->image('jpeg', 600, 400), 'right.jpg'));
+
+        $this->assertSame($id, $media->id);
+        $this->assertNotContains($media->path, $old);
+        $this->assertSame([600, 400], [$media->width, $media->height]);
+        $this->assertSame([480], array_column($media->variants ?? [], 'width'));
+        $this->assertSame(self::ALT['pt-br'], $media->altText(Locale::PtBr));
+        $this->assertSame($id, $article->refresh()->cover_media_id);
+        foreach ($old as $path) {
+            Storage::disk('public')->assertMissing($path);
+        }
+        $this->assertEqualsCanonicalizing([$media->path, ...array_column($media->variants ?? [], 'path')], Storage::disk('public')->allFiles());
+    }
+
+    public function test_every_text_showing_the_image_moves_to_the_new_file(): void
+    {
+        $media = $this->library->store($this->upload($this->image('png', 1200, 800)), self::ALT);
+        $other = $this->library->store($this->upload($this->image('png', 300, 200)), self::ALT);
+        $copy = $media->variants[0]['path'] ?? $this->fail('No smaller copy.');
+        $article = ArticleTranslation::factory()->create([
+            'body' => "Before.\n\n![A raven]({$media->relativeUrl()})\n\n![Same, full address]({$media->url()})\n\n![Other]({$other->relativeUrl()})\n",
+        ]);
+        $walkthrough = WalkthroughTranslation::factory()->for(Walkthrough::factory())->create(['body' => "![Small](/storage/{$copy})\n"]);
+        $untouched = ArticleTranslation::factory()->create(['body' => "![Other]({$other->relativeUrl()})\n"]);
+        $before = $untouched->updated_at;
+
+        $this->travel(1)->minute();
+        $this->library->replace($media, $this->upload($this->image('png', 900, 600)));
+
+        $this->assertSame(
+            "Before.\n\n![A raven]({$media->relativeUrl()})\n\n![Same, full address]({$media->url()})\n\n![Other]({$other->relativeUrl()})\n",
+            $article->refresh()->body,
+        );
+        $this->assertSame("![Small]({$media->relativeUrl()})\n", $walkthrough->refresh()->body);
+        $this->assertEquals($before, $untouched->refresh()->updated_at);
+    }
+
+    public function test_a_refused_file_leaves_the_image_as_it_was(): void
+    {
+        $media = $this->library->store($this->upload($this->image('png', 1200, 800)), self::ALT);
+        $files = Storage::disk('public')->allFiles();
+        $path = $media->path;
+
+        try {
+            $this->library->replace($media, $this->upload('<svg xmlns="http://www.w3.org/2000/svg"/>', 'evil.png'));
+            $this->fail('The file was accepted.');
+        } catch (InvalidMedia) {
+        }
+
+        $this->assertSame($path, $media->refresh()->path);
+        $this->assertEqualsCanonicalizing($files, Storage::disk('public')->allFiles());
     }
 
     private function makeVariants(): PendingCommand
