@@ -97,7 +97,8 @@ test.describe("coming soon", () => {
       await expect(first.locator("[data-upcoming]").getByRole("heading", { name: titles[1] })).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
     await expect(first.getByRole("link")).toHaveCount(0);
-    await expect(list.page.getByText(slug)).toHaveCount(0);
+    // Its title shows on the card, but nothing links to it.
+    await expect(list.main.locator(`a[href*="${slug}"]`)).toHaveCount(0);
 
     await list.filter.getByRole("link").nth(1).click();
     await expect(list.page).toHaveURL(/\?area=/);
