@@ -25,6 +25,7 @@ The server opens **no** HTTP or HTTPS port. `cloudflared` connects out to Cloudf
 | [`cloudflare/configure.py`](cloudflare/configure.py) | Creates or updates the tunnel and its routes, the DNS records, TLS settings, bot protection and WAF rules, through the Cloudflare API |
 | [`monitoring/uptimerobot.py`](monitoring/uptimerobot.py) | Creates or updates the external uptime monitors on UptimeRobot (site, API with database, admin panel) |
 | [`monitoring/security_alerts.py`](monitoring/security_alerts.py) | Every 5 minutes on each server ([`install-alerts.sh`](monitoring/install-alerts.sh)): mails the backend's security events through the alert Worker |
+| [`indexnow/indexnow.py`](indexnow/indexnow.py) | Every 15 minutes in production ([`install-indexnow.sh`](indexnow/install-indexnow.sh)): sends new, changed and removed pages to IndexNow (Bing, Yandex and others), from the sitemaps |
 | [`alerts/`](alerts/) | The alert Worker on Cloudflare (free): mails what the servers post, and the WAF events every hour. Published by [`deploy_worker.py`](alerts/deploy_worker.py) |
 | [`cloudflare/email_routing.py`](cloudflare/email_routing.py) | Receives mail at `contato@` on the domain and forwards it to the project mailbox (Cloudflare Email Routing, free) |
 | [`cloudflare/check_ai_block.py`](cloudflare/check_ai_block.py) | Checks from outside that AI training crawlers and agents get `403` at the edge, while browsers and search crawlers do not |
@@ -237,6 +238,19 @@ What raises an alert, and what to do then: [`docs/security/incident-response.md`
    ```
 
    The settings go to `/etc/underplot/alerts.env` (root only). Pass them through standard input or a root-only file, not on a command line others can see.
+
+## IndexNow
+
+Search engines that use IndexNow (Bing, which also feeds DuckDuckGo, Yandex, Seznam, Naver) hear about a page as soon as it is out, scheduled or not. Google does not use it and reads the sitemaps.
+
+Production only, since staging is never indexed. Copy `deploy/indexnow/` to the server and run:
+
+```sh
+sudo bash install-indexnow.sh
+sudo python3 /opt/underplot/indexnow/indexnow.py --dry-run   # what the next run would send
+```
+
+The script reads the sitemaps from the frontend on the server (`127.0.0.1:3000`), not through Cloudflare. It remembers what IndexNow accepted in `/var/lib/underplot-indexnow/state.json`. Delete that file to send every page again. The key is public by design: the site serves it at `/indexnow.txt`, and IndexNow checks it there. To change it, change both [`frontend/public/indexnow.txt`](../frontend/public/indexnow.txt) and `KEY` in the script; a test keeps them equal. Each run's result is in `journalctl -u underplot-indexnow`.
 
 ## Email
 

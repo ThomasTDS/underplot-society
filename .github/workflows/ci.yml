@@ -300,6 +300,7 @@ jobs:
         run: |
           python3 -m unittest discover -s security/bas
           python3 -m unittest discover -s deploy/monitoring
+          python3 -m unittest discover -s deploy/indexnow
           node --test deploy/alerts/
           python3 security/bas/bas.py --target local
 
