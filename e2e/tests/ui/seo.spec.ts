@@ -61,6 +61,27 @@ for (const locale of locales) {
       await expect(site.head.meta("description")).toHaveAttribute("content", /.+/);
     });
 
+    test("the home page and an article say what they are, for search engines (schema.org)", async ({ request }) => {
+      const data = async (path: string) => {
+        const html = await (await request.get(path)).text();
+        return [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+      };
+
+      expect(await data(`/${locale}`)).toEqual([expect.objectContaining({ "@type": "WebSite", url: abs(`/${locale}`), inLanguage: htmlLang[locale] })]);
+
+      const path = `/${locale}/articles/${articleSlugs[locale]}`;
+      expect(await data(path)).toEqual([
+        expect.objectContaining({
+          "@type": "Article",
+          url: abs(path),
+          inLanguage: htmlLang[locale],
+          headline: expect.any(String),
+          datePublished: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+          publisher: expect.objectContaining({ name: "Underplot Society" }),
+        }),
+      ]);
+    });
+
     test("the sitemap lists the language's pages and articles", async ({ request }) => {
       const response = await request.get(`/sitemap/${locale}.xml`);
       expect(response.status()).toBe(200);

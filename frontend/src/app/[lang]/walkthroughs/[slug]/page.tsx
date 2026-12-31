@@ -5,6 +5,7 @@ import { ArticleBody } from "@/components/articles/ArticleBody";
 import { CoverImage, OPENING_COVER_SIZES } from "@/components/articles/ArticleCard";
 import { LanguageAlternates } from "@/components/articles/LanguageAlternates";
 import { PageViewCounter } from "@/components/PageViewCounter";
+import { StructuredData } from "@/components/StructuredData";
 import { Typed } from "@/components/typed/Typed";
 import { GameDetails } from "@/components/walkthroughs/GameDetails";
 import { TableOfContents } from "@/components/walkthroughs/TableOfContents";
@@ -20,6 +21,7 @@ import { loadWalkthrough, loadWalkthroughs } from "@/lib/content";
 import type { WalkthroughSummary } from "@/lib/content-api";
 import { baseMetadata, pageAlternates } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
+import { walkthroughData } from "@/seo/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/walkthroughs/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -65,7 +67,7 @@ export default async function WalkthroughPage({ params }: PageProps<"/[lang]/wal
 }
 
 async function WalkthroughContent({ lang, slug, labels }: { lang: Locale; slug: string; labels: WalkthroughLabels }) {
-  const [result, latest] = await Promise.all([loadWalkthrough(lang, slug), loadWalkthroughs(lang, { perPage: 3 })]);
+  const [result, latest, site] = await Promise.all([loadWalkthrough(lang, slug), loadWalkthroughs(lang, { perPage: 3 }), getSiteConfig()]);
   if (result.kind === "not-found") notFound();
   if (result.kind === "error") {
     return (
@@ -80,6 +82,8 @@ async function WalkthroughContent({ lang, slug, labels }: { lang: Locale; slug: 
 
   return (
     <div className={styles.article}>
+      {/* Outside the article: its text holds nothing but the writing. */}
+      <StructuredData data={walkthroughData(site, lang, walkthrough)} />
       <article>
         <PageViewCounter path={`/${lang}/walkthroughs/${slug}`} />
         <LanguageAlternates paths={walkthroughAlternates(walkthrough.translations)} />
