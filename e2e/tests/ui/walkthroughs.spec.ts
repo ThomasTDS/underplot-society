@@ -323,6 +323,15 @@ test.describe("walkthroughs a test creates", () => {
       await expect(home.upcoming.getByText(title)).toHaveCount(0);
     });
 
+    test("opens the list of all walkthroughs", async ({ page }) => {
+      const first = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("article") }).first();
+      await expect(async () => {
+        await page.goto("/en/walkthroughs");
+        await expect(first.locator('[data-upcoming="walkthroughs"]').getByRole("heading", { name: title })).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+      await expect(first.getByRole("link")).toHaveCount(0);
+    });
+
     for (const locale of locales) {
       test(`the band's word shows whole, at any width (${locale})`, async ({ page, site }) => {
         const home = site.home(locale);

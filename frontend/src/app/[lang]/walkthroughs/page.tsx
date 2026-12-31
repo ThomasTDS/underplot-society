@@ -6,11 +6,12 @@ import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
 import { PageViewCounter } from "@/components/PageViewCounter";
 import { walkthroughLabels } from "@/components/walkthroughs/WalkthroughCard";
+import { WalkthroughComingSoon } from "@/components/walkthroughs/WalkthroughComingSoon";
 import { WalkthroughList, WalkthroughsUnavailable } from "@/components/walkthroughs/WalkthroughList";
 import styles from "@/components/articles/articles.module.css";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages, type Messages } from "@/i18n/dictionaries";
-import { loadWalkthroughs } from "@/lib/content";
+import { loadUpcomingWalkthroughs, loadWalkthroughs } from "@/lib/content";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 
@@ -70,7 +71,9 @@ async function Walkthroughs({
   const page = pageParam ? Number(pageParam) : 1;
   const labels = walkthroughLabels(messages);
 
-  const result = await loadWalkthroughs(lang, { page });
+  // The next scheduled walkthroughs open the first page.
+  const [result, upcoming] = await Promise.all([loadWalkthroughs(lang, { page }), page === 1 ? loadUpcomingWalkthroughs(lang) : null]);
+  const soon = upcoming?.kind === "ok" ? upcoming.data : [];
   if (result.kind === "not-found") notFound();
   if (result.kind === "error") return <WalkthroughsUnavailable labels={labels} />;
   if (page > result.data.lastPage && page > 1) notFound();
@@ -84,7 +87,16 @@ async function Walkthroughs({
           {labels.notInLanguage}
         </p>
       )}
-      <WalkthroughList walkthroughs={result.data.items} lang={lang} labels={labels} />
+      <WalkthroughList
+        walkthroughs={result.data.items}
+        lang={lang}
+        labels={labels}
+        upcoming={
+          soon.length > 0 ? (
+            <WalkthroughComingSoon items={soon} lang={lang} labels={labels} upcomingLabels={messages.upcoming} headingLevel={2} />
+          ) : undefined
+        }
+      />
       <Pagination page={result.data.page} lastPage={result.data.lastPage} href={href} labels={messages.articles} />
     </>
   );

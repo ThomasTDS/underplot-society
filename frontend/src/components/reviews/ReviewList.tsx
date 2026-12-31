@@ -13,7 +13,7 @@ function isRecent(publishedAt: string) {
 
 /**
  * The same grid as the articles; the newest review gets the "New" stamp for two weeks,
- * and the next scheduled one, of any kind, closes the grid.
+ * and the next scheduled one, of any kind, opens the grid.
  */
 export function ReviewList({
   reviews,
@@ -39,6 +39,11 @@ export function ReviewList({
       {reviews.length === 0 && <p className={articleStyles.notice}>{labels.empty}</p>}
       {(reviews.length > 0 || upcoming) && (
         <ul className={carousel ? `${articleStyles.list} ${articleStyles.row}` : articleStyles.list}>
+          {upcoming && (
+            <li className={`${articleStyles.item} ${articleStyles.upcomingItem}`}>
+              <ReviewComingSoon review={upcoming} lang={lang} labels={{ ...labels, soon }} />
+            </li>
+          )}
           {reviews.map((review, i) => (
             <li key={review.slug} className={articleStyles.item}>
               <ReviewCard
@@ -51,11 +56,6 @@ export function ReviewList({
               />
             </li>
           ))}
-          {upcoming && (
-            <li className={articleStyles.item}>
-              <ReviewComingSoon review={upcoming} lang={lang} labels={{ ...labels, soon }} />
-            </li>
-          )}
         </ul>
       )}
     </>

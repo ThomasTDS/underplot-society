@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { WalkthroughSummary } from "@/lib/content-api";
 import { EAGER_CAROUSEL_COVERS } from "@/components/articles/ArticleCard";
@@ -19,6 +20,7 @@ export function WalkthroughList({
   headingLevel,
   stampNewest = false,
   carousel = false,
+  upcoming,
 }: {
   walkthroughs: WalkthroughSummary[];
   lang: Locale;
@@ -27,25 +29,31 @@ export function WalkthroughList({
   /** Stamp "New" on the first walkthrough if it came out in the last two weeks. */
   stampNewest?: boolean;
   carousel?: boolean;
+  /** The "coming soon" card, first in the grid (only on the whole list, unfiltered). */
+  upcoming?: ReactNode;
 }) {
-  if (walkthroughs.length === 0) {
+  if (walkthroughs.length === 0 && !upcoming) {
     return <p className={articleStyles.notice}>{labels.empty}</p>;
   }
   return (
-    <ul className={carousel ? `${articleStyles.list} ${articleStyles.row}` : articleStyles.list}>
-      {walkthroughs.map((walkthrough, i) => (
-        <li key={walkthrough.slug} className={articleStyles.item}>
-          <WalkthroughCard
-            walkthrough={walkthrough}
-            lang={lang}
-            labels={labels}
-            headingLevel={headingLevel}
-            isNew={stampNewest && i === 0 && isRecent(walkthrough.publishedAt)}
-            deferCover={carousel && i >= EAGER_CAROUSEL_COVERS}
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      {walkthroughs.length === 0 && <p className={articleStyles.notice}>{labels.empty}</p>}
+      <ul className={carousel ? `${articleStyles.list} ${articleStyles.row}` : articleStyles.list}>
+        {upcoming && <li className={`${articleStyles.item} ${articleStyles.upcomingItem}`}>{upcoming}</li>}
+        {walkthroughs.map((walkthrough, i) => (
+          <li key={walkthrough.slug} className={articleStyles.item}>
+            <WalkthroughCard
+              walkthrough={walkthrough}
+              lang={lang}
+              labels={labels}
+              headingLevel={headingLevel}
+              isNew={stampNewest && i === 0 && isRecent(walkthrough.publishedAt)}
+              deferCover={carousel && i >= EAGER_CAROUSEL_COVERS}
+            />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

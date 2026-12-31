@@ -712,6 +712,12 @@
   contain: size;
 }
 
+/* In a list's grid, the "coming soon" card fills its cell, over the rows the cards
+   beside it share. */
+.upcomingItem > * {
+  grid-row: 1 / -1;
+}
+
 .upcomingSlide:not([hidden]) {
   display: flex;
   min-height: 0;

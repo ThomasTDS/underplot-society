@@ -8,8 +8,8 @@ import { testSlug } from "../../support/test-data";
 /**
  * The "coming soon" card on the home page: the next scheduled articles, not links,
  * taking turns when several are due at the same time (alphabetical order). Once out,
- * an article leaves the card for the latest articles, and nothing unreleased is in
- * the list of all articles.
+ * an article leaves the card for the latest articles. The list of all articles opens
+ * with the same card, never a list of one area, and has nothing unreleased otherwise.
  *
  * Needs the local Docker stack (skipped with E2E_SEED=0, like the seeding).
  */
@@ -89,11 +89,20 @@ test.describe("coming soon", () => {
     }
   });
 
-  test("nothing unreleased is in the list of all articles", async ({ site }) => {
+  test("the list of all articles opens with the card; a list of one area has none", async ({ site }) => {
     const list = site.articles("en");
-    await list.goto();
-    await expect(list.heading).toBeVisible();
+    const first = list.main.getByRole("listitem").filter({ has: list.page.getByRole("article") }).first();
+    await expect(async () => {
+      await list.goto();
+      await expect(first.locator("[data-upcoming]").getByRole("heading", { name: titles[1] })).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await expect(first.getByRole("link")).toHaveCount(0);
     await expect(list.page.getByText(slug)).toHaveCount(0);
+
+    await list.filter.getByRole("link").nth(1).click();
+    await expect(list.page).toHaveURL(/\?area=/);
+    await expect(list.main.locator("[data-upcoming]")).toHaveCount(0);
+    await expect(list.page.getByText(titles[1])).toHaveCount(0);
   });
 
   test("once out, an article leaves the card for the latest articles", async ({ site }) => {
