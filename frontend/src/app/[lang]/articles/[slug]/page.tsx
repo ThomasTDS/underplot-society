@@ -81,10 +81,11 @@ async function ArticleContent({ lang, slug, labels }: { lang: Locale; slug: stri
 
   return (
     <div className={styles.article}>
+      {/* Outside the article: its text holds nothing but the writing. */}
+      <StructuredData data={articleData(site, lang, article)} />
       <article>
         {/* Only an article that exists is counted. */}
         <PageViewCounter path={`/${lang}/articles/${slug}`} />
-        <StructuredData data={articleData(site, lang, article)} />
         <LanguageAlternates paths={alternates} />
         <header className={styles.opening}>
           <div>

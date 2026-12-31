@@ -82,9 +82,10 @@ async function WalkthroughContent({ lang, slug, labels }: { lang: Locale; slug: 
 
   return (
     <div className={styles.article}>
+      {/* Outside the article: its text holds nothing but the writing. */}
+      <StructuredData data={walkthroughData(site, lang, walkthrough)} />
       <article>
         <PageViewCounter path={`/${lang}/walkthroughs/${slug}`} />
-        <StructuredData data={walkthroughData(site, lang, walkthrough)} />
         <LanguageAlternates paths={walkthroughAlternates(walkthrough.translations)} />
         <header className={styles.opening}>
           <div>

@@ -83,9 +83,10 @@ async function ReviewContent({ lang, category, slug, labels }: { lang: Locale; c
 
   return (
     <div className={styles.article}>
+      {/* Outside the article: its text holds nothing but the writing. */}
+      <StructuredData data={reviewData(site, lang, review)} />
       <article>
         <PageViewCounter path={reviewPath(lang, review)} />
-        <StructuredData data={reviewData(site, lang, review)} />
         <LanguageAlternates paths={reviewAlternates(category, review.translations)} />
         <header className={styles.opening}>
           <div>
