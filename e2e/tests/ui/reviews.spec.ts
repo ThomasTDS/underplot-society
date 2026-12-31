@@ -180,20 +180,27 @@ test.describe("a scheduled review", () => {
     if (id) tinker(`App\\Models\\Review::find(${id})?->delete();`);
   });
 
-  test("closes every filter's grid, with no date and nothing to open, and shows its kind's filter", async ({ page }) => {
+  test("opens the list of all reviews, with no date and nothing to open, never a filtered one", async ({ page }) => {
     const text = messages.en;
     const filters = page.getByRole("navigation", { name: text.reviews.filters }).getByRole("link");
+    const first = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("article") }).first();
     await expect(async () => {
-      await page.goto("/en/reviews/videogames");
-      await expect(page.getByRole("heading", { name: title })).toBeVisible({ timeout: 1_000 });
+      await page.goto("/en/reviews");
+      await expect(first.getByRole("heading", { name: title })).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
 
-    const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: title }) });
+    const card = first.getByRole("article");
     await expect(card.getByRole("link")).toHaveCount(0);
     await expect(card.locator("time")).toHaveCount(0);
     await expect(card.getByText(`Teaser ${slug}.`)).toBeVisible();
     await expect(card.getByText(/Secret/)).toHaveCount(0);
     await expect(card.locator("dd")).toHaveText(["Soon Game", "2025"]);
+
+    // Not with a filter, not even its own kind's.
+    for (const path of ["/en/reviews/tabletop-rpg", "/en/reviews/videogames"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { name: title }), path).toHaveCount(0);
+    }
 
     // Scheduled is enough for its kind's filter, which counts nothing out yet; from the
     // video games, it turns its kind on as well.

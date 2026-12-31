@@ -57,7 +57,8 @@ export async function reviewsMetadata(
 
 /**
  * The reviews, all or of the kinds chosen, newest first: the title, a few words on the
- * section, the filters, then the grid, which the next scheduled review closes.
+ * section, the filters, then the grid. The next scheduled review opens the grid on the
+ * first page of every kind, never with a filter.
  */
 export async function ReviewsIndex({
   lang,
@@ -101,7 +102,7 @@ export async function ReviewsIndex({
           <ReviewFilters counts={result.data.categories} current={categories} lang={lang} labels={labels} />
           <ReviewList
             reviews={result.data.items}
-            upcoming={page === 1 && upcoming.kind === "ok" ? upcoming.data : null}
+            upcoming={page === 1 && categories.length === 0 && upcoming.kind === "ok" ? upcoming.data : null}
             lang={lang}
             labels={labels}
             soon={messages.upcoming.label}

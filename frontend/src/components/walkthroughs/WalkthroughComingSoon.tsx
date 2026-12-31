@@ -17,18 +17,23 @@ export function WalkthroughComingSoon({
   lang,
   labels,
   upcomingLabels,
+  headingLevel = 3,
 }: {
   items: UpcomingWalkthrough[];
   lang: Locale;
   labels: WalkthroughLabels;
   upcomingLabels: Messages["upcoming"];
+  /** The hidden heading's level; each card's title is one below it. */
+  headingLevel?: 2 | 3;
 }) {
   if (items.length === 0) return null;
+  const Heading = `h${headingLevel}` as const;
+  const Title = `h${headingLevel + 1}` as "h3" | "h4";
   return (
     <section className={articleStyles.upcoming} aria-labelledby="walkthroughs-coming-soon" data-upcoming="walkthroughs">
-      <h3 id="walkthroughs-coming-soon" className="visually-hidden">
+      <Heading id="walkthroughs-coming-soon" className="visually-hidden">
         {labels.comingSoon}
-      </h3>
+      </Heading>
       <UpcomingRotator labels={upcomingLabels}>
         {items.map((item, i) => (
           <article key={i} className={articleStyles.upcomingCard} data-kind="walkthrough">
@@ -39,7 +44,7 @@ export function WalkthroughComingSoon({
               </span>
             </div>
             <WalkthroughStrip walkthrough={item} labels={labels} className={`${articleStyles.strip} ${articleStyles.upcomingStrip}`} />
-            <h4 className={articleStyles.upcomingTitle}>{item.title}</h4>
+            <Title className={articleStyles.upcomingTitle}>{item.title}</Title>
             <p className={articleStyles.upcomingSummary}>{item.summary}</p>
             <p className={articleStyles.upcomingFoot}>
               {upcomingLabels.release}: <ReleaseTime iso={item.publishedAt} lang={lang} labels={upcomingLabels} />
