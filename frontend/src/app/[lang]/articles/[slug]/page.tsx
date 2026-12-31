@@ -13,8 +13,10 @@ import { loadArticle, loadArticles } from "@/lib/content";
 import type { ArticleSummary } from "@/lib/content-api";
 import { Typed } from "@/components/typed/Typed";
 import { PageViewCounter } from "@/components/PageViewCounter";
+import { StructuredData } from "@/components/StructuredData";
 import { baseMetadata, pageAlternates } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
+import { articleData } from "@/seo/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/articles/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -62,7 +64,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/article
 }
 
 async function ArticleContent({ lang, slug, labels }: { lang: Locale; slug: string; labels: Messages["articles"] }) {
-  const [result, latest] = await Promise.all([loadArticle(lang, slug), loadArticles(lang, { perPage: 3 })]);
+  const [result, latest, site] = await Promise.all([loadArticle(lang, slug), loadArticles(lang, { perPage: 3 }), getSiteConfig()]);
   if (result.kind === "not-found") notFound();
   if (result.kind === "error") {
     return (
@@ -82,6 +84,7 @@ async function ArticleContent({ lang, slug, labels }: { lang: Locale; slug: stri
       <article>
         {/* Only an article that exists is counted. */}
         <PageViewCounter path={`/${lang}/articles/${slug}`} />
+        <StructuredData data={articleData(site, lang, article)} />
         <LanguageAlternates paths={alternates} />
         <header className={styles.opening}>
           <div>

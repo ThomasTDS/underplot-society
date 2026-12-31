@@ -7,6 +7,7 @@ import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleL
 import { Carousel } from "@/components/articles/Carousel";
 import { ComingSoon } from "@/components/articles/ComingSoon";
 import { PageViewCounter } from "@/components/PageViewCounter";
+import { StructuredData } from "@/components/StructuredData";
 import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
 import { SystemStatus } from "@/components/SystemStatus";
@@ -21,6 +22,7 @@ import { loadArticles, loadReviews, loadUpcoming, loadUpcomingReview, loadUpcomi
 import { reviewsEnabled } from "@/lib/features";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage, SITE_NAME } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
+import { websiteData } from "@/seo/structured-data";
 import articleStyles from "@/components/articles/articles.module.css";
 import styles from "./page.module.css";
 
@@ -39,6 +41,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
   };
 }
 
+/** Request time: the site URL is read when the page is served. */
+async function WebsiteData({ lang }: { lang: Locale }) {
+  return <StructuredData data={websiteData(await getSiteConfig(), lang)} />;
+}
+
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) {
@@ -51,6 +58,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     // data-home: the header shows in full size on this page (SiteHeader.module.css).
     <div className={styles.main} data-home>
       <PageViewCounter path={`/${lang}`} />
+      <Suspense fallback={null}>
+        <WebsiteData lang={lang} />
+      </Suspense>
       <section aria-labelledby="latest-articles">
         <div className={styles.headingRow}>
           <Typed as="h1" id="latest-articles" className={styles.title} text={messages.articles.latest} order={2} />

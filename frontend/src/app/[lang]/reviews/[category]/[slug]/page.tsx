@@ -5,6 +5,7 @@ import { ArticleBody } from "@/components/articles/ArticleBody";
 import { CoverImage, FactList, OPENING_COVER_SIZES } from "@/components/articles/ArticleCard";
 import { LanguageAlternates } from "@/components/articles/LanguageAlternates";
 import { PageViewCounter } from "@/components/PageViewCounter";
+import { StructuredData } from "@/components/StructuredData";
 import { Typed } from "@/components/typed/Typed";
 import { reviewFacts, reviewLabels, reviewPath, ReviewStrip, Verdict, type ReviewLabels } from "@/components/reviews/ReviewCard";
 import { ReviewsUnavailable } from "@/components/reviews/ReviewList";
@@ -18,6 +19,7 @@ import { isReviewCategory, type ReviewCategory, type ReviewSummary } from "@/lib
 import { reviewsEnabled } from "@/lib/features";
 import { baseMetadata, pageAlternates } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
+import { reviewData } from "@/seo/structured-data";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/reviews/[category]/[slug]">): Promise<Metadata> {
   const { lang, category, slug } = await params;
@@ -61,7 +63,11 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/reviews/
 }
 
 async function ReviewContent({ lang, category, slug, labels }: { lang: Locale; category: ReviewCategory; slug: string; labels: ReviewLabels }) {
-  const [result, latest] = await Promise.all([loadReview(lang, slug), loadReviews(lang, { categories: [category], perPage: 3 })]);
+  const [result, latest, site] = await Promise.all([
+    loadReview(lang, slug),
+    loadReviews(lang, { categories: [category], perPage: 3 }),
+    getSiteConfig(),
+  ]);
   // A review lives under its own category only.
   if (result.kind === "not-found" || (result.kind === "ok" && result.data.category !== category)) notFound();
   if (result.kind === "error") {
@@ -79,6 +85,7 @@ async function ReviewContent({ lang, category, slug, labels }: { lang: Locale; c
     <div className={styles.article}>
       <article>
         <PageViewCounter path={reviewPath(lang, review)} />
+        <StructuredData data={reviewData(site, lang, review)} />
         <LanguageAlternates paths={reviewAlternates(category, review.translations)} />
         <header className={styles.opening}>
           <div>
