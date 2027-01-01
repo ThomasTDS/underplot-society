@@ -281,6 +281,13 @@
   color: var(--color-bg);
 }
 
+/* How many are out: beside the name, lighter. */
+.filterCount {
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
 .pagination {
   display: grid;
   grid-template-columns: 1fr auto 1fr;

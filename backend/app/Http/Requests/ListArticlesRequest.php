@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\AreaTranslation;
 use App\Models\ArticleTranslation;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class ListArticlesRequest extends FormRequest
 {
@@ -20,10 +20,22 @@ class ListArticlesRequest extends FormRequest
         return [
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
-            'area' => [
-                'sometimes', 'string', 'max:100', 'regex:'.ArticleTranslation::SLUG_PATTERN,
-                Rule::exists('area_translations', 'slug')->where('locale', $this->route('locale')),
-            ],
+            // Only articles of these areas (their slugs in this language), separated by
+            // commas; all of them when absent.
+            'area' => ['bail', 'sometimes', 'string', 'max:500', function (string $attribute, mixed $value, \Closure $fail) {
+                $slugs = array_unique(explode(',', (string) $value));
+                foreach ($slugs as $slug) {
+                    if (preg_match(ArticleTranslation::SLUG_PATTERN, $slug) !== 1) {
+                        $fail('Not an area: '.$slug.'.');
+
+                        return;
+                    }
+                }
+                $known = AreaTranslation::query()->where('locale', $this->route('locale'))->whereIn('slug', $slugs)->count();
+                if ($known !== count($slugs)) {
+                    $fail('Unknown area in this language.');
+                }
+            }],
         ];
     }
 
@@ -37,8 +49,15 @@ class ListArticlesRequest extends FormRequest
         return $this->integer('per_page', self::DEFAULT_PER_PAGE);
     }
 
-    public function area(): ?string
+    /**
+     * The areas asked for (slugs), each once; empty for all of them.
+     *
+     * @return list<string>
+     */
+    public function areas(): array
     {
-        return $this->has('area') ? $this->string('area')->toString() : null;
+        $value = $this->string('area')->toString();
+
+        return $value === '' ? [] : array_values(array_unique(explode(',', $value)));
     }
 }

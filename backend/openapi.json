@@ -42,17 +42,31 @@
                                             "items": {
                                                 "anyOf": [
                                                     {
-                                                        "$ref": "#/components/schemas/AreaResource"
+                                                        "$ref": "#/components/schemas/AreaFilterResource"
                                                     },
                                                     {
                                                         "type": "null"
                                                     }
                                                 ]
                                             }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "published": {
+                                                    "type": "integer",
+                                                    "description": "How many articles are out in this language, with an area or without.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "published"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "data"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -119,10 +133,10 @@
                     {
                         "name": "area",
                         "in": "query",
+                        "description": "Only articles of these areas (their slugs in this language), separated by\ncommas; all of them when absent.",
                         "schema": {
                             "type": "string",
-                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-                            "maxLength": 100
+                            "maxLength": 500
                         }
                     }
                 ],
@@ -972,6 +986,27 @@
     },
     "components": {
         "schemas": {
+            "AreaFilterResource": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "published": {
+                        "type": "integer",
+                        "description": "How many of its articles are out in this language."
+                    }
+                },
+                "required": [
+                    "slug",
+                    "name",
+                    "published"
+                ],
+                "title": "AreaFilterResource"
+            },
             "AreaResource": {
                 "type": "object",
                 "properties": {

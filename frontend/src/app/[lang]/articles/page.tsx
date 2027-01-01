@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AreaFilter } from "@/components/articles/AreaFilter";
+import { AreaFilter, articlesPath, parseAreas } from "@/components/articles/AreaFilter";
 import { ComingSoon } from "@/components/articles/ComingSoon";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { Pagination } from "@/components/articles/Pagination";
@@ -15,8 +15,6 @@ import { loadAreas, loadArticles, loadUpcoming } from "@/lib/content";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/articles">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
@@ -27,7 +25,9 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   // Filtered and later pages are their own canonical pages; the fallback notice is not.
   const query = await searchParams;
   const canonicalQuery = new URLSearchParams();
-  if (typeof query.area === "string" && SLUG.test(query.area)) canonicalQuery.set("area", query.area);
+  // One address per choice of areas, in alphabetical order (as the filter's links).
+  const areas = parseAreas(query.area);
+  if (areas && areas.length > 0) canonicalQuery.set("area", [...areas].sort().join(","));
   if (typeof query.page === "string" && /^[1-9]\d{0,3}$/.test(query.page) && query.page !== "1") {
     canonicalQuery.set("page", query.page);
   }
@@ -72,16 +72,17 @@ async function Articles({
   searchParams: PageProps<"/[lang]/articles">["searchParams"];
 }) {
   const query = await searchParams;
-  const area = typeof query.area === "string" ? query.area : undefined;
+  const areas = parseAreas(query.area);
   const pageParam = typeof query.page === "string" ? query.page : undefined;
-  if ((area !== undefined && !SLUG.test(area)) || (pageParam !== undefined && !/^[1-9]\d{0,3}$/.test(pageParam))) {
+  if (areas === null || (pageParam !== undefined && !/^[1-9]\d{0,3}$/.test(pageParam))) {
     notFound();
   }
+  const area = areas.length > 0 ? [...areas].sort().join(",") : undefined;
   const page = pageParam ? Number(pageParam) : 1;
 
   // The next scheduled articles open the whole list, never a filtered one or a later page.
   const whole = area === undefined && page === 1;
-  const [articles, areas, upcoming] = await Promise.all([
+  const [articles, filter, upcoming] = await Promise.all([
     loadArticles(lang, { area, page }),
     loadAreas(lang),
     whole ? loadUpcoming(lang) : null,
@@ -92,11 +93,9 @@ async function Articles({
   if (page > articles.data.lastPage && page > 1) notFound();
 
   const href = (target: number) => {
-    const search = new URLSearchParams();
-    if (area) search.set("area", area);
-    if (target > 1) search.set("page", String(target));
-    const qs = search.toString();
-    return `/${lang}/articles${qs ? `?${qs}` : ""}`;
+    const path = articlesPath(lang, areas);
+    if (target === 1) return path;
+    return `${path}${path.includes("?") ? "&" : "?"}page=${target}`;
   };
 
   return (
@@ -106,8 +105,8 @@ async function Articles({
           {labels.notInLanguage}
         </p>
       )}
-      {areas.kind === "ok" && areas.data.length > 0 && (
-        <AreaFilter areas={areas.data} current={area} lang={lang} labels={labels} />
+      {filter.kind === "ok" && filter.data.areas.length > 0 && (
+        <AreaFilter filter={filter.data} current={areas} lang={lang} labels={labels} />
       )}
       <ArticleList
         articles={articles.data.items}

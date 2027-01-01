@@ -23,6 +23,9 @@ for (const locale of locales) {
       await expect(list.page).toHaveURL(new RegExp(`/${locale}/articles\\?area=`));
       await expect(list.area(sample.area)).toHaveAttribute("aria-current", "page");
       await expect(list.titles).toHaveText([sample.areaTitle]);
+      // Each area shows how many of its articles are out; clicked again, it turns off.
+      await expect(list.area(sample.area)).toHaveText(new RegExp(`^${sample.area}\\s+\\d+$`));
+      await expect(list.area(sample.area)).toHaveAttribute("href", `/${locale}/articles`);
     });
 
     test("cards show the article's number, and only the article shows its fact sheet", async ({ site }) => {

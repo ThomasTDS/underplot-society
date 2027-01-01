@@ -12,12 +12,6 @@
   gap: 0.625rem;
 }
 
-.filterCount {
-  font-size: 0.875rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
 /* The card's middle: three lines of the fact sheet, then the verdict. */
 .cardBody {
   display: grid;

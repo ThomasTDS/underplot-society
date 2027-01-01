@@ -15,24 +15,31 @@ class AreasApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_lists_areas_with_visible_articles_in_the_language_in_order(): void
+    public function test_lists_areas_with_visible_articles_in_the_language_in_order_with_their_counts(): void
     {
         $culture = $this->area(2, ['en' => 'Culture', 'pt-br' => 'Cultura']);
         $tech = $this->area(1, ['en' => 'Technology', 'pt-br' => 'Tecnologia']);
         $this->article($culture, Locale::En);
         $this->article($tech, Locale::En);
+        $this->article($tech, Locale::En);
+        $this->article($tech, Locale::En, publishedAt: now()->addDay());
         $this->article($tech, Locale::PtBr);
+        ArticleTranslation::factory()->for(Article::factory())->create(['locale' => Locale::En, 'status' => PublicationStatus::Published, 'published_at' => now()->subDay()]);
 
         $this->getJson('/api/v1/en/areas')
             ->assertOk()
-            ->assertExactJson(['data' => [
-                ['slug' => 'technology', 'name' => 'Technology'],
-                ['slug' => 'culture', 'name' => 'Culture'],
-            ]]);
+            ->assertExactJson([
+                'data' => [
+                    ['slug' => 'technology', 'name' => 'Technology', 'published' => 2],
+                    ['slug' => 'culture', 'name' => 'Culture', 'published' => 1],
+                ],
+                // With the article that has no area.
+                'meta' => ['published' => 4],
+            ]);
 
         $this->getJson('/api/v1/pt-br/areas')
             ->assertOk()
-            ->assertExactJson(['data' => [['slug' => 'tecnologia', 'name' => 'Tecnologia']]]);
+            ->assertExactJson(['data' => [['slug' => 'tecnologia', 'name' => 'Tecnologia', 'published' => 1]], 'meta' => ['published' => 1]]);
     }
 
     public function test_leaves_out_areas_with_only_drafts_or_scheduled_articles(): void
@@ -43,7 +50,7 @@ class AreasApiTest extends TestCase
         $this->article($scheduled, Locale::En, publishedAt: now()->addDay());
         $this->area(3, ['en' => 'Empty']);
 
-        $this->getJson('/api/v1/en/areas')->assertOk()->assertExactJson(['data' => []]);
+        $this->getJson('/api/v1/en/areas')->assertOk()->assertExactJson(['data' => [], 'meta' => ['published' => 0]]);
     }
 
     public function test_leaves_out_an_area_without_a_name_in_the_language(): void
@@ -51,7 +58,7 @@ class AreasApiTest extends TestCase
         $unnamed = $this->area(1, ['en' => 'Only English']);
         $this->article($unnamed, Locale::Es);
 
-        $this->getJson('/api/v1/es/areas')->assertOk()->assertExactJson(['data' => []]);
+        $this->getJson('/api/v1/es/areas')->assertOk()->assertJsonPath('data', []);
     }
 
     public function test_an_unknown_language_is_a_404(): void

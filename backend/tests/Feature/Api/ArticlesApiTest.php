@@ -179,6 +179,21 @@ class ArticlesApiTest extends TestCase
             ->assertJsonPath('data.*.slug', ['about-design']);
     }
 
+    public function test_the_areas_of_a_filter_add_up(): void
+    {
+        $design = AreaTranslation::factory()->create(['locale' => Locale::En, 'slug' => 'design'])->area;
+        $qa = AreaTranslation::factory()->create(['locale' => Locale::En, 'slug' => 'qa'])->area;
+        $other = AreaTranslation::factory()->create(['locale' => Locale::En, 'slug' => 'other'])->area;
+        $this->translation('about-design', publishedAt: now()->subDays(3), article: Article::factory()->for($design)->create());
+        $this->translation('about-qa', publishedAt: now()->subDays(2), article: Article::factory()->for($qa)->create());
+        $this->translation('about-other', publishedAt: now()->subDay(), article: Article::factory()->for($other)->create());
+
+        $this->getJson('/api/v1/en/articles?area=qa,design,qa')
+            ->assertOk()
+            ->assertJsonPath('data.*.slug', ['about-qa', 'about-design'])
+            ->assertJsonPath('meta.total', 2);
+    }
+
     public function test_an_area_slug_from_another_language_is_rejected(): void
     {
         AreaTranslation::factory()->create(['locale' => Locale::Es, 'slug' => 'diseno']);
@@ -277,6 +292,8 @@ class ArticlesApiTest extends TestCase
         yield 'area as an array' => ['area[]=design', 'area'];
         yield 'area with SQL' => ['area=design%27%20OR%201%3D1--', 'area'];
         yield 'empty area' => ['area=', 'area'];
+        yield 'an unknown area beside a known one' => ['area=design,nope', 'area'];
+        yield 'an empty area between commas' => ['area=design,,qa', 'area'];
     }
 
     #[DataProvider('invalidQueries')]

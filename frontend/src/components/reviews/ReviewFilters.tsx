@@ -73,7 +73,7 @@ export function ReviewFilters({
             >
               {option.category && <ReviewIcon category={option.category} />}
               <span>{option.name}</span>{" "}
-              <span className={styles.filterCount}>{option.count}</span>
+              <span className={articleStyles.filterCount}>{option.count}</span>
             </Link>
           </li>
         ))}
