@@ -77,12 +77,17 @@ describe("reviews", () => {
     expect(result.kind === "ok" && result.data.facts.release).toBeNull();
   });
 
-  it("reads the next scheduled review, or none", async () => {
-    const upcoming = { ...summary, slug: undefined, verdict: undefined, published_at: undefined };
+  it("reads the next scheduled review and when it comes out, or none", async () => {
+    const upcoming = { ...summary, slug: undefined, verdict: undefined, published_at: "2027-01-03T11:00:00+00:00" };
     const fetchFn = respond(200, { data: upcoming });
     const result = await getUpcomingReview("en", { baseUrl, fetchFn });
     expect(String(fetchFn.mock.calls[0]?.[0])).toBe("http://api.test/api/v1/en/upcoming/reviews");
-    expect(result).toMatchObject({ kind: "ok", data: { title: "The review", category: "card-games" } });
+    expect(result).toMatchObject({
+      kind: "ok",
+      data: { title: "The review", category: "card-games", publishedAt: "2027-01-03T11:00:00+00:00" },
+    });
+    const undated = respond(200, { data: { ...upcoming, published_at: undefined } });
+    expect((await getUpcomingReview("en", { baseUrl, fetchFn: undated })).kind).toBe("error");
 
     expect(await getUpcomingReview("en", { baseUrl, fetchFn: respond(200, { data: null }) })).toEqual({ kind: "ok", data: null });
   });

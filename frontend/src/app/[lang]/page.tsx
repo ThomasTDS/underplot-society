@@ -185,11 +185,11 @@ async function LatestReviews({ lang, messages }: { lang: Locale; messages: Messa
   if (result.kind !== "ok") {
     latest = <ReviewsUnavailable labels={labels} />;
   } else if (!soon && result.data.items.length <= 1) {
-    latest = <ReviewList reviews={result.data.items} lang={lang} labels={labels} soon={messages.upcoming.label} headingLevel={3} />;
+    latest = <ReviewList reviews={result.data.items} lang={lang} labels={labels} soon={messages.upcoming} headingLevel={3} />;
   } else {
     latest = (
       <Carousel previous={labels.carouselPrevious} next={labels.carouselNext}>
-        <ReviewList reviews={result.data.items} lang={lang} labels={labels} soon={messages.upcoming.label} headingLevel={3} carousel />
+        <ReviewList reviews={result.data.items} lang={lang} labels={labels} soon={messages.upcoming} headingLevel={3} carousel />
       </Carousel>
     );
   }
@@ -206,7 +206,7 @@ async function LatestReviews({ lang, messages }: { lang: Locale; messages: Messa
         <div className={articleStyles.withUpcoming}>
           <section className={articleStyles.upcoming} data-upcoming="reviews" aria-label={labels.comingSoon}>
             <div className={articleStyles.upcomingSlide}>
-              <ReviewComingSoon review={soon} lang={lang} labels={{ ...labels, soon: messages.upcoming.label }} />
+              <ReviewComingSoon review={soon} lang={lang} labels={{ ...labels, soon: messages.upcoming }} />
             </div>
             {/* The row of arrows the carousel beside it has, empty: the card ends where its cards end. */}
             <div className={articleStyles.upcomingControls} aria-hidden="true" />

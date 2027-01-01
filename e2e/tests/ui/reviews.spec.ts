@@ -180,7 +180,7 @@ test.describe("a scheduled review", () => {
     if (id) tinker(`App\\Models\\Review::find(${id})?->delete();`);
   });
 
-  test("opens the list of all reviews, with no date and nothing to open, never a filtered one", async ({ page }) => {
+  test("opens the list of all reviews, with the time it comes out and nothing to open, never a filtered one", async ({ page }) => {
     const text = messages.en;
     const filters = page.getByRole("navigation", { name: text.reviews.filters }).getByRole("link");
     const first = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("article") }).first();
@@ -191,7 +191,8 @@ test.describe("a scheduled review", () => {
 
     const card = first.getByRole("article");
     await expect(card.getByRole("link")).toHaveCount(0);
-    await expect(card.locator("time")).toHaveCount(0);
+    await expect(card.locator("time")).toHaveCount(1);
+    await expect(card.getByText(`${text.upcoming.release}:`)).toBeVisible();
     await expect(card.getByText(`Teaser ${slug}.`)).toBeVisible();
     await expect(card.getByText(/Secret/)).toHaveCount(0);
     await expect(card.locator("dd")).toHaveText(["Soon Game", "2025"]);

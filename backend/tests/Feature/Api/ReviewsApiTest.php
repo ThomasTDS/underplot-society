@@ -130,7 +130,7 @@ class ReviewsApiTest extends TestCase
         }
     }
 
-    public function test_upcoming_is_the_next_scheduled_review_of_any_kind_without_slug_verdict_text_or_date(): void
+    public function test_upcoming_is_the_next_scheduled_review_of_any_kind_with_its_date_and_without_slug_verdict_or_text(): void
     {
         $this->published('later', now()->addDays(2));
         $this->published('soon', now()->addHour(), ReviewCategory::TabletopRpg, ['game' => 'Next RPG']);
@@ -139,8 +139,9 @@ class ReviewsApiTest extends TestCase
         $response = $this->getJson('/api/v1/en/upcoming/reviews')
             ->assertOk()
             ->assertJsonPath('data.category', 'tabletop-rpg')
-            ->assertJsonPath('data.facts.game', 'Next RPG');
-        foreach (['slug', 'verdict', 'body', 'published_at'] as $hidden) {
+            ->assertJsonPath('data.facts.game', 'Next RPG')
+            ->assertJsonPath('data.published_at', now()->addHour()->toIso8601String());
+        foreach (['slug', 'verdict', 'body'] as $hidden) {
             $this->assertArrayNotHasKey($hidden, $response->json('data'));
         }
         $this->getJson('/api/v1/es/upcoming/reviews')->assertOk()->assertJsonPath('data', null);
