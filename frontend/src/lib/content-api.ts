@@ -10,8 +10,11 @@ import { DEFAULT_TIMEOUT_MS } from "./api-status";
 
 export type Area = { slug: string; name: string };
 
+/** A filter's choice (an area, a platform) with how many are out under it. */
+export type FilterCount = { slug: string; name: string; published: number };
+
 /** The article filter: each area with how many of its articles are out, and all of them. */
-export type AreaFilterData = { areas: (Area & { published: number })[]; published: number };
+export type AreaFilterData = { areas: FilterCount[]; published: number };
 /** credit: who made or owns the image, or null. */
 /** A smaller copy of a cover, for a srcset. */
 export type CoverVariant = { url: string; width: number; height: number };
@@ -96,6 +99,10 @@ export type WalkthroughPage = {
   page: number;
   lastPage: number;
   total: number;
+  /** Every platform with a walkthrough out, with how many: what the list filters by. */
+  platforms: FilterCount[];
+  /** How many walkthroughs are out, whatever the filter. */
+  published: number;
 };
 
 /** The three kinds of review; each is also its filter's address segment (/reviews/card-games). */
@@ -226,7 +233,7 @@ export async function listAreas(locale: Locale, options?: ContentOptions): Promi
       const counts = body.meta.areas;
       if (published === null || !(isObj(counts) || (Array.isArray(counts) && counts.length === 0))) return null;
       const counted = areas.map((area) => ({ ...area, published: count((counts as Record<string, unknown>)[area.slug]) }));
-      return counted.every((area) => area.published !== null) ? { areas: counted as (Area & { published: number })[], published } : null;
+      return counted.every((area) => area.published !== null) ? { areas: counted as FilterCount[], published } : null;
     },
     options,
     [],
@@ -240,10 +247,11 @@ export async function listUpcoming(locale: Locale, options?: ContentOptions): Pr
 
 export async function listWalkthroughs(
   locale: Locale,
-  query: { page?: number; perPage?: number } = {},
+  query: { platform?: string; page?: number; perPage?: number } = {},
   options?: ContentOptions,
 ): Promise<Result<WalkthroughPage>> {
   const params = new URLSearchParams();
+  if (query.platform) params.set("platform", query.platform);
   if (query.page && query.page > 1) params.set("page", String(query.page));
   if (query.perPage) params.set("per_page", String(query.perPage));
   return request(`/api/v1/${locale}/walkthroughs?${params}`, parseWalkthroughPage, options, [404, 422]);
@@ -392,6 +400,12 @@ function parseArea(value: unknown): Area | null {
   const slug = str(value.slug);
   const name = str(value.name);
   return slug && name ? { slug, name } : null;
+}
+
+function parseFilterCount(value: unknown): FilterCount | null {
+  const choice = parseArea(value);
+  const published = isObj(value) ? count(value.published) : null;
+  return choice && published !== null ? { ...choice, published } : null;
 }
 
 /** A count: a whole number, zero or more. */
@@ -613,8 +627,12 @@ function parseWalkthroughPage(body: unknown): WalkthroughPage | null {
   if (!isObj(body) || !isObj(body.meta)) return null;
   const items = list(body.data, parseWalkthroughSummary);
   const { current_page: page, last_page: lastPage, total } = body.meta;
-  if (!items || typeof page !== "number" || typeof lastPage !== "number" || typeof total !== "number") return null;
-  return { items, page, lastPage, total };
+  // No platforms given (an older API) is none to filter by; malformed ones are an error.
+  const platforms = body.meta.platforms === undefined ? [] : list(body.meta.platforms, parseFilterCount);
+  const published = body.meta.published === undefined ? total : count(body.meta.published);
+  if (!items || !platforms || typeof page !== "number" || typeof lastPage !== "number" || typeof total !== "number") return null;
+  if (typeof published !== "number") return null;
+  return { items, page, lastPage, total, platforms, published };
 }
 
 function parseReviewFacts(value: unknown): ReviewFacts | null {

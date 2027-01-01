@@ -66,8 +66,22 @@ describe("listWalkthroughs", () => {
         page: 2,
         lastPage: 2,
         total: 13,
+        platforms: [],
+        published: 13,
       },
     });
+  });
+
+  it("asks for the platforms chosen, and reads every platform with its count", async () => {
+    const platforms = [{ slug: "super-nintendo", name: "Super Nintendo", published: 2 }];
+    const fetchFn = respond(200, { data: [summary], meta: { current_page: 1, last_page: 1, per_page: 12, total: 1, platforms, published: 5 } });
+    const result = await listWalkthroughs("en", { platform: "playstation-2,super-nintendo" }, { baseUrl, fetchFn });
+    expect(String(fetchFn.mock.calls[0][0])).toBe("http://api.test/api/v1/en/walkthroughs?platform=playstation-2%2Csuper-nintendo");
+    expect(result.kind === "ok" && result.data).toMatchObject({ platforms, published: 5 });
+
+    const malformed = { ...platforms[0], published: "2" };
+    const bad = respond(200, { data: [summary], meta: { current_page: 1, last_page: 1, per_page: 12, total: 1, platforms: [malformed] } });
+    expect(await listWalkthroughs("en", {}, { baseUrl, fetchFn: bad })).toEqual({ kind: "error" });
   });
 
   it("keeps at most two genres and reads an odd platform as none", async () => {

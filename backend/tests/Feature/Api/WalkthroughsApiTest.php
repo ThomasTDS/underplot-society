@@ -54,6 +54,47 @@ class WalkthroughsApiTest extends TestCase
         $this->getJson('/api/v1/en/walkthroughs?per_page=51')->assertUnprocessable();
     }
 
+    public function test_the_list_can_be_filtered_by_platforms_which_add_up_and_are_counted(): void
+    {
+        $on = fn (string $slug, string $platform, int $days, Locale $locale = Locale::En) => WalkthroughTranslation::factory()
+            ->for(Walkthrough::factory()->create(['platform' => $platform]))
+            ->create(['slug' => $slug, 'locale' => $locale, 'status' => PublicationStatus::Published, 'published_at' => now()->subDays($days)]);
+        $on('snes-old', 'Super Nintendo', 4);
+        $on('snes-new', 'Super Nintendo', 1);
+        $on('ps2', 'PlayStation 2', 2);
+        $on('n64', 'Nintendo 64', 3);
+        $on('psp-pt', 'PlayStation Portable', 1, Locale::PtBr);
+        WalkthroughTranslation::factory()
+            ->for(Walkthrough::factory()->create(['platform' => 'Game Boy']))
+            ->create(['slug' => 'gb-soon', 'status' => PublicationStatus::Published, 'published_at' => now()->addDay()]);
+
+        $this->getJson('/api/v1/en/walkthroughs')
+            ->assertOk()
+            ->assertJsonPath('meta.platforms', [
+                ['slug' => 'nintendo-64', 'name' => 'Nintendo 64', 'published' => 1],
+                ['slug' => 'playstation-2', 'name' => 'PlayStation 2', 'published' => 1],
+                ['slug' => 'super-nintendo', 'name' => 'Super Nintendo', 'published' => 2],
+            ]);
+
+        $this->getJson('/api/v1/en/walkthroughs?platform=super-nintendo,playstation-2,super-nintendo')
+            ->assertOk()
+            ->assertJsonPath('data.*.slug', ['snes-new', 'ps2', 'snes-old'])
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('meta.published', 4)
+            ->assertJsonCount(3, 'meta.platforms');
+
+        // A platform with nothing out in this language is not one to filter by.
+        $this->getJson('/api/v1/en/walkthroughs?platform=playstation-portable')->assertUnprocessable()->assertJsonValidationErrors('platform');
+        $this->getJson('/api/v1/en/walkthroughs?platform=game-boy')->assertUnprocessable();
+    }
+
+    public function test_a_malformed_platform_is_a_422(): void
+    {
+        foreach (['platform=', 'platform=Super%20Nintendo', 'platform[]=snes', 'platform=snes,,ps2', 'platform='.str_repeat('a', 501)] as $query) {
+            $this->getJson("/api/v1/en/walkthroughs?$query")->assertUnprocessable()->assertJsonValidationErrors('platform');
+        }
+    }
+
     public function test_a_walkthrough_shows_its_game_contents_and_translations(): void
     {
         $walkthrough = Walkthrough::factory()->create([

@@ -16,6 +16,8 @@ use Dedoc\Scramble\Attributes\Response as DocumentedResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Read-only access to published walkthroughs, the same way as articles: drafts never
@@ -26,7 +28,18 @@ class WalkthroughController extends Controller
     #[DocumentedResponse(429, 'Too many requests from this visitor; retry after the number of seconds in Retry-After.', type: 'array{message: string}')]
     public function index(ListWalkthroughsRequest $request, Locale $locale): JsonResponse
     {
+        $platforms = $this->platforms($locale);
+        $names = [];
+        foreach ($request->platforms() as $slug) {
+            $platform = collect($platforms)->firstWhere('slug', $slug);
+            if ($platform === null) {
+                throw ValidationException::withMessages(['platform' => 'Unknown platform in this language.']);
+            }
+            $names[] = $platform['name'];
+        }
+
         $page = $this->visibleIn($locale)
+            ->when($names !== [], fn (Builder $q) => $q->whereHas('walkthrough', fn (Builder $w) => $w->whereIn('platform', $names)))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate(perPage: $request->perPage(), page: $request->page());
@@ -38,6 +51,13 @@ class WalkthroughController extends Controller
                 'last_page' => $page->lastPage(),
                 'per_page' => $page->perPage(),
                 'total' => $page->total(),
+                /**
+                 * Every platform with a walkthrough out in this language, in alphabetical
+                 * order, with how many: what the list can be filtered by.
+                 */
+                'platforms' => $platforms,
+                /** How many walkthroughs are out in this language, whatever the filter. */
+                'published' => WalkthroughTranslation::query()->visible()->inLocale($locale)->count(),
             ],
         ]);
     }
@@ -79,6 +99,29 @@ class WalkthroughController extends Controller
         return response()->json([
             'data' => UpcomingWalkthroughResource::collection($due),
         ]);
+    }
+
+    /**
+     * @return list<array{slug: string, name: string, published: int}>
+     */
+    private function platforms(Locale $locale): array
+    {
+        $counts = WalkthroughTranslation::query()
+            ->visible()
+            ->inLocale($locale)
+            ->join('walkthroughs', 'walkthroughs.id', '=', 'walkthrough_translations.walkthrough_id')
+            ->whereNotNull('walkthroughs.platform')
+            ->groupBy('walkthroughs.platform')
+            ->orderBy('walkthroughs.platform')
+            ->selectRaw('walkthroughs.platform, count(*) as total')
+            ->pluck('total', 'platform');
+
+        $platforms = [];
+        foreach ($counts as $name => $total) {
+            $platforms[] = ['slug' => Str::slug((string) $name), 'name' => (string) $name, 'published' => (int) $total];
+        }
+
+        return $platforms;
     }
 
     /**

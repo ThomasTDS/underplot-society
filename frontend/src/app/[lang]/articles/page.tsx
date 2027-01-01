@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AreaFilter, articlesPath, parseAreas } from "@/components/articles/AreaFilter";
+import { choicePath, CountedFilter, parseSlugs } from "@/components/articles/CountedFilter";
 import { ComingSoon } from "@/components/articles/ComingSoon";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { Pagination } from "@/components/articles/Pagination";
@@ -26,7 +26,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const query = await searchParams;
   const canonicalQuery = new URLSearchParams();
   // One address per choice of areas, in alphabetical order (as the filter's links).
-  const areas = parseAreas(query.area);
+  const areas = parseSlugs(query.area);
   if (areas && areas.length > 0) canonicalQuery.set("area", [...areas].sort().join(","));
   if (typeof query.page === "string" && /^[1-9]\d{0,3}$/.test(query.page) && query.page !== "1") {
     canonicalQuery.set("page", query.page);
@@ -72,7 +72,7 @@ async function Articles({
   searchParams: PageProps<"/[lang]/articles">["searchParams"];
 }) {
   const query = await searchParams;
-  const areas = parseAreas(query.area);
+  const areas = parseSlugs(query.area);
   const pageParam = typeof query.page === "string" ? query.page : undefined;
   if (areas === null || (pageParam !== undefined && !/^[1-9]\d{0,3}$/.test(pageParam))) {
     notFound();
@@ -92,10 +92,10 @@ async function Articles({
   if (articles.kind === "error") return <ArticlesUnavailable labels={labels} />;
   if (page > articles.data.lastPage && page > 1) notFound();
 
+  const path = (slugs: readonly string[]) => choicePath(`/${lang}/articles`, "area", slugs);
   const href = (target: number) => {
-    const path = articlesPath(lang, areas);
-    if (target === 1) return path;
-    return `${path}${path.includes("?") ? "&" : "?"}page=${target}`;
+    const list = path(areas);
+    return target === 1 ? list : `${list}${list.includes("?") ? "&" : "?"}page=${target}`;
   };
 
   return (
@@ -105,8 +105,15 @@ async function Articles({
           {labels.notInLanguage}
         </p>
       )}
-      {filter.kind === "ok" && filter.data.areas.length > 0 && (
-        <AreaFilter filter={filter.data} current={areas} lang={lang} labels={labels} />
+      {/* One area alone filters nothing. */}
+      {filter.kind === "ok" && filter.data.areas.length > 1 && (
+        <CountedFilter
+          choices={filter.data.areas}
+          total={filter.data.published}
+          current={areas}
+          path={path}
+          labels={{ filter: labels.filterLabel, all: labels.allAreas }}
+        />
       )}
       <ArticleList
         articles={articles.data.items}

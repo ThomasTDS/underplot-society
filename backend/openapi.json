@@ -784,6 +784,15 @@
                             "minimum": 1,
                             "maximum": 50
                         }
+                    },
+                    {
+                        "name": "platform",
+                        "in": "query",
+                        "description": "Only walkthroughs of these platforms (\"super-nintendo\", as the list's meta\ngives them), separated by commas; all of them when absent.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 500
+                        }
                     }
                 ],
                 "responses": {
@@ -814,13 +823,43 @@
                                                 },
                                                 "total": {
                                                     "type": "integer"
+                                                },
+                                                "platforms": {
+                                                    "type": "array",
+                                                    "description": "Every platform with a walkthrough out in this language, in alphabetical\norder, with how many: what the list can be filtered by.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "published": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "slug",
+                                                            "name",
+                                                            "published"
+                                                        ]
+                                                    }
+                                                },
+                                                "published": {
+                                                    "type": "integer",
+                                                    "description": "How many walkthroughs are out in this language, whatever the filter.",
+                                                    "minimum": 0
                                                 }
                                             },
                                             "required": [
                                                 "current_page",
                                                 "last_page",
                                                 "per_page",
-                                                "total"
+                                                "total",
+                                                "platforms",
+                                                "published"
                                             ]
                                         }
                                     },

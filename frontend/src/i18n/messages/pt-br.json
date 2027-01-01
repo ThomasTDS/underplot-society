@@ -61,6 +61,8 @@
     "carouselNext": "Próximos artigos"
   },
   "walkthroughs": {
+    "filterLabel": "Filtrar por plataforma",
+    "allPlatforms": "Todas as plataformas",
     "heading": "Guias",
     "intro": "O mapa do tesouro de jogos clássicos: guias completos e fáceis de navegar para uma gameplay suave e proveitosa.",
     "latest": "Últimos guias",

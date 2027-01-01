@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { choicePath, CountedFilter, parseSlugs } from "@/components/articles/CountedFilter";
 import { Pagination } from "@/components/articles/Pagination";
 import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
@@ -24,15 +25,20 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const heading = getMessages(lang).walkthroughs.heading;
   const base = baseMetadata(site, lang, getMessages(lang).home.tagline);
 
-  // Later pages are their own canonical pages; the fallback notice is not.
-  const { page } = await searchParams;
-  const later = typeof page === "string" && PAGE.test(page) && page !== "1";
-  const canonical = `/${lang}/walkthroughs${later ? `?page=${page}` : ""}`;
+  // Filtered and later pages are their own canonical pages; the fallback notice is not.
+  const query = await searchParams;
+  const canonicalQuery = new URLSearchParams();
+  // One address per choice of platforms, in alphabetical order (as the filter's links).
+  const platforms = parseSlugs(query.platform);
+  if (platforms && platforms.length > 0) canonicalQuery.set("platform", [...platforms].sort().join(","));
+  if (typeof query.page === "string" && PAGE.test(query.page) && query.page !== "1") canonicalQuery.set("page", query.page);
+  const qs = canonicalQuery.toString();
+  const canonical = `/${lang}/walkthroughs${qs ? `?${qs}` : ""}`;
 
   return {
     ...base,
     title: heading,
-    alternates: later
+    alternates: qs
       ? pageAlternates(site, canonical, {}, undefined)
       : pageAlternates(site, canonical, samePathInEveryLanguage("/walkthroughs"), "/walkthroughs"),
     openGraph: { ...base.openGraph, url: canonical, title: heading },
@@ -66,19 +72,26 @@ async function Walkthroughs({
   searchParams: PageProps<"/[lang]/walkthroughs">["searchParams"];
 }) {
   const query = await searchParams;
+  const platforms = parseSlugs(query.platform);
   const pageParam = typeof query.page === "string" ? query.page : undefined;
-  if (pageParam !== undefined && !PAGE.test(pageParam)) notFound();
+  if (platforms === null || (pageParam !== undefined && !PAGE.test(pageParam))) notFound();
+  const platform = platforms.length > 0 ? [...platforms].sort().join(",") : undefined;
   const page = pageParam ? Number(pageParam) : 1;
   const labels = walkthroughLabels(messages);
 
-  // The next scheduled walkthroughs open the first page.
-  const [result, upcoming] = await Promise.all([loadWalkthroughs(lang, { page }), page === 1 ? loadUpcomingWalkthroughs(lang) : null]);
+  // The next scheduled walkthroughs open the whole list, never a filtered one or a later page.
+  const whole = platform === undefined && page === 1;
+  const [result, upcoming] = await Promise.all([loadWalkthroughs(lang, { platform, page }), whole ? loadUpcomingWalkthroughs(lang) : null]);
   const soon = upcoming?.kind === "ok" ? upcoming.data : [];
   if (result.kind === "not-found") notFound();
   if (result.kind === "error") return <WalkthroughsUnavailable labels={labels} />;
   if (page > result.data.lastPage && page > 1) notFound();
 
-  const href = (target: number) => `/${lang}/walkthroughs${target > 1 ? `?page=${target}` : ""}`;
+  const path = (slugs: readonly string[]) => choicePath(`/${lang}/walkthroughs`, "platform", slugs);
+  const href = (target: number) => {
+    const list = path(platforms);
+    return target === 1 ? list : `${list}${list.includes("?") ? "&" : "?"}page=${target}`;
+  };
 
   return (
     <>
@@ -86,6 +99,16 @@ async function Walkthroughs({
         <p className={styles.fallback} role="status">
           {labels.notInLanguage}
         </p>
+      )}
+      {/* One platform alone filters nothing. */}
+      {result.data.platforms.length > 1 && (
+        <CountedFilter
+          choices={result.data.platforms}
+          total={result.data.published}
+          current={platforms}
+          path={path}
+          labels={{ filter: labels.filterLabel, all: labels.allPlatforms }}
+        />
       )}
       <WalkthroughList
         walkthroughs={result.data.items}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\ArticleTranslation;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ListWalkthroughsRequest extends FormRequest
@@ -18,12 +19,35 @@ class ListWalkthroughsRequest extends FormRequest
         return [
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
+            // Only walkthroughs of these platforms ("super-nintendo", as the list's meta
+            // gives them), separated by commas; all of them when absent.
+            'platform' => ['bail', 'sometimes', 'string', 'max:500', function (string $attribute, mixed $value, \Closure $fail) {
+                foreach (explode(',', (string) $value) as $slug) {
+                    if (preg_match(ArticleTranslation::SLUG_PATTERN, $slug) !== 1) {
+                        $fail('Not a platform: '.$slug.'.');
+
+                        return;
+                    }
+                }
+            }],
         ];
     }
 
     public function page(): int
     {
         return $this->integer('page', 1);
+    }
+
+    /**
+     * The platforms asked for (slugs), each once; empty for all of them.
+     *
+     * @return list<string>
+     */
+    public function platforms(): array
+    {
+        $value = $this->string('platform')->toString();
+
+        return $value === '' ? [] : array_values(array_unique(explode(',', $value)));
     }
 
     public function perPage(): int
