@@ -30,16 +30,16 @@ class AreasApiTest extends TestCase
             ->assertOk()
             ->assertExactJson([
                 'data' => [
-                    ['slug' => 'technology', 'name' => 'Technology', 'published' => 2],
-                    ['slug' => 'culture', 'name' => 'Culture', 'published' => 1],
+                    ['slug' => 'technology', 'name' => 'Technology'],
+                    ['slug' => 'culture', 'name' => 'Culture'],
                 ],
-                // With the article that has no area.
-                'meta' => ['published' => 4],
+                // All of them with the article that has no area.
+                'meta' => ['published' => 4, 'areas' => ['technology' => 2, 'culture' => 1]],
             ]);
 
         $this->getJson('/api/v1/pt-br/areas')
             ->assertOk()
-            ->assertExactJson(['data' => [['slug' => 'tecnologia', 'name' => 'Tecnologia', 'published' => 1]], 'meta' => ['published' => 1]]);
+            ->assertExactJson(['data' => [['slug' => 'tecnologia', 'name' => 'Tecnologia']], 'meta' => ['published' => 1, 'areas' => ['tecnologia' => 1]]]);
     }
 
     public function test_leaves_out_areas_with_only_drafts_or_scheduled_articles(): void
@@ -50,7 +50,7 @@ class AreasApiTest extends TestCase
         $this->article($scheduled, Locale::En, publishedAt: now()->addDay());
         $this->area(3, ['en' => 'Empty']);
 
-        $this->getJson('/api/v1/en/areas')->assertOk()->assertExactJson(['data' => [], 'meta' => ['published' => 0]]);
+        $this->getJson('/api/v1/en/areas')->assertOk()->assertExactJson(['data' => [], 'meta' => ['published' => 0, 'areas' => []]]);
     }
 
     public function test_leaves_out_an_area_without_a_name_in_the_language(): void

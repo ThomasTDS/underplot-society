@@ -42,7 +42,7 @@
                                             "items": {
                                                 "anyOf": [
                                                     {
-                                                        "$ref": "#/components/schemas/AreaFilterResource"
+                                                        "$ref": "#/components/schemas/AreaResource"
                                                     },
                                                     {
                                                         "type": "null"
@@ -57,10 +57,18 @@
                                                     "type": "integer",
                                                     "description": "How many articles are out in this language, with an area or without.",
                                                     "minimum": 0
+                                                },
+                                                "areas": {
+                                                    "type": "object",
+                                                    "description": "How many articles of each area are out in this language, by the area's slug.",
+                                                    "additionalProperties": {
+                                                        "type": "integer"
+                                                    }
                                                 }
                                             },
                                             "required": [
-                                                "published"
+                                                "published",
+                                                "areas"
                                             ]
                                         }
                                     },
@@ -986,27 +994,6 @@
     },
     "components": {
         "schemas": {
-            "AreaFilterResource": {
-                "type": "object",
-                "properties": {
-                    "slug": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "published": {
-                        "type": "integer",
-                        "description": "How many of its articles are out in this language."
-                    }
-                },
-                "required": [
-                    "slug",
-                    "name",
-                    "published"
-                ],
-                "title": "AreaFilterResource"
-            },
             "AreaResource": {
                 "type": "object",
                 "properties": {

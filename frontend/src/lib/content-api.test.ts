@@ -143,16 +143,20 @@ describe("getArticle", () => {
 
 describe("listAreas", () => {
   it("returns the areas with their counts, and the count of all articles", async () => {
-    const body = { data: [{ slug: "tech", name: "Tecnología", published: 2 }], meta: { published: 3 } };
+    const body = { data: [{ slug: "tech", name: "Tecnología" }], meta: { published: 3, areas: { tech: 2 } } };
     const result = await listAreas("es", { baseUrl, fetchFn: respond(200, body) });
     expect(result).toEqual({ kind: "ok", data: { areas: [{ slug: "tech", name: "Tecnología", published: 2 }], published: 3 } });
+
+    const none = respond(200, { data: [], meta: { published: 0, areas: [] } });
+    expect(await listAreas("es", { baseUrl, fetchFn: none })).toEqual({ kind: "ok", data: { areas: [], published: 0 } });
   });
 
   it.each([
-    ["an area without a name", { data: [{ slug: "tech", published: 1 }], meta: { published: 1 } }],
-    ["an area without a count", { data: [{ slug: "tech", name: "Tecnología" }], meta: { published: 1 } }],
-    ["a negative count", { data: [{ slug: "tech", name: "Tecnología", published: -1 }], meta: { published: 1 } }],
-    ["no total", { data: [] }],
+    ["an area without a name", { data: [{ slug: "tech" }], meta: { published: 1, areas: { tech: 1 } } }],
+    ["an area without a count", { data: [{ slug: "tech", name: "Tecnología" }], meta: { published: 1, areas: {} } }],
+    ["a negative count", { data: [{ slug: "tech", name: "Tecnología" }], meta: { published: 1, areas: { tech: -1 } } }],
+    ["no counts", { data: [], meta: { published: 0 } }],
+    ["no total", { data: [], meta: { areas: [] } }],
   ])("reports %s as an error", async (_, body) => {
     expect(await listAreas("es", { baseUrl, fetchFn: respond(200, body) })).toEqual({ kind: "error" });
   });

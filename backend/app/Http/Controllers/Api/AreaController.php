@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\AreaFilterResource;
+use App\Http\Resources\AreaResource;
 use App\Models\Area;
 use App\Models\ArticleTranslation;
 use Dedoc\Scramble\Attributes\Response as DocumentedResponse;
@@ -33,15 +33,25 @@ class AreaController extends Controller
             ->orderBy('position')
             ->orderBy('id')
             ->get()
-            ->map(fn (Area $area) => AreaFilterResource::forLanguage($area))
-            ->filter()
+            ->filter(fn (Area $area) => $area->translations->isNotEmpty())
             ->values();
 
+        $counts = [];
+        foreach ($areas as $area) {
+            $counts[(string) $area->translations->first()?->slug] = (int) $area->getAttribute('published');
+        }
+
         return response()->json([
-            'data' => $areas,
+            'data' => $areas->map(fn (Area $area) => AreaResource::forLanguage($area)),
             'meta' => [
                 /** How many articles are out in this language, with an area or without. */
                 'published' => ArticleTranslation::query()->visible()->inLocale($locale)->count(),
+                /**
+                 * How many articles of each area are out in this language, by the area's slug.
+                 *
+                 * @var array<string, int>
+                 */
+                'areas' => $counts,
             ],
         ]);
     }
