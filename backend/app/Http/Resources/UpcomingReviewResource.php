@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * A scheduled review as a teaser: what the "coming soon" card shows, and nothing to
- * open it with (no slug, no verdict, no text, no date). Expects the translation to be
+ * open it with (no slug, no verdict, no text), and when it comes out. Expects the translation to be
  * loaded with review.cover.translations limited to its language.
  *
  * @mixin ReviewTranslation
@@ -25,6 +25,12 @@ class UpcomingReviewResource extends JsonResource
             'category' => $this->review->category,
             'title' => $this->title,
             'summary' => $this->summary,
+            /**
+             * When it comes out, as set in the panel.
+             *
+             * @format date-time
+             */
+            'published_at' => $this->published_at?->toIso8601String(),
             'cover' => CoverResource::forLanguage($this->review->cover),
             'facts' => new ReviewFactsResource($this->resource),
         ];

@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/dictionaries";
 import type { ReviewSummary, UpcomingReview } from "@/lib/content-api";
 import { EAGER_CAROUSEL_COVERS } from "@/components/articles/ArticleCard";
 import articleStyles from "@/components/articles/articles.module.css";
@@ -28,8 +29,8 @@ export function ReviewList({
   upcoming?: UpcomingReview | null;
   lang: Locale;
   labels: ReviewLabels;
-  /** The ribbon's word, "Em breve". */
-  soon: string;
+  /** The "coming soon" card's words: the ribbon's "Em breve" and the release time. */
+  soon: Messages["upcoming"];
   headingLevel?: 2 | 3;
   /** One row that scrolls sideways (inside a Carousel) instead of a grid. */
   carousel?: boolean;

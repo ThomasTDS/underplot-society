@@ -1634,6 +1634,14 @@
                     "summary": {
                         "type": "string"
                     },
+                    "published_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "When it comes out, as set in the panel."
+                    },
                     "cover": {
                         "anyOf": [
                             {
@@ -1653,6 +1661,7 @@
                     "category",
                     "title",
                     "summary",
+                    "published_at",
                     "cover",
                     "facts"
                 ],

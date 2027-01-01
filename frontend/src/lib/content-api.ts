@@ -152,7 +152,7 @@ export type ReviewSummary = {
 };
 
 /** The next scheduled review, as its "coming soon" card shows it: nothing to open, no date. */
-export type UpcomingReview = Omit<ReviewSummary, "slug" | "verdict" | "publishedAt">;
+export type UpcomingReview = Omit<ReviewSummary, "slug" | "verdict">;
 
 /** How many reviews of a kind are out, and whether one is scheduled. */
 export type ReviewCategoryCount = { category: ReviewCategory; published: number; scheduled: boolean };
@@ -266,7 +266,9 @@ export async function getUpcomingReview(locale: Locale, options?: ContentOptions
       if (!isObj(body) || !("data" in body)) return null;
       if (body.data === null) return { value: null };
       const item = parseReviewFields(body.data);
-      return item ? { value: item } : null;
+      const publishedAt = isObj(body.data) ? str(body.data.published_at) : null;
+      if (!item || !publishedAt || Number.isNaN(Date.parse(publishedAt))) return null;
+      return { value: { ...item, publishedAt } };
     },
     options,
     [],
@@ -609,7 +611,7 @@ function parseReviewFacts(value: unknown): ReviewFacts | null {
   };
 }
 
-function parseReviewFields(value: unknown): UpcomingReview | null {
+function parseReviewFields(value: unknown): Omit<UpcomingReview, "publishedAt"> | null {
   if (!isObj(value)) return null;
   const title = str(value.title);
   const summary = str(value.summary);

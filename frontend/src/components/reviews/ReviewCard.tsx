@@ -4,6 +4,7 @@ import type { Messages } from "@/i18n/dictionaries";
 import { formatReleaseEntry } from "@/i18n/format";
 import type { Fact, ReviewCategory, ReviewFacts, ReviewSummary, UpcomingReview } from "@/lib/content-api";
 import { ArticleNumber, CoverImage, FactList } from "@/components/articles/ArticleCard";
+import { ReleaseTime } from "@/components/ReleaseTime";
 import articleStyles from "@/components/articles/articles.module.css";
 import styles from "./reviews.module.css";
 
@@ -98,16 +99,16 @@ export function ReviewCard({
 
 /**
  * The next scheduled review, of any kind: greyed out, nothing to click and no date, as
- * the other "coming soon" cards, with a sky blue band. Its summary takes the verdict's
- * place, which is not out yet.
+ * the other "coming soon" cards, with a sky blue band and the time it comes out. Its
+ * summary takes the verdict's place, which is not out yet.
  */
-export function ReviewComingSoon({ review, lang, labels }: { review: UpcomingReview; lang: Locale; labels: ReviewLabels & { soon: string } }) {
+export function ReviewComingSoon({ review, lang, labels }: { review: UpcomingReview; lang: Locale; labels: ReviewLabels & { soon: Messages["upcoming"] } }) {
   return (
     <article className={`${articleStyles.upcomingCard} ${styles.upcoming}`} data-kind="review" aria-labelledby="review-coming-soon">
       <div className={articleStyles.upcomingCoverBox}>
         <CoverImage cover={review.cover} className={articleStyles.upcomingCover} />
         <span className={`${articleStyles.ribbon} ${styles.ribbon}`} aria-hidden="true">
-          <span data-ribbon-word>{labels.soon}</span>
+          <span data-ribbon-word>{labels.soon.label}</span>
         </span>
       </div>
       <ReviewStrip review={review} labels={labels} className={`${articleStyles.strip} ${articleStyles.upcomingStrip}`} />
@@ -117,6 +118,9 @@ export function ReviewComingSoon({ review, lang, labels }: { review: UpcomingRev
       </h3>
       <FactList facts={reviewFacts(review, lang, labels, "card")} className={styles.cardFacts} />
       <p className={articleStyles.upcomingSummary}>{review.summary}</p>
+      <p className={articleStyles.upcomingFoot}>
+        {labels.soon.release}: <ReleaseTime iso={review.publishedAt} lang={lang} labels={labels.soon} />
+      </p>
     </article>
   );
 }

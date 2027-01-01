@@ -105,7 +105,7 @@ export async function ReviewsIndex({
             upcoming={page === 1 && categories.length === 0 && upcoming.kind === "ok" ? upcoming.data : null}
             lang={lang}
             labels={labels}
-            soon={messages.upcoming.label}
+            soon={messages.upcoming}
           />
           <Pagination page={result.data.page} lastPage={result.data.lastPage} href={href} labels={messages.articles} />
         </>
