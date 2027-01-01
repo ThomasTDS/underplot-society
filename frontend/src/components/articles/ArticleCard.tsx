@@ -40,10 +40,12 @@ export function ArticleCard({
           </span>
         )}
       </p>
-      <Heading className={styles.cardTitle}>
-        <Link href={`/${lang}/articles/${article.slug}`}>{article.title}</Link>
-      </Heading>
-      <p className={styles.cardSummary}>{article.summary}</p>
+      <div className={styles.cardText}>
+        <Heading className={styles.cardTitle}>
+          <Link href={`/${lang}/articles/${article.slug}`}>{article.title}</Link>
+        </Heading>
+        <p className={styles.cardSummary}>{article.summary}</p>
+      </div>
       <p className={styles.cardFoot}>
         <span>
           <span className="visually-hidden">{labels.published} </span>

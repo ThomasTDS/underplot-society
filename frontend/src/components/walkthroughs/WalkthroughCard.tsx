@@ -36,10 +36,12 @@ export function WalkthroughCard({
     <article className={articleStyles.card} data-kind="walkthrough">
       <CoverImage cover={walkthrough.cover} decorative className={articleStyles.cardCover} deferred={deferCover} />
       <WalkthroughStrip walkthrough={walkthrough} labels={labels} className={articleStyles.strip} />
-      <Heading className={articleStyles.cardTitle}>
-        <Link href={`/${lang}/walkthroughs/${walkthrough.slug}`}>{walkthrough.title}</Link>
-      </Heading>
-      <p className={articleStyles.cardSummary}>{walkthrough.summary}</p>
+      <div className={articleStyles.cardText}>
+        <Heading className={articleStyles.cardTitle}>
+          <Link href={`/${lang}/walkthroughs/${walkthrough.slug}`}>{walkthrough.title}</Link>
+        </Heading>
+        <p className={articleStyles.cardSummary}>{walkthrough.summary}</p>
+      </div>
       <p className={articleStyles.cardFoot}>
         <span />
         <span className={articleStyles.read} aria-hidden="true">
