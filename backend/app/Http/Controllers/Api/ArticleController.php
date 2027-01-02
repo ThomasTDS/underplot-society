@@ -28,9 +28,9 @@ class ArticleController extends Controller
     public function index(ListArticlesRequest $request, Locale $locale): JsonResponse
     {
         $page = $this->visibleIn($locale)
-            ->when($request->area(), fn (Builder $query, string $area) => $query->whereHas(
+            ->when($request->areas(), fn (Builder $query, array $areas) => $query->whereHas(
                 'article.area.translations',
-                fn (Builder $q) => $q->where('locale', $locale)->where('slug', $area),
+                fn (Builder $q) => $q->where('locale', $locale)->whereIn('slug', $areas),
             ))
             ->orderByDesc('published_at')
             ->orderByDesc('id')

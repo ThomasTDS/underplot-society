@@ -9,6 +9,9 @@ import { DEFAULT_TIMEOUT_MS } from "./api-status";
  */
 
 export type Area = { slug: string; name: string };
+
+/** The article filter: each area with how many of its articles are out, and all of them. */
+export type AreaFilterData = { areas: (Area & { published: number })[]; published: number };
 /** credit: who made or owns the image, or null. */
 /** A smaller copy of a cover, for a srcset. */
 export type CoverVariant = { url: string; width: number; height: number };
@@ -212,8 +215,22 @@ export async function getArticle(locale: Locale, slug: string, options?: Content
   return request(`/api/v1/${locale}/articles/${slug}`, (body) => parseArticle(data(body)), options, [404]);
 }
 
-export async function listAreas(locale: Locale, options?: ContentOptions): Promise<Result<Area[]>> {
-  return request(`/api/v1/${locale}/areas`, (body) => list(data(body), parseArea), options, []);
+export async function listAreas(locale: Locale, options?: ContentOptions): Promise<Result<AreaFilterData>> {
+  return request(
+    `/api/v1/${locale}/areas`,
+    (body) => {
+      const areas = list(data(body), parseArea);
+      if (!areas || !isObj(body) || !isObj(body.meta)) return null;
+      const published = count(body.meta.published);
+      // By slug; PHP sends an empty one as [].
+      const counts = body.meta.areas;
+      if (published === null || !(isObj(counts) || (Array.isArray(counts) && counts.length === 0))) return null;
+      const counted = areas.map((area) => ({ ...area, published: count((counts as Record<string, unknown>)[area.slug]) }));
+      return counted.every((area) => area.published !== null) ? { areas: counted as (Area & { published: number })[], published } : null;
+    },
+    options,
+    [],
+  );
 }
 
 /** The next scheduled articles (all due at the same, earliest time), in title order. */
@@ -375,6 +392,11 @@ function parseArea(value: unknown): Area | null {
   const slug = str(value.slug);
   const name = str(value.name);
   return slug && name ? { slug, name } : null;
+}
+
+/** A count: a whole number, zero or more. */
+function count(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
 }
 
 function parseCover(value: unknown): Cover | null {

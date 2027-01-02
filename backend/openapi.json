@@ -49,10 +49,32 @@
                                                     }
                                                 ]
                                             }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "published": {
+                                                    "type": "integer",
+                                                    "description": "How many articles are out in this language, with an area or without.",
+                                                    "minimum": 0
+                                                },
+                                                "areas": {
+                                                    "type": "object",
+                                                    "description": "How many articles of each area are out in this language, by the area's slug.",
+                                                    "additionalProperties": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "published",
+                                                "areas"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "data"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -119,10 +141,10 @@
                     {
                         "name": "area",
                         "in": "query",
+                        "description": "Only articles of these areas (their slugs in this language), separated by\ncommas; all of them when absent.",
                         "schema": {
                             "type": "string",
-                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-                            "maxLength": 100
+                            "maxLength": 500
                         }
                     }
                 ],

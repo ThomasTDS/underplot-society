@@ -13,7 +13,7 @@ import {
   listReviews,
   listUpcomingWalkthroughs,
   listWalkthroughs,
-  type Area,
+  type AreaFilterData,
   type Article,
   type ArticlePage,
   type Result,
@@ -154,7 +154,7 @@ export function loadArticle(locale: Locale, slug: string): Promise<Result<Articl
   return orError(() => cachedArticle(locale, slug));
 }
 
-export function loadAreas(locale: Locale): Promise<Result<Area[]>> {
+export function loadAreas(locale: Locale): Promise<Result<AreaFilterData>> {
   return orError(() => cachedAreas(locale));
 }
 
