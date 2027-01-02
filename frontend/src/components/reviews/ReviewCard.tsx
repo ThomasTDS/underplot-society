@@ -79,12 +79,14 @@ export function ReviewCard({
     <article className={articleStyles.card} data-kind="review">
       <CoverImage cover={review.cover} decorative className={articleStyles.cardCover} deferred={deferCover} />
       <ReviewStrip review={review} labels={labels} className={articleStyles.strip} />
-      <Heading className={articleStyles.cardTitle}>
-        <Link href={reviewPath(lang, review)}>{review.title}</Link>
-      </Heading>
-      <div className={styles.cardBody}>
-        <FactList facts={reviewFacts(review, lang, labels, "card")} className={styles.cardFacts} />
-        <Verdict text={review.verdict} labels={labels} />
+      <div className={articleStyles.cardText}>
+        <Heading className={articleStyles.cardTitle}>
+          <Link href={reviewPath(lang, review)}>{review.title}</Link>
+        </Heading>
+        <div className={styles.cardBody}>
+          <FactList facts={reviewFacts(review, lang, labels, "card")} className={styles.cardFacts} />
+          <Verdict text={review.verdict} labels={labels} />
+        </div>
       </div>
       <p className={articleStyles.cardFoot}>
         <span />
