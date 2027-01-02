@@ -58,6 +58,11 @@ class ReviewsApiTest extends TestCase
             ->assertJsonPath('data.0.slug', 'an-rpg');
         $this->getJson('/api/v1/en/reviews?category=movies')->assertUnprocessable();
         $this->getJson('/api/v1/en/reviews?per_page=51')->assertUnprocessable();
+
+        // A shorter first page, with a kind chosen.
+        $this->getJson('/api/v1/en/reviews?category=videogames,card-games&first=1&per_page=2')
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonCount(1, 'data');
     }
 
     public function test_the_list_can_be_filtered_by_several_categories(): void

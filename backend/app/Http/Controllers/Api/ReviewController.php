@@ -11,6 +11,7 @@ use App\Http\Resources\ReviewResource;
 use App\Http\Resources\ReviewSummaryResource;
 use App\Http\Resources\UpcomingReviewResource;
 use App\Models\ReviewTranslation;
+use App\Support\ListPage;
 use App\Support\TextSearch;
 // Documentation only (Scramble is a development dependency); PHP does not load
 // attribute classes unless something reads them.
@@ -30,20 +31,20 @@ class ReviewController extends Controller
     {
         $categories = $request->categories();
 
-        $page = $this->visibleIn($locale)
+        $query = $this->visibleIn($locale)
             ->when($categories !== [], fn (Builder $q) => $q->whereHas('review', fn (Builder $r) => $r->whereIn('category', $categories)))
             ->when($request->search(), fn (Builder $query, string $term) => TextSearch::apply($query, $term, ['title', 'summary', 'verdict', 'body']))
             ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->paginate(perPage: $request->perPage(), page: $request->page());
+            ->orderByDesc('id');
+        $page = ListPage::of($query, $request->page(), $request->perPage(), $request->first());
 
         return response()->json([
-            'data' => ReviewSummaryResource::collection($page->items()),
+            'data' => ReviewSummaryResource::collection($page->items),
             'meta' => [
-                'current_page' => $page->currentPage(),
-                'last_page' => $page->lastPage(),
-                'per_page' => $page->perPage(),
-                'total' => $page->total(),
+                'current_page' => $page->currentPage,
+                'last_page' => $page->lastPage,
+                'per_page' => $page->perPage,
+                'total' => $page->total,
                 /**
                  * Every kind, in order, with how many reviews of it are out in this
                  * language and whether one is scheduled. The site lists a kind only

@@ -236,6 +236,34 @@ class ArticlesApiTest extends TestCase
             ->assertJsonPath('data', []);
     }
 
+    public function test_the_first_page_can_be_shorter_than_the_rest(): void
+    {
+        foreach (range(1, 6) as $day) {
+            $this->translation("day-$day", publishedAt: now()->subDays(10 - $day));
+        }
+
+        // One and then two a page: 1 + 2 + 2 + 1.
+        $this->getJson('/api/v1/en/articles?first=1&per_page=2')
+            ->assertJsonPath('data.*.slug', ['day-6'])
+            ->assertJsonPath('meta', ['current_page' => 1, 'last_page' => 4, 'per_page' => 2, 'total' => 6]);
+
+        $this->getJson('/api/v1/en/articles?first=1&per_page=2&page=2')
+            ->assertJsonPath('data.*.slug', ['day-5', 'day-4'])
+            ->assertJsonPath('meta.current_page', 2);
+
+        $this->getJson('/api/v1/en/articles?first=1&per_page=2&page=4')
+            ->assertJsonPath('data.*.slug', ['day-1']);
+
+        $this->getJson('/api/v1/en/articles?first=1&per_page=2&page=5')
+            ->assertOk()
+            ->assertJsonPath('data', []);
+
+        // With fewer than a first page, one page.
+        $this->getJson('/api/v1/en/articles?first=11')
+            ->assertJsonCount(6, 'data')
+            ->assertJsonPath('meta.last_page', 1);
+    }
+
     public function test_the_number_of_queries_does_not_grow_with_the_page(): void
     {
         $count = function (): int {
@@ -302,6 +330,8 @@ class ArticlesApiTest extends TestCase
         yield 'per_page zero' => ['per_page=0', 'per_page'];
         yield 'per_page too large' => ['per_page=51', 'per_page'];
         yield 'per_page as an array' => ['per_page[a]=1', 'per_page'];
+        yield 'first zero' => ['first=0', 'first'];
+        yield 'first too large' => ['first=51', 'first'];
         yield 'unknown area' => ['area=nope', 'area'];
         yield 'area with path characters' => ['area=..%2F..%2Fetc', 'area'];
         yield 'area as an array' => ['area[]=design', 'area'];
