@@ -106,6 +106,36 @@ test.describe("coming soon", () => {
     await expect(list.page.getByText(titles[1])).toHaveCount(0);
   });
 
+  test("with the card, every page of the list shows 12 cards: 11 articles and the card, then 12", async ({ site, request }) => {
+    // Old articles, so the newest ones (and the home page) stay as they are.
+    const older = tinker(
+      [
+        "$ids = [];",
+        "foreach (range(1, 12) as $n) {",
+        "$a = App\\Models\\Article::create(['area_id' => App\\Models\\Area::orderBy('position')->value('id')]);",
+        `foreach (['en','pt-br','es'] as $l) { $a->translations()->create(['locale' => $l, 'slug' => '${slug}-old-'.$n, 'title' => 'Old '.$n.' ${slug}', 'summary' => 'Old.', 'body' => 'Old.']); }`,
+        "$a->publish(now()->subYears(3)->addDays($n)); $ids[] = $a->id; }",
+        "echo implode(',', $ids);",
+      ].join(" "),
+    );
+    try {
+      const meta = (await (await request.get(`${API_URL}/api/v1/en/articles?per_page=1`)).json()).meta as { total: number };
+      const list = site.articles("en");
+      const items = list.main.getByRole("list").first().getByRole("listitem");
+
+      await list.goto();
+      await expect(list.main.locator("[data-upcoming]")).toHaveCount(1);
+      await expect(items).toHaveCount(12);
+
+      // The 12th newest opens the second page, after the 11 of the first.
+      await list.goto("?page=2");
+      await expect(list.main.locator("[data-upcoming]")).toHaveCount(0);
+      await expect(items).toHaveCount(Math.min(12, meta.total - 11));
+    } finally {
+      tinker(`App\\Models\\Article::whereIn('id', [${older}])->get()->each->delete();`);
+    }
+  });
+
   test("once out, an article leaves the card for the latest articles", async ({ site }) => {
     tinker(`App\\Models\\Article::find(${ids[1]})->publish(now()->subMinute());`);
 

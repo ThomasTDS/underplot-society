@@ -18,7 +18,7 @@ import { getMessages, type Messages } from "@/i18n/dictionaries";
 import { loadUpcomingWalkthroughs, loadWalkthroughs } from "@/lib/content";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
-import { parseSearch, withParams } from "@/lib/search";
+import { FIRST_WITH_UPCOMING, parseSearch, withParams } from "@/lib/search";
 
 const PAGE = /^[1-9]\d{0,3}$/;
 
@@ -89,10 +89,13 @@ async function Walkthroughs({
   const page = pageParam ? Number(pageParam) : 1;
   const labels = walkthroughLabels(messages);
 
-  // The next scheduled walkthroughs open the whole list, never a filtered one or a later page.
-  const whole = platform === undefined && q === undefined && page === 1;
-  const [result, upcoming] = await Promise.all([loadWalkthroughs(lang, { platform, q, page }), whole ? loadUpcomingWalkthroughs(lang) : null]);
+  // The next scheduled walkthroughs open the whole list (no filter, no search) as its first
+  // card: the first page then holds one fewer, and each later page starts one sooner,
+  // so every page shows 12 cards.
+  const whole = platform === undefined && q === undefined;
+  const upcoming = whole ? await loadUpcomingWalkthroughs(lang) : null;
   const soon = upcoming?.kind === "ok" ? upcoming.data : [];
+  const result = await loadWalkthroughs(lang, { platform, q, first: soon.length > 0 ? FIRST_WITH_UPCOMING : undefined, page });
   if (result.kind === "not-found") notFound();
   if (result.kind === "error") return <WalkthroughsUnavailable labels={labels} />;
   if (page > result.data.lastPage && page > 1) notFound();
@@ -142,7 +145,7 @@ async function Walkthroughs({
           lang={lang}
           labels={labels}
           upcoming={
-            soon.length > 0 ? (
+            page === 1 && soon.length > 0 ? (
               <WalkthroughComingSoon items={soon} lang={lang} labels={labels} upcomingLabels={messages.upcoming} headingLevel={2} />
             ) : undefined
           }

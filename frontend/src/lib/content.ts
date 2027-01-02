@@ -53,11 +53,11 @@ function cachedOrThrow<T>(result: Result<T>): Result<T> {
   return result;
 }
 
-async function cachedArticles(locale: Locale, area: string | undefined, page: number, perPage: number | undefined) {
+async function cachedArticles(locale: Locale, area: string | undefined, first: number | undefined, page: number, perPage: number | undefined) {
   "use cache";
   cacheLife(CONTENT_LIFE);
   cacheTag(...contentTags.list(locale));
-  return cachedOrThrow(await listArticles(locale, { area, page, perPage }));
+  return cachedOrThrow(await listArticles(locale, { area, first, page, perPage }));
 }
 
 async function cachedArticle(locale: Locale, slug: string) {
@@ -79,11 +79,11 @@ async function cachedUpcoming(locale: Locale) {
   return cachedOrThrow(await listUpcoming(locale));
 }
 
-async function cachedWalkthroughs(locale: Locale, platform: string | undefined, page: number, perPage: number | undefined) {
+async function cachedWalkthroughs(locale: Locale, platform: string | undefined, first: number | undefined, page: number, perPage: number | undefined) {
   "use cache";
   cacheLife(CONTENT_LIFE);
   cacheTag(...contentTags.walkthroughs(locale));
-  return cachedOrThrow(await listWalkthroughs(locale, { platform, page, perPage }));
+  return cachedOrThrow(await listWalkthroughs(locale, { platform, first, page, perPage }));
 }
 
 async function cachedWalkthrough(locale: Locale, slug: string) {
@@ -100,11 +100,11 @@ async function cachedUpcomingWalkthroughs(locale: Locale) {
   return cachedOrThrow(await listUpcomingWalkthroughs(locale));
 }
 
-async function cachedReviews(locale: Locale, categories: ReviewCategory[], page: number, perPage: number | undefined) {
+async function cachedReviews(locale: Locale, categories: ReviewCategory[], first: number | undefined, page: number, perPage: number | undefined) {
   "use cache";
   cacheLife(CONTENT_LIFE);
   cacheTag(...contentTags.reviews(locale));
-  return cachedOrThrow(await listReviews(locale, { categories, page, perPage }));
+  return cachedOrThrow(await listReviews(locale, { categories, first, page, perPage }));
 }
 
 async function cachedReview(locale: Locale, slug: string) {
@@ -149,10 +149,10 @@ async function orError<T>(load: () => Promise<Result<T>>): Promise<Result<T>> {
 
 export function loadArticles(
   locale: Locale,
-  query: { area?: string; q?: string; page?: number; perPage?: number } = {},
+  query: { area?: string; q?: string; first?: number; page?: number; perPage?: number } = {},
 ): Promise<Result<ArticlePage>> {
   if (query.q) return orError(() => listArticles(locale, query));
-  return orError(() => cachedArticles(locale, query.area, query.page ?? 1, query.perPage));
+  return orError(() => cachedArticles(locale, query.area, query.first, query.page ?? 1, query.perPage));
 }
 
 export function loadArticle(locale: Locale, slug: string): Promise<Result<Article>> {
@@ -175,10 +175,10 @@ export async function loadUpcoming(locale: Locale, now = Date.now()): Promise<Re
 
 export function loadWalkthroughs(
   locale: Locale,
-  query: { platform?: string; q?: string; page?: number; perPage?: number } = {},
+  query: { platform?: string; q?: string; first?: number; page?: number; perPage?: number } = {},
 ): Promise<Result<WalkthroughPage>> {
   if (query.q) return orError(() => listWalkthroughs(locale, query));
-  return orError(() => cachedWalkthroughs(locale, query.platform, query.page ?? 1, query.perPage));
+  return orError(() => cachedWalkthroughs(locale, query.platform, query.first, query.page ?? 1, query.perPage));
 }
 
 export function loadWalkthrough(locale: Locale, slug: string): Promise<Result<Walkthrough>> {
@@ -187,11 +187,11 @@ export function loadWalkthrough(locale: Locale, slug: string): Promise<Result<Wa
 
 export function loadReviews(
   locale: Locale,
-  query: { categories?: readonly ReviewCategory[]; q?: string; page?: number; perPage?: number } = {},
+  query: { categories?: readonly ReviewCategory[]; q?: string; first?: number; page?: number; perPage?: number } = {},
 ): Promise<Result<ReviewPage>> {
   if (query.q) return orError(() => listReviews(locale, query));
   // Sorted, so one choice of kinds is one cache entry.
-  return orError(() => cachedReviews(locale, sortCategories(query.categories ?? []), query.page ?? 1, query.perPage));
+  return orError(() => cachedReviews(locale, sortCategories(query.categories ?? []), query.first, query.page ?? 1, query.perPage));
 }
 
 export function loadReview(locale: Locale, slug: string): Promise<Result<Review>> {

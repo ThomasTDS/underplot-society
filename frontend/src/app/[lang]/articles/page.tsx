@@ -16,7 +16,7 @@ import { getMessages, type Messages } from "@/i18n/dictionaries";
 import { loadAreas, loadArticles, loadUpcoming } from "@/lib/content";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
-import { parseSearch, withParams } from "@/lib/search";
+import { FIRST_WITH_UPCOMING, parseSearch, withParams } from "@/lib/search";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/articles">): Promise<Metadata> {
   const { lang } = await params;
@@ -89,14 +89,13 @@ async function Articles({
   const area = areas.length > 0 ? [...areas].sort().join(",") : undefined;
   const page = pageParam ? Number(pageParam) : 1;
 
-  // The next scheduled articles open the whole list, never a filtered one or a later page.
-  const whole = area === undefined && q === undefined && page === 1;
-  const [articles, filter, upcoming] = await Promise.all([
-    loadArticles(lang, { area, q, page }),
-    loadAreas(lang),
-    whole ? loadUpcoming(lang) : null,
-  ]);
+  // The next scheduled articles open the whole list (no filter, no search) as its first
+  // card: the first page then holds one fewer, and each later page starts one sooner,
+  // so every page shows 12 cards.
+  const whole = area === undefined && q === undefined;
+  const [filter, upcoming] = await Promise.all([loadAreas(lang), whole ? loadUpcoming(lang) : null]);
   const soon = upcoming?.kind === "ok" ? upcoming.data : [];
+  const articles = await loadArticles(lang, { area, q, first: soon.length > 0 ? FIRST_WITH_UPCOMING : undefined, page });
   if (articles.kind === "not-found") notFound();
   if (articles.kind === "error") return <ArticlesUnavailable labels={labels} />;
   if (page > articles.data.lastPage && page > 1) notFound();
@@ -140,7 +139,7 @@ async function Articles({
           articles={articles.data.items}
           lang={lang}
           labels={labels}
-          upcoming={soon.length > 0 ? <ComingSoon items={soon} lang={lang} labels={getMessages(lang).upcoming} articleLabels={labels} /> : undefined}
+          upcoming={page === 1 && soon.length > 0 ? <ComingSoon items={soon} lang={lang} labels={getMessages(lang).upcoming} articleLabels={labels} /> : undefined}
         />
       )}
       <Pagination page={articles.data.page} lastPage={articles.data.lastPage} href={href} labels={labels} />

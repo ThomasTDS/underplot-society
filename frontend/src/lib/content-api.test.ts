@@ -34,6 +34,12 @@ const article = {
 const page = { data: [summary], meta: { current_page: 1, last_page: 2, per_page: 12, total: 13 } };
 
 describe("listArticles", () => {
+  it("asks for a shorter first page when told", async () => {
+    const fetchFn = respond(200, page);
+    await listArticles("en", { first: 11, page: 2 }, { baseUrl, fetchFn });
+    expect(String(fetchFn.mock.calls[0][0])).toBe("http://api.test/api/v1/en/articles?first=11&page=2");
+  });
+
   it("asks for the words searched for too", async () => {
     const fetchFn = respond(200, page);
     await listArticles("en", { area: "tech", q: "zelda mask", page: 2 }, { baseUrl, fetchFn });
