@@ -10,6 +10,7 @@ use App\Http\Resources\UpcomingWalkthroughResource;
 use App\Http\Resources\WalkthroughResource;
 use App\Http\Resources\WalkthroughSummaryResource;
 use App\Models\WalkthroughTranslation;
+use App\Support\TextSearch;
 // Documentation only (Scramble is a development dependency); PHP does not load
 // attribute classes unless something reads them.
 use Dedoc\Scramble\Attributes\Response as DocumentedResponse;
@@ -40,6 +41,7 @@ class WalkthroughController extends Controller
 
         $page = $this->visibleIn($locale)
             ->when($names !== [], fn (Builder $q) => $q->whereHas('walkthrough', fn (Builder $w) => $w->whereIn('platform', $names)))
+            ->when($request->search(), fn (Builder $query, string $term) => TextSearch::apply($query, $term, ['title', 'summary', 'body']))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate(perPage: $request->perPage(), page: $request->page());

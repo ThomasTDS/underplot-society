@@ -11,6 +11,7 @@ use App\Http\Resources\ReviewResource;
 use App\Http\Resources\ReviewSummaryResource;
 use App\Http\Resources\UpcomingReviewResource;
 use App\Models\ReviewTranslation;
+use App\Support\TextSearch;
 // Documentation only (Scramble is a development dependency); PHP does not load
 // attribute classes unless something reads them.
 use Dedoc\Scramble\Attributes\Response as DocumentedResponse;
@@ -31,6 +32,7 @@ class ReviewController extends Controller
 
         $page = $this->visibleIn($locale)
             ->when($categories !== [], fn (Builder $q) => $q->whereHas('review', fn (Builder $r) => $r->whereIn('category', $categories)))
+            ->when($request->search(), fn (Builder $query, string $term) => TextSearch::apply($query, $term, ['title', 'summary', 'verdict', 'body']))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate(perPage: $request->perPage(), page: $request->page());

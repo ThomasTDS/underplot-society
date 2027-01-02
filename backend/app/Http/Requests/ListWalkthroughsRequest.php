@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\HasSearchTerm;
 use App\Models\ArticleTranslation;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ListWalkthroughsRequest extends FormRequest
 {
+    use HasSearchTerm;
+
     public const DEFAULT_PER_PAGE = 12;
 
     public const MAX_PER_PAGE = 50;
@@ -17,6 +20,7 @@ class ListWalkthroughsRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...$this->searchRules(),
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
             // Only walkthroughs of these platforms ("super-nintendo", as the list's meta
