@@ -121,7 +121,7 @@ test.describe("coming soon", () => {
     try {
       const meta = (await (await request.get(`${API_URL}/api/v1/en/articles?per_page=1`)).json()).meta as { total: number };
       const list = site.articles("en");
-      const items = list.main.getByRole("list").first().getByRole("listitem");
+      const items = list.main.getByRole("listitem").filter({ has: list.page.getByRole("article") });
 
       await list.goto();
       await expect(list.main.locator("[data-upcoming]")).toHaveCount(1);
