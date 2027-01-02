@@ -24,3 +24,12 @@ export function withParams(href: string, params: Record<string, string | number 
   const qs = search.toString().replace(/%2C/gi, ",");
   return qs ? `${path}?${qs}` : path;
 }
+
+/** Cards on a page of a list: 12 fill two, three or four columns alike. */
+export const LIST_PAGE_SIZE = 12;
+
+/**
+ * How many items the first page of a list holds when the "coming soon" card opens it:
+ * one fewer, so the page still shows an even 12 cards.
+ */
+export const FIRST_WITH_UPCOMING = LIST_PAGE_SIZE - 1;

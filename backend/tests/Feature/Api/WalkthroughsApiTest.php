@@ -52,6 +52,11 @@ class WalkthroughsApiTest extends TestCase
             ->assertJsonPath('meta.last_page', 2)
             ->assertJsonCount(1, 'data');
         $this->getJson('/api/v1/en/walkthroughs?per_page=51')->assertUnprocessable();
+
+        // A shorter first page: 1, then 2.
+        $this->getJson('/api/v1/en/walkthroughs?first=1&per_page=2&page=2')
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('data.*.slug', ['guide-2', 'guide-3']);
     }
 
     public function test_the_list_can_be_filtered_by_platforms_which_add_up_and_are_counted(): void

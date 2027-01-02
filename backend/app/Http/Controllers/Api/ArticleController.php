@@ -10,6 +10,7 @@ use App\Http\Resources\ArticleResource;
 use App\Http\Resources\ArticleSummaryResource;
 use App\Http\Resources\UpcomingArticleResource;
 use App\Models\ArticleTranslation;
+use App\Support\ListPage;
 use App\Support\TextSearch;
 // Documentation only (Scramble is a development dependency); PHP does not load
 // attribute classes unless something reads them.
@@ -28,23 +29,23 @@ class ArticleController extends Controller
     #[DocumentedResponse(429, 'Too many requests from this visitor; retry after the number of seconds in Retry-After.', type: 'array{message: string}')]
     public function index(ListArticlesRequest $request, Locale $locale): JsonResponse
     {
-        $page = $this->visibleIn($locale)
+        $query = $this->visibleIn($locale)
             ->when($request->areas(), fn (Builder $query, array $areas) => $query->whereHas(
                 'article.area.translations',
                 fn (Builder $q) => $q->where('locale', $locale)->whereIn('slug', $areas),
             ))
             ->when($request->search(), fn (Builder $query, string $term) => TextSearch::apply($query, $term, ['title', 'summary', 'body']))
             ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->paginate(perPage: $request->perPage(), page: $request->page());
+            ->orderByDesc('id');
+        $page = ListPage::of($query, $request->page(), $request->perPage(), $request->first());
 
         return response()->json([
-            'data' => ArticleSummaryResource::collection($page->items()),
+            'data' => ArticleSummaryResource::collection($page->items),
             'meta' => [
-                'current_page' => $page->currentPage(),
-                'last_page' => $page->lastPage(),
-                'per_page' => $page->perPage(),
-                'total' => $page->total(),
+                'current_page' => $page->currentPage,
+                'last_page' => $page->lastPage,
+                'per_page' => $page->perPage,
+                'total' => $page->total,
             ],
         ]);
     }

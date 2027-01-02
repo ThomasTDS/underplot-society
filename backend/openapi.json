@@ -131,6 +131,15 @@
                         }
                     },
                     {
+                        "name": "first",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "schema": {
@@ -442,6 +451,15 @@
                             "type": "string",
                             "minLength": 2,
                             "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "first",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
                         }
                     },
                     {
@@ -795,6 +813,15 @@
                             "type": "string",
                             "minLength": 2,
                             "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "first",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
                         }
                     },
                     {

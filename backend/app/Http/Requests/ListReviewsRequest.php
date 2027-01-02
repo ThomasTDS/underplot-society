@@ -4,11 +4,13 @@ namespace App\Http\Requests;
 
 use App\Enums\ReviewCategory;
 use App\Http\Requests\Concerns\HasSearchTerm;
+use App\Http\Requests\Concerns\HasShortFirstPage;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ListReviewsRequest extends FormRequest
 {
     use HasSearchTerm;
+    use HasShortFirstPage;
 
     public const DEFAULT_PER_PAGE = 12;
 
@@ -21,6 +23,7 @@ class ListReviewsRequest extends FormRequest
     {
         return [
             ...$this->searchRules(),
+            ...$this->firstPageRules(),
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
             // Only reviews of these categories, separated by commas; all of them when absent.

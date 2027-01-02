@@ -7,7 +7,7 @@ import styles from "@/components/articles/articles.module.css";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
 import { ListSearch } from "@/components/search/ListSearch";
-import { parseSearch, withParams } from "@/lib/search";
+import { FIRST_WITH_UPCOMING, parseSearch, withParams } from "@/lib/search";
 import { loadReviews, loadUpcomingReview } from "@/lib/content";
 import type { ReviewCategory } from "@/lib/content-api";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
@@ -82,7 +82,13 @@ export async function ReviewsIndex({
   if (q === null || (pageParam !== undefined && !PAGE.test(pageParam))) notFound();
   const page = pageParam ? Number(pageParam) : 1;
 
-  const [result, upcoming] = await Promise.all([loadReviews(lang, { categories, q, page }), loadUpcomingReview(lang)]);
+  // The next scheduled review opens the whole list (no kind chosen, no search) as its
+  // first card: the first page then holds one fewer, and each later page starts one
+  // sooner, so every page shows 12 cards.
+  const whole = categories.length === 0 && q === undefined;
+  const upcoming = whole ? await loadUpcomingReview(lang) : null;
+  const next = upcoming?.kind === "ok" ? upcoming.data : null;
+  const result = await loadReviews(lang, { categories, q, first: next ? FIRST_WITH_UPCOMING : undefined, page });
   if (result.kind === "not-found") notFound();
   if (result.kind !== "error" && page > result.data.lastPage && page > 1) notFound();
 
@@ -119,7 +125,7 @@ export async function ReviewsIndex({
           ) : (
             <ReviewList
               reviews={result.data.items}
-              upcoming={page === 1 && categories.length === 0 && q === undefined && upcoming.kind === "ok" ? upcoming.data : null}
+              upcoming={page === 1 ? next : null}
               lang={lang}
               labels={labels}
               soon={messages.upcoming}

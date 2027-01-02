@@ -203,12 +203,13 @@ export type ContentOptions = { baseUrl?: string; fetchFn?: FetchFn; timeoutMs?: 
 
 export async function listArticles(
   locale: Locale,
-  query: { area?: string; q?: string; page?: number; perPage?: number } = {},
+  query: { area?: string; q?: string; first?: number; page?: number; perPage?: number } = {},
   options?: ContentOptions,
 ): Promise<Result<ArticlePage>> {
   const params = new URLSearchParams();
   if (query.area) params.set("area", query.area);
   if (query.q) params.set("q", query.q);
+  if (query.first) params.set("first", String(query.first));
   if (query.page && query.page > 1) params.set("page", String(query.page));
   if (query.perPage) params.set("per_page", String(query.perPage));
 
@@ -248,12 +249,13 @@ export async function listUpcoming(locale: Locale, options?: ContentOptions): Pr
 
 export async function listWalkthroughs(
   locale: Locale,
-  query: { platform?: string; q?: string; page?: number; perPage?: number } = {},
+  query: { platform?: string; q?: string; first?: number; page?: number; perPage?: number } = {},
   options?: ContentOptions,
 ): Promise<Result<WalkthroughPage>> {
   const params = new URLSearchParams();
   if (query.platform) params.set("platform", query.platform);
   if (query.q) params.set("q", query.q);
+  if (query.first) params.set("first", String(query.first));
   if (query.page && query.page > 1) params.set("page", String(query.page));
   if (query.perPage) params.set("per_page", String(query.perPage));
   return request(`/api/v1/${locale}/walkthroughs?${params}`, parseWalkthroughPage, options, [404, 422]);
@@ -268,12 +270,13 @@ export async function getWalkthrough(locale: Locale, slug: string, options?: Con
 
 export async function listReviews(
   locale: Locale,
-  query: { categories?: readonly ReviewCategory[]; q?: string; page?: number; perPage?: number } = {},
+  query: { categories?: readonly ReviewCategory[]; q?: string; first?: number; page?: number; perPage?: number } = {},
   options?: ContentOptions,
 ): Promise<Result<ReviewPage>> {
   const params = new URLSearchParams();
   if (query.categories?.length) params.set("category", sortCategories(query.categories).join(","));
   if (query.q) params.set("q", query.q);
+  if (query.first) params.set("first", String(query.first));
   if (query.page && query.page > 1) params.set("page", String(query.page));
   if (query.perPage) params.set("per_page", String(query.perPage));
   return request(`/api/v1/${locale}/reviews?${params}`, parseReviewPage, options, [404, 422]);
