@@ -121,6 +121,16 @@
                         }
                     },
                     {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Words to look for in the title, summary and text, in any case; every word must be found.",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 100
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "schema": {
@@ -422,6 +432,16 @@
                         "description": "The locale ID",
                         "schema": {
                             "$ref": "#/components/schemas/Locale"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Words to look for in the title, summary and text, in any case; every word must be found.",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 100
                         }
                     },
                     {
@@ -765,6 +785,16 @@
                         "description": "The locale ID",
                         "schema": {
                             "$ref": "#/components/schemas/Locale"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Words to look for in the title, summary and text, in any case; every word must be found.",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 100
                         }
                     },
                     {

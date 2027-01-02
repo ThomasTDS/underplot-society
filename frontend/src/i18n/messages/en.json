@@ -136,6 +136,13 @@
     "note": "The form opens on another site.",
     "close": "Close"
   },
+  "search": {
+    "label": "Search",
+    "placeholder": "Title or text",
+    "submit": "Search",
+    "clear": "Clear filters",
+    "noResults": "Nothing found for “{q}”."
+  },
   "upcoming": {
     "label": "Coming soon",
     "release": "Release",

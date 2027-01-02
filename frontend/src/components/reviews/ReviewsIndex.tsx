@@ -6,6 +6,8 @@ import { Typed } from "@/components/typed/Typed";
 import styles from "@/components/articles/articles.module.css";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/dictionaries";
+import { ListSearch } from "@/components/search/ListSearch";
+import { parseSearch, withParams } from "@/lib/search";
 import { loadReviews, loadUpcomingReview } from "@/lib/content";
 import type { ReviewCategory } from "@/lib/content-api";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
@@ -24,6 +26,7 @@ export async function reviewsMetadata(
   lang: Locale,
   categories: readonly ReviewCategory[],
   pageParam: string | string[] | undefined,
+  qParam?: string | string[],
 ): Promise<Metadata> {
   const site = await getSiteConfig();
   const labels = getMessages(lang).reviews;
@@ -38,7 +41,8 @@ export async function reviewsMetadata(
 
   // A kind with nothing out yet is an empty page: not one to find in a search.
   let robots: Metadata["robots"];
-  if (categories.length > 1) {
+  // A search is for the reader who made it, as is a choice of several kinds.
+  if (categories.length > 1 || (typeof qParam === "string" && parseSearch(qParam) !== undefined)) {
     robots = { index: false, follow: true };
   } else if (categories.length === 1) {
     const result = await loadReviews(lang, { categories, perPage: 1 });
@@ -74,15 +78,17 @@ export async function ReviewsIndex({
   const labels = reviewLabels(messages);
 
   const pageParam = typeof query.page === "string" ? query.page : undefined;
-  if (pageParam !== undefined && !PAGE.test(pageParam)) notFound();
+  const q = parseSearch(query.q);
+  if (q === null || (pageParam !== undefined && !PAGE.test(pageParam))) notFound();
   const page = pageParam ? Number(pageParam) : 1;
 
-  const [result, upcoming] = await Promise.all([loadReviews(lang, { categories, page }), loadUpcomingReview(lang)]);
+  const [result, upcoming] = await Promise.all([loadReviews(lang, { categories, q, page }), loadUpcomingReview(lang)]);
   if (result.kind === "not-found") notFound();
   if (result.kind !== "error" && page > result.data.lastPage && page > 1) notFound();
 
   const path = reviewsPath(lang, categories);
-  const href = (target: number) => `${path}${target > 1 ? `${path.includes("?") ? "&" : "?"}page=${target}` : ""}`;
+  // The search stays on as the kinds and the pages change.
+  const href = (target: number) => withParams(path, { q, page: target > 1 ? target : undefined });
 
   return (
     <div className={styles.page}>
@@ -99,14 +105,26 @@ export async function ReviewsIndex({
         <ReviewsUnavailable labels={labels} />
       ) : (
         <>
-          <ReviewFilters counts={result.data.categories} current={categories} lang={lang} labels={labels} />
-          <ReviewList
-            reviews={result.data.items}
-            upcoming={page === 1 && categories.length === 0 && upcoming.kind === "ok" ? upcoming.data : null}
-            lang={lang}
-            labels={labels}
-            soon={messages.upcoming}
+          <ListSearch
+            action={path}
+            q={q}
+            clearHref={q !== undefined || categories.length > 0 ? `/${lang}/reviews` : undefined}
+            labels={messages.search}
           />
+          <ReviewFilters counts={result.data.categories} current={categories} lang={lang} labels={labels} q={q} />
+          {q !== undefined && result.data.items.length === 0 ? (
+            <p className={styles.notice} role="status">
+              {messages.search.noResults.replace("{q}", q)}
+            </p>
+          ) : (
+            <ReviewList
+              reviews={result.data.items}
+              upcoming={page === 1 && categories.length === 0 && q === undefined && upcoming.kind === "ok" ? upcoming.data : null}
+              lang={lang}
+              labels={labels}
+              soon={messages.upcoming}
+            />
+          )}
           <Pagination page={result.data.page} lastPage={result.data.lastPage} href={href} labels={messages.articles} />
         </>
       )}

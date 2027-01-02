@@ -10,6 +10,7 @@ use App\Http\Resources\ArticleResource;
 use App\Http\Resources\ArticleSummaryResource;
 use App\Http\Resources\UpcomingArticleResource;
 use App\Models\ArticleTranslation;
+use App\Support\TextSearch;
 // Documentation only (Scramble is a development dependency); PHP does not load
 // attribute classes unless something reads them.
 use Dedoc\Scramble\Attributes\Response as DocumentedResponse;
@@ -32,6 +33,7 @@ class ArticleController extends Controller
                 'article.area.translations',
                 fn (Builder $q) => $q->where('locale', $locale)->whereIn('slug', $areas),
             ))
+            ->when($request->search(), fn (Builder $query, string $term) => TextSearch::apply($query, $term, ['title', 'summary', 'body']))
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate(perPage: $request->perPage(), page: $request->page());

@@ -8,7 +8,8 @@ import { reviewsEnabled } from "@/lib/features";
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/reviews/[category]">): Promise<Metadata> {
   const { lang, category } = await params;
   if (!isLocale(lang) || !isReviewCategory(category) || !(await reviewsEnabled())) return {};
-  return reviewsMetadata(lang, [category], (await searchParams).page);
+  const query = await searchParams;
+  return reviewsMetadata(lang, [category], query.page, query.q);
 }
 
 /** The reviews of one kind: the same page, filtered. */

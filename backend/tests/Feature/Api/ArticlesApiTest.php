@@ -203,6 +203,21 @@ class ArticlesApiTest extends TestCase
             ->assertJsonValidationErrors('area');
     }
 
+    public function test_the_list_can_be_searched_by_every_word_in_any_case(): void
+    {
+        $this->translation('majora', publishedAt: now()->subDays(2), attributes: ['title' => "The Legend of Zelda: Majora's Mask", 'summary' => 'Three days.', 'body' => 'A moon.']);
+        $this->translation('mask-body', publishedAt: now()->subDay(), attributes: ['title' => 'Masks', 'summary' => 'Faces.', 'body' => 'Zelda is not here, a mask is.']);
+        $this->translation('other', attributes: ['title' => 'Doom', 'summary' => 'Rays.', 'body' => 'Sectors.']);
+        $this->translation('percent', attributes: ['title' => 'Done 100% of it', 'summary' => 'All.', 'body' => 'Every room.']);
+
+        $this->getJson('/api/v1/en/articles?q=ZELDA')->assertOk()->assertJsonPath('data.*.slug', ['mask-body', 'majora']);
+        $this->getJson('/api/v1/en/articles?q=zelda+majora')->assertOk()->assertJsonPath('data.*.slug', ['majora'])->assertJsonPath('meta.total', 1);
+        $this->getJson('/api/v1/en/articles?q=faces')->assertOk()->assertJsonPath('data.*.slug', ['mask-body']);
+        // % is a letter to find, not a wildcard.
+        $this->getJson('/api/v1/en/articles?q=0%25')->assertOk()->assertJsonPath('data.*.slug', ['percent']);
+        $this->getJson('/api/v1/en/articles?q=nowhere')->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
     public function test_the_list_is_paginated_newest_first(): void
     {
         foreach (range(1, 5) as $day) {
@@ -294,6 +309,9 @@ class ArticlesApiTest extends TestCase
         yield 'empty area' => ['area=', 'area'];
         yield 'an unknown area beside a known one' => ['area=design,nope', 'area'];
         yield 'an empty area between commas' => ['area=design,,qa', 'area'];
+        yield 'a search of one letter' => ['q=a', 'q'];
+        yield 'a search too long' => ['q='.str_repeat('a', 101), 'q'];
+        yield 'a search as an array' => ['q[]=zelda', 'q'];
     }
 
     #[DataProvider('invalidQueries')]

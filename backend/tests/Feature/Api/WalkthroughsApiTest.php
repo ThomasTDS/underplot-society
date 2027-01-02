@@ -88,6 +88,19 @@ class WalkthroughsApiTest extends TestCase
         $this->getJson('/api/v1/en/walkthroughs?platform=game-boy')->assertUnprocessable();
     }
 
+    public function test_the_list_can_be_searched_with_a_platform(): void
+    {
+        $on = fn (string $slug, string $platform, string $title) => WalkthroughTranslation::factory()
+            ->for(Walkthrough::factory()->create(['platform' => $platform]))
+            ->create(['slug' => $slug, 'title' => $title, 'status' => PublicationStatus::Published, 'published_at' => now()->subDay()]);
+        $on('chrono-snes', 'Super Nintendo', 'Chrono Trigger');
+        $on('chrono-ds', 'Nintendo DS', 'Chrono Trigger DS');
+        $on('mana', 'Super Nintendo', 'Secret of Mana');
+
+        $this->getJson('/api/v1/en/walkthroughs?q=chrono')->assertOk()->assertJsonPath('meta.total', 2);
+        $this->getJson('/api/v1/en/walkthroughs?q=chrono&platform=super-nintendo')->assertOk()->assertJsonPath('data.*.slug', ['chrono-snes']);
+    }
+
     public function test_a_malformed_platform_is_a_422(): void
     {
         foreach (['platform=', 'platform=Super%20Nintendo', 'platform[]=snes', 'platform=snes,,ps2', 'platform='.str_repeat('a', 501)] as $query) {

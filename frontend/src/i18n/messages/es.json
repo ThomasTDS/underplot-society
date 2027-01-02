@@ -136,6 +136,13 @@
     "note": "El formulario se abre en otro sitio.",
     "close": "Cerrar"
   },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Título o texto",
+    "submit": "Buscar",
+    "clear": "Limpiar filtros",
+    "noResults": "No se encontró nada para «{q}»."
+  },
   "upcoming": {
     "label": "Próximamente",
     "release": "Lanzamiento",

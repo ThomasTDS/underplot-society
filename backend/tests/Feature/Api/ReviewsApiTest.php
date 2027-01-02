@@ -178,6 +178,16 @@ class ReviewsApiTest extends TestCase
         }
     }
 
+    public function test_the_list_can_be_searched_in_the_verdict_too_with_a_kind(): void
+    {
+        $this->published('fallout', now()->subDays(2))->update(['title' => 'Fallout 3', 'verdict' => 'The wasteland is the star.']);
+        $this->published('sorcery', now()->subDay(), ReviewCategory::CardGames)->update(['title' => 'Sorcery', 'verdict' => 'A wasteland of cards.']);
+
+        $this->getJson('/api/v1/en/reviews?q=wasteland')->assertOk()->assertJsonPath('data.*.slug', ['sorcery', 'fallout']);
+        $this->getJson('/api/v1/en/reviews?q=wasteland&category=videogames')->assertOk()->assertJsonPath('data.*.slug', ['fallout']);
+        $this->getJson('/api/v1/en/reviews?q=x')->assertUnprocessable()->assertJsonValidationErrors('q');
+    }
+
     /**
      * @param  array<string, mixed>  $facts
      */

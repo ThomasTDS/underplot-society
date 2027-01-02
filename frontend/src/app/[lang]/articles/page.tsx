@@ -6,6 +6,7 @@ import { AreaIcon } from "@/components/articles/FilterIcon";
 import { ComingSoon } from "@/components/articles/ComingSoon";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { Pagination } from "@/components/articles/Pagination";
+import { ListSearch } from "@/components/search/ListSearch";
 import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
 import { PageViewCounter } from "@/components/PageViewCounter";
@@ -15,6 +16,7 @@ import { getMessages, type Messages } from "@/i18n/dictionaries";
 import { loadAreas, loadArticles, loadUpcoming } from "@/lib/content";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
+import { parseSearch, withParams } from "@/lib/search";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/articles">): Promise<Metadata> {
   const { lang } = await params;
@@ -35,8 +37,12 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const qs = canonicalQuery.toString();
   const canonical = `/${lang}/articles${qs ? `?${qs}` : ""}`;
 
+  // A search is for the reader who made it, not for the search engines.
+  const searching = typeof query.q === "string" && parseSearch(query.q) !== undefined;
+
   return {
     ...base,
+    ...(searching ? { robots: { index: false, follow: true } } : {}),
     title: labels.heading,
     // Area slugs differ per language, so only the unfiltered list has translations.
     alternates: qs
@@ -74,7 +80,9 @@ async function Articles({
 }) {
   const query = await searchParams;
   const areas = parseSlugs(query.area);
+  const q = parseSearch(query.q);
   const pageParam = typeof query.page === "string" ? query.page : undefined;
+  if (q === null) notFound();
   if (areas === null || (pageParam !== undefined && !/^[1-9]\d{0,3}$/.test(pageParam))) {
     notFound();
   }
@@ -82,9 +90,9 @@ async function Articles({
   const page = pageParam ? Number(pageParam) : 1;
 
   // The next scheduled articles open the whole list, never a filtered one or a later page.
-  const whole = area === undefined && page === 1;
+  const whole = area === undefined && q === undefined && page === 1;
   const [articles, filter, upcoming] = await Promise.all([
-    loadArticles(lang, { area, page }),
+    loadArticles(lang, { area, q, page }),
     loadAreas(lang),
     whole ? loadUpcoming(lang) : null,
   ]);
@@ -93,11 +101,11 @@ async function Articles({
   if (articles.kind === "error") return <ArticlesUnavailable labels={labels} />;
   if (page > articles.data.lastPage && page > 1) notFound();
 
-  const path = (slugs: readonly string[]) => choicePath(`/${lang}/articles`, "area", slugs);
-  const href = (target: number) => {
-    const list = path(areas);
-    return target === 1 ? list : `${list}${list.includes("?") ? "&" : "?"}page=${target}`;
-  };
+  // The search stays on as the filter and the pages change.
+  const path = (slugs: readonly string[]) => withParams(choicePath(`/${lang}/articles`, "area", slugs), { q });
+  const href = (target: number) => withParams(path(areas), { page: target > 1 ? target : undefined });
+  const search = getMessages(lang).search;
+  const found = articles.data;
 
   return (
     <>
@@ -106,6 +114,12 @@ async function Articles({
           {labels.notInLanguage}
         </p>
       )}
+      <ListSearch
+        action={path(areas)}
+        q={q}
+        clearHref={q !== undefined || areas.length > 0 ? `/${lang}/articles` : undefined}
+        labels={search}
+      />
       {/* One area alone filters nothing. */}
       {filter.kind === "ok" && filter.data.areas.length > 1 && (
         <CountedFilter
@@ -117,12 +131,18 @@ async function Articles({
           icon={(slug) => <AreaIcon slug={slug} />}
         />
       )}
-      <ArticleList
-        articles={articles.data.items}
-        lang={lang}
-        labels={labels}
-        upcoming={soon.length > 0 ? <ComingSoon items={soon} lang={lang} labels={getMessages(lang).upcoming} articleLabels={labels} /> : undefined}
-      />
+      {q !== undefined && found.items.length === 0 ? (
+        <p className={styles.notice} role="status">
+          {search.noResults.replace("{q}", q)}
+        </p>
+      ) : (
+        <ArticleList
+          articles={articles.data.items}
+          lang={lang}
+          labels={labels}
+          upcoming={soon.length > 0 ? <ComingSoon items={soon} lang={lang} labels={getMessages(lang).upcoming} articleLabels={labels} /> : undefined}
+        />
+      )}
       <Pagination page={articles.data.page} lastPage={articles.data.lastPage} href={href} labels={labels} />
     </>
   );

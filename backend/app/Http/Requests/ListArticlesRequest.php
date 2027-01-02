@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\HasSearchTerm;
 use App\Models\AreaTranslation;
 use App\Models\ArticleTranslation;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ListArticlesRequest extends FormRequest
 {
+    use HasSearchTerm;
+
     public const DEFAULT_PER_PAGE = 12;
 
     public const MAX_PER_PAGE = 50;
@@ -18,6 +21,7 @@ class ListArticlesRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...$this->searchRules(),
             'page' => ['sometimes', 'integer', 'min:1', 'max:10000'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
             // Only articles of these areas (their slugs in this language), separated by

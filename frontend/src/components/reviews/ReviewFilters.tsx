@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
+import { withParams } from "@/lib/search";
 import { sortCategories, type ReviewCategory, type ReviewCategoryCount } from "@/lib/content-api";
 import articleStyles from "@/components/articles/articles.module.css";
 import type { ReviewLabels } from "./ReviewCard";
@@ -31,12 +32,15 @@ export function ReviewFilters({
   current,
   lang,
   labels,
+  q,
 }: {
   counts: ReviewCategoryCount[];
   /** The kinds on; empty for all of them. */
   current: readonly ReviewCategory[];
   lang: Locale;
   labels: ReviewLabels;
+  /** The words searched for, kept as the kinds change. */
+  q?: string;
 }) {
   const listed = listedCategories(counts);
   const total = counts.reduce((sum, c) => sum + c.published, 0);
@@ -47,11 +51,11 @@ export function ReviewFilters({
   // One kind on is that kind's page; several on, each is the current item of the choice.
   const currentAttr: "page" | "true" = current.length === 1 ? "page" : "true";
   const options = [
-    { key: "all", category: undefined, href: `/${lang}/reviews`, name: labels.all, count: total, active: current.length === 0, attr: "page" as const },
+    { key: "all", category: undefined, href: withParams(`/${lang}/reviews`, { q }), name: labels.all, count: total, active: current.length === 0, attr: "page" as const },
     ...listed.map((c) => ({
       key: c.category,
       category: c.category,
-      href: reviewsPath(lang, toggled(c.category)),
+      href: withParams(reviewsPath(lang, toggled(c.category)), { q }),
       name: labels.categories[c.category],
       count: c.published,
       active: current.includes(c.category),

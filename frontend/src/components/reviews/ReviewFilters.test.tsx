@@ -23,6 +23,17 @@ function links(current: ReviewCategory[], given = counts) {
 }
 
 describe("review filters", () => {
+  it("keeps the words searched for on every link", () => {
+    render(<ReviewFilters counts={counts} current={["card-games"]} lang="en" labels={labels} q="deck builder" />);
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([
+      "/en/reviews?q=deck+builder",
+      "/en/reviews?category=videogames,card-games&q=deck+builder",
+      "/en/reviews?q=deck+builder",
+      "/en/reviews?category=card-games,tabletop-rpg&q=deck+builder",
+    ]);
+  });
+
   it("turns a kind on from every review", () => {
     expect(links([])).toEqual({
       all: { href: "/en/reviews", current: "page" },
