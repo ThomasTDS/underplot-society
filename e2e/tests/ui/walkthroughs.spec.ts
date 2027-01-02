@@ -345,4 +345,45 @@ test.describe("walkthroughs a test creates", () => {
       });
     }
   });
+
+  test.describe("a walkthrough on another platform", () => {
+    const slug = testSlug("platform-guide");
+    const title = `Platform guide ${slug}`;
+    const platform = `Console ${slug}`;
+    let id = "";
+
+    test.beforeAll(() => {
+      id = tinker(
+        [
+          `$w = App\\Models\\Walkthrough::create(['platform' => '${platform}']);`,
+          `foreach (['en','pt-br','es'] as $l) { $w->translations()->create(['locale' => $l, 'slug' => '${slug}-' . $l, 'title' => '${title}', 'summary' => 'Synopsis.', 'genres' => ['RPG'], 'body' => 'Text.']); }`,
+          "$w->publish(now()->subDays(40));",
+          "echo $w->id;",
+        ].join(" "),
+      );
+    });
+
+    test.afterAll(() => {
+      tinker(`App\\Models\\Walkthrough::find(${id})?->delete();`);
+    });
+
+    test("the list filters by platform: each with its count, and they add up", async ({ site }) => {
+      const list = site.walkthroughs("en");
+      const filter = list.page.getByRole("navigation", { name: en.walkthroughs.filterLabel });
+      const own = filter.getByRole("link", { name: new RegExp(`^${platform} 1$`) });
+      await expect(async () => {
+        await list.goto();
+        await expect(own).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+      await expect(filter.getByRole("link", { name: en.walkthroughs.allPlatforms })).toHaveAttribute("aria-current", "page");
+
+      await own.click();
+      const ownSlug = platform.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      await expect(list.page).toHaveURL(`/en/walkthroughs?platform=${ownSlug}`);
+      await expect(own).toHaveAttribute("aria-current", "page");
+      await expect(list.main.getByRole("article").getByRole("heading")).toHaveText([title]);
+      // Clicked again, it turns off.
+      await expect(own).toHaveAttribute("href", "/en/walkthroughs");
+    });
+  });
 });

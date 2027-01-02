@@ -79,11 +79,11 @@ async function cachedUpcoming(locale: Locale) {
   return cachedOrThrow(await listUpcoming(locale));
 }
 
-async function cachedWalkthroughs(locale: Locale, page: number, perPage: number | undefined) {
+async function cachedWalkthroughs(locale: Locale, platform: string | undefined, page: number, perPage: number | undefined) {
   "use cache";
   cacheLife(CONTENT_LIFE);
   cacheTag(...contentTags.walkthroughs(locale));
-  return cachedOrThrow(await listWalkthroughs(locale, { page, perPage }));
+  return cachedOrThrow(await listWalkthroughs(locale, { platform, page, perPage }));
 }
 
 async function cachedWalkthrough(locale: Locale, slug: string) {
@@ -168,8 +168,11 @@ export async function loadUpcoming(locale: Locale, now = Date.now()): Promise<Re
   return { kind: "ok", data: result.data.filter((item) => Date.parse(item.publishedAt) > now) };
 }
 
-export function loadWalkthroughs(locale: Locale, query: { page?: number; perPage?: number } = {}): Promise<Result<WalkthroughPage>> {
-  return orError(() => cachedWalkthroughs(locale, query.page ?? 1, query.perPage));
+export function loadWalkthroughs(
+  locale: Locale,
+  query: { platform?: string; page?: number; perPage?: number } = {},
+): Promise<Result<WalkthroughPage>> {
+  return orError(() => cachedWalkthroughs(locale, query.platform, query.page ?? 1, query.perPage));
 }
 
 export function loadWalkthrough(locale: Locale, slug: string): Promise<Result<Walkthrough>> {

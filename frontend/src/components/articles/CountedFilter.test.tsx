@@ -1,21 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { getMessages } from "@/i18n/dictionaries";
-import type { AreaFilterData } from "@/lib/content-api";
-import { AreaFilter, articlesPath, parseAreas } from "./AreaFilter";
+import type { FilterCount } from "@/lib/content-api";
+import { choicePath, CountedFilter, parseSlugs } from "./CountedFilter";
 
-const labels = getMessages("en").articles;
-const filter: AreaFilterData = {
-  areas: [
-    { slug: "videogames", name: "Videogames", published: 5 },
-    { slug: "technology", name: "Technology", published: 3 },
-    { slug: "culture", name: "Culture", published: 1 },
-  ],
-  published: 10,
-};
+const text = getMessages("en").articles;
+const labels = { filter: text.filterLabel, all: text.allAreas };
+const choices: FilterCount[] = [
+  { slug: "videogames", name: "Videogames", published: 5 },
+  { slug: "technology", name: "Technology", published: 3 },
+  { slug: "culture", name: "Culture", published: 1 },
+];
+const path = (slugs: readonly string[]) => choicePath("/en/articles", "area", slugs);
 
 function links(current: string[]) {
-  const { unmount } = render(<AreaFilter filter={filter} current={current} lang="en" labels={labels} />);
+  const { unmount } = render(<CountedFilter choices={choices} total={10} current={current} path={path} labels={labels} />);
   const found = Object.fromEntries(
     screen.getAllByRole("link").map((a) => [a.textContent, { href: a.getAttribute("href"), current: a.getAttribute("aria-current") }]),
   );
@@ -23,7 +22,7 @@ function links(current: string[]) {
   return found;
 }
 
-describe("area filter", () => {
+describe("counted filter", () => {
   it("shows every article's count on All, and each area's on its link", () => {
     expect(Object.keys(links([]))).toEqual(["All areas 10", "Videogames 5", "Technology 3", "Culture 1"]);
   });
@@ -56,18 +55,19 @@ describe("area filter", () => {
   });
 });
 
-describe("area choice addresses", () => {
-  it("reads a choice of areas, each once", () => {
-    expect(parseAreas(undefined)).toEqual([]);
-    expect(parseAreas("culture,technology,culture")).toEqual(["culture", "technology"]);
-    expect(parseAreas("")).toBeNull();
-    expect(parseAreas("culture,,technology")).toBeNull();
-    expect(parseAreas("Culture")).toBeNull();
-    expect(parseAreas(["culture", "technology"])).toBeNull();
+describe("choice addresses", () => {
+  it("reads a choice, each slug once", () => {
+    expect(parseSlugs(undefined)).toEqual([]);
+    expect(parseSlugs("culture,technology,culture")).toEqual(["culture", "technology"]);
+    expect(parseSlugs("")).toBeNull();
+    expect(parseSlugs("culture,,technology")).toBeNull();
+    expect(parseSlugs("Culture")).toBeNull();
+    expect(parseSlugs(["culture", "technology"])).toBeNull();
   });
 
   it("gives each choice one address", () => {
-    expect(articlesPath("es", [])).toBe("/es/articles");
-    expect(articlesPath("es", ["tecnologia", "cultura"])).toBe("/es/articles?area=cultura,tecnologia");
+    expect(choicePath("/es/articles", "area", [])).toBe("/es/articles");
+    expect(choicePath("/es/articles", "area", ["tecnologia", "cultura"])).toBe("/es/articles?area=cultura,tecnologia");
+    expect(choicePath("/es/walkthroughs", "platform", ["super-nintendo"])).toBe("/es/walkthroughs?platform=super-nintendo");
   });
 });

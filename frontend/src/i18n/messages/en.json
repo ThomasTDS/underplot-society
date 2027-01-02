@@ -61,6 +61,8 @@
     "carouselNext": "Next articles"
   },
   "walkthroughs": {
+    "filterLabel": "Filter by platform",
+    "allPlatforms": "All platforms",
     "heading": "Walkthroughs",
     "intro": "The treasure map to classic games: complete, easy-to-navigate guides for a smooth, rewarding playthrough.",
     "latest": "Latest walkthroughs",
