@@ -5,6 +5,7 @@ import { choicePath, CountedFilter, parseSlugs } from "@/components/articles/Cou
 import { PlatformIcon } from "@/components/articles/FilterIcon";
 import { shortPlatform } from "@/lib/platforms";
 import { Pagination } from "@/components/articles/Pagination";
+import { ListSearch } from "@/components/search/ListSearch";
 import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
 import { PageViewCounter } from "@/components/PageViewCounter";
@@ -17,6 +18,7 @@ import { getMessages, type Messages } from "@/i18n/dictionaries";
 import { loadUpcomingWalkthroughs, loadWalkthroughs } from "@/lib/content";
 import { baseMetadata, pageAlternates, samePathInEveryLanguage } from "@/seo/metadata";
 import { getSiteConfig } from "@/seo/site";
+import { parseSearch, withParams } from "@/lib/search";
 
 const PAGE = /^[1-9]\d{0,3}$/;
 
@@ -37,8 +39,12 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const qs = canonicalQuery.toString();
   const canonical = `/${lang}/walkthroughs${qs ? `?${qs}` : ""}`;
 
+  // A search is for the reader who made it, not for the search engines.
+  const searching = typeof query.q === "string" && parseSearch(query.q) !== undefined;
+
   return {
     ...base,
+    ...(searching ? { robots: { index: false, follow: true } } : {}),
     title: heading,
     alternates: qs
       ? pageAlternates(site, canonical, {}, undefined)
@@ -75,25 +81,27 @@ async function Walkthroughs({
 }) {
   const query = await searchParams;
   const platforms = parseSlugs(query.platform);
+  const q = parseSearch(query.q);
   const pageParam = typeof query.page === "string" ? query.page : undefined;
+  if (q === null) notFound();
   if (platforms === null || (pageParam !== undefined && !PAGE.test(pageParam))) notFound();
   const platform = platforms.length > 0 ? [...platforms].sort().join(",") : undefined;
   const page = pageParam ? Number(pageParam) : 1;
   const labels = walkthroughLabels(messages);
 
   // The next scheduled walkthroughs open the whole list, never a filtered one or a later page.
-  const whole = platform === undefined && page === 1;
-  const [result, upcoming] = await Promise.all([loadWalkthroughs(lang, { platform, page }), whole ? loadUpcomingWalkthroughs(lang) : null]);
+  const whole = platform === undefined && q === undefined && page === 1;
+  const [result, upcoming] = await Promise.all([loadWalkthroughs(lang, { platform, q, page }), whole ? loadUpcomingWalkthroughs(lang) : null]);
   const soon = upcoming?.kind === "ok" ? upcoming.data : [];
   if (result.kind === "not-found") notFound();
   if (result.kind === "error") return <WalkthroughsUnavailable labels={labels} />;
   if (page > result.data.lastPage && page > 1) notFound();
 
-  const path = (slugs: readonly string[]) => choicePath(`/${lang}/walkthroughs`, "platform", slugs);
-  const href = (target: number) => {
-    const list = path(platforms);
-    return target === 1 ? list : `${list}${list.includes("?") ? "&" : "?"}page=${target}`;
-  };
+  // The search stays on as the filter and the pages change.
+  const path = (slugs: readonly string[]) => withParams(choicePath(`/${lang}/walkthroughs`, "platform", slugs), { q });
+  const href = (target: number) => withParams(path(platforms), { page: target > 1 ? target : undefined });
+  const search = messages.search;
+  const found = result.data;
 
   return (
     <>
@@ -102,6 +110,12 @@ async function Walkthroughs({
           {labels.notInLanguage}
         </p>
       )}
+      <ListSearch
+        action={path(platforms)}
+        q={q}
+        clearHref={q !== undefined || platforms.length > 0 ? `/${lang}/walkthroughs` : undefined}
+        labels={search}
+      />
       {/* One platform alone filters nothing. */}
       {result.data.platforms.length > 1 && (
         <CountedFilter
@@ -118,16 +132,22 @@ async function Walkthroughs({
           }}
         />
       )}
-      <WalkthroughList
-        walkthroughs={result.data.items}
-        lang={lang}
-        labels={labels}
-        upcoming={
-          soon.length > 0 ? (
-            <WalkthroughComingSoon items={soon} lang={lang} labels={labels} upcomingLabels={messages.upcoming} headingLevel={2} />
-          ) : undefined
-        }
-      />
+      {q !== undefined && found.items.length === 0 ? (
+        <p className={styles.notice} role="status">
+          {search.noResults.replace("{q}", q)}
+        </p>
+      ) : (
+        <WalkthroughList
+          walkthroughs={result.data.items}
+          lang={lang}
+          labels={labels}
+          upcoming={
+            soon.length > 0 ? (
+              <WalkthroughComingSoon items={soon} lang={lang} labels={labels} upcomingLabels={messages.upcoming} headingLevel={2} />
+            ) : undefined
+          }
+        />
+      )}
       <Pagination page={result.data.page} lastPage={result.data.lastPage} href={href} labels={messages.articles} />
     </>
   );

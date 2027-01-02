@@ -49,6 +49,12 @@ const categories = [
 ];
 
 describe("reviews", () => {
+  it("asks for the words searched for too", async () => {
+    const fetchFn = respond(200, { data: [summary], meta: { current_page: 1, last_page: 1, per_page: 12, total: 1, categories } });
+    await listReviews("en", { categories: ["card-games"], q: "sorcery" }, { baseUrl, fetchFn });
+    expect(String(fetchFn.mock.calls[0]?.[0])).toBe("http://api.test/api/v1/en/reviews?category=card-games&q=sorcery");
+  });
+
   it("lists one kind's reviews with every kind's counts", async () => {
     const fetchFn = respond(200, { data: [summary], meta: { current_page: 1, last_page: 1, per_page: 12, total: 1, categories } });
 

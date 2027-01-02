@@ -1,0 +1,64 @@
+/* The search above a list: the field and its button in one bordered row, and the link
+   that clears everything beside it, in the filters' square, two-pixel look. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1rem;
+}
+
+.form {
+  display: flex;
+  flex: 1 1 18rem;
+  min-width: 0;
+  max-width: 34rem;
+  border: 2px solid var(--color-text);
+}
+
+.input {
+  /* No width of its own: at 320 px the field shrinks instead of pushing sideways. */
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  padding: 0.5625rem 0.875rem 0.625rem;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1.3;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.submit,
+.clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.submit {
+  padding: 0.5625rem 1.125rem 0.625rem;
+  border: 0;
+  background: var(--color-text);
+  color: var(--color-bg);
+  cursor: pointer;
+}
+
+.clear {
+  padding: 0.5625rem 0.25rem 0.625rem;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-stamp);
+  text-underline-offset: 0.2em;
+}
+
+.clear:hover {
+  text-decoration-thickness: 2px;
+}

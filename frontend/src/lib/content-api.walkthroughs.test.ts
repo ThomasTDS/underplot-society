@@ -72,6 +72,12 @@ describe("listWalkthroughs", () => {
     });
   });
 
+  it("asks for the words searched for too", async () => {
+    const fetchFn = respond(200, { data: [summary], meta: { current_page: 1, last_page: 1, per_page: 12, total: 1, platforms: [], published: 0 } });
+    await listWalkthroughs("en", { platform: "snes", q: "chrono" }, { baseUrl, fetchFn });
+    expect(String(fetchFn.mock.calls[0][0])).toBe("http://api.test/api/v1/en/walkthroughs?platform=snes&q=chrono");
+  });
+
   it("asks for the platforms chosen, and reads every platform with its count", async () => {
     const platforms = [{ slug: "super-nintendo", name: "Super Nintendo", published: 2 }];
     const fetchFn = respond(200, { data: [summary], meta: { current_page: 1, last_page: 1, per_page: 12, total: 1, platforms, published: 5 } });

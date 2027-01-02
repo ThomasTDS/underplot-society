@@ -135,6 +135,10 @@ async function cachedAreas(locale: Locale) {
   return cachedOrThrow(await listAreas(locale));
 }
 
+/**
+ * A search is read straight from the API, never cached: any words may come, and each
+ * would be an entry of its own.
+ */
 async function orError<T>(load: () => Promise<Result<T>>): Promise<Result<T>> {
   try {
     return await load();
@@ -145,8 +149,9 @@ async function orError<T>(load: () => Promise<Result<T>>): Promise<Result<T>> {
 
 export function loadArticles(
   locale: Locale,
-  query: { area?: string; page?: number; perPage?: number } = {},
+  query: { area?: string; q?: string; page?: number; perPage?: number } = {},
 ): Promise<Result<ArticlePage>> {
+  if (query.q) return orError(() => listArticles(locale, query));
   return orError(() => cachedArticles(locale, query.area, query.page ?? 1, query.perPage));
 }
 
@@ -170,8 +175,9 @@ export async function loadUpcoming(locale: Locale, now = Date.now()): Promise<Re
 
 export function loadWalkthroughs(
   locale: Locale,
-  query: { platform?: string; page?: number; perPage?: number } = {},
+  query: { platform?: string; q?: string; page?: number; perPage?: number } = {},
 ): Promise<Result<WalkthroughPage>> {
+  if (query.q) return orError(() => listWalkthroughs(locale, query));
   return orError(() => cachedWalkthroughs(locale, query.platform, query.page ?? 1, query.perPage));
 }
 
@@ -181,8 +187,9 @@ export function loadWalkthrough(locale: Locale, slug: string): Promise<Result<Wa
 
 export function loadReviews(
   locale: Locale,
-  query: { categories?: readonly ReviewCategory[]; page?: number; perPage?: number } = {},
+  query: { categories?: readonly ReviewCategory[]; q?: string; page?: number; perPage?: number } = {},
 ): Promise<Result<ReviewPage>> {
+  if (query.q) return orError(() => listReviews(locale, query));
   // Sorted, so one choice of kinds is one cache entry.
   return orError(() => cachedReviews(locale, sortCategories(query.categories ?? []), query.page ?? 1, query.perPage));
 }
