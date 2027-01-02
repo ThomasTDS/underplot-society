@@ -10,6 +10,7 @@
     "test:regression": "node scripts/run-suite.mjs regression",
     "test:quarantine": "node scripts/run-suite.mjs quarantine --pass-with-no-tests",
     "test:visual": "node scripts/run-suite.mjs visual",
+    "test:visual:docker": "node scripts/visual-docker.mjs",
     "flaky-report": "node scripts/flaky-report.mjs",
     "zap": "node scripts/zap.mjs",
     "trivy": "node scripts/trivy.mjs",

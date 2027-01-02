@@ -188,9 +188,11 @@ jobs:
         working-directory: e2e
         run: node ../.github/scripts/npm-audit.mjs
 
+  # The browser tests, and the security scans in the next job, each on a stack of their
+  # own, beside the Backend and Frontend jobs rather than after them: the slowest jobs
+  # start at once, and the run takes about as long as the longest one.
   e2e:
     name: End-to-end
-    needs: [backend, frontend]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -276,34 +278,6 @@ jobs:
         working-directory: e2e
         run: npm run test:regression
 
-      # OWASP ZAP against the local stack: the site and the admin sign-in (passive)
-      # and every API operation in openapi.json (active). Fails on any alert of medium
-      # or high risk not accepted, with its reason, in e2e/zap/accepted.json.
-      - name: Security scan (ZAP)
-        working-directory: e2e
-        run: npm run zap
-
-      # Trivy on every image the stack runs (vulnerabilities and secrets) and on the
-      # Dockerfiles (misconfigurations), high and critical only. Fails on a fixable
-      # one not accepted, with its reason, in e2e/trivy/accepted.json. Nightly too,
-      # with the schedule above: new vulnerabilities show up without a code change.
-      - name: Image scan (Trivy)
-        if: ${{ !cancelled() }}
-        working-directory: e2e
-        run: npm run trivy
-
-      # Attack simulation against the local stack (security/bas): injection, internal
-      # endpoints from the internet, brute force on the admin sign-in, rate abuse.
-      # Fails when a defence does not react.
-      - name: Attack simulation (BAS)
-        if: ${{ !cancelled() }}
-        run: |
-          python3 -m unittest discover -s security/bas
-          python3 -m unittest discover -s deploy/monitoring
-          python3 -m unittest discover -s deploy/indexnow
-          node --test deploy/alerts/
-          python3 security/bas/bas.py --target local
-
       # Flaky tests set aside while they are fixed (see e2e/README.md): they run, and
       # their outcome goes to the report below, but they do not block.
       - name: Quarantined tests
@@ -343,4 +317,75 @@ jobs:
             e2e/playwright-report-db-down/
             e2e/reports/
             e2e/test-results/
+          retention-days: 14
+
+  # The security scans against a running stack: ZAP, Trivy and the attack simulation.
+  security:
+    name: Security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create secrets for this run only
+        run: |
+          {
+            echo "APP_KEY=base64:$(openssl rand -base64 32)"
+            echo "DB_PASSWORD=$(openssl rand -hex 24)"
+          } > .env
+
+      - name: Start the stack
+        run: docker compose up --build --detach --wait
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      # The scripts only: no browser.
+      - name: Install test dependencies
+        working-directory: e2e
+        run: npm ci --no-audit --no-fund
+
+      # OWASP ZAP against the local stack: the site and the admin sign-in (passive)
+      # and every API operation in openapi.json (active). Fails on any alert of medium
+      # or high risk not accepted, with its reason, in e2e/zap/accepted.json.
+      - name: Security scan (ZAP)
+        working-directory: e2e
+        run: npm run zap
+
+      # Trivy on every image the stack runs (vulnerabilities and secrets) and on the
+      # Dockerfiles (misconfigurations), high and critical only. Fails on a fixable
+      # one not accepted, with its reason, in e2e/trivy/accepted.json. Nightly too,
+      # with the schedule above: new vulnerabilities show up without a code change.
+      - name: Image scan (Trivy)
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        run: npm run trivy
+
+      # Attack simulation against the local stack (security/bas): injection, internal
+      # endpoints from the internet, brute force on the admin sign-in, rate abuse.
+      # Fails when a defence does not react.
+      - name: Attack simulation (BAS)
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m unittest discover -s security/bas
+          python3 -m unittest discover -s deploy/monitoring
+          python3 -m unittest discover -s deploy/indexnow
+          node --test deploy/alerts/
+          python3 security/bas/bas.py --target local
+
+      - name: Stack logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Upload scan reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-reports
+          path: e2e/reports/
           retention-days: 14
