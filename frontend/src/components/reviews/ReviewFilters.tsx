@@ -4,7 +4,6 @@ import { sortCategories, type ReviewCategory, type ReviewCategoryCount } from "@
 import articleStyles from "@/components/articles/articles.module.css";
 import type { ReviewLabels } from "./ReviewCard";
 import { ReviewIcon } from "./ReviewIcon";
-import styles from "./reviews.module.css";
 
 /** A kind has a filter once a review of it is out or scheduled. */
 export function listedCategories(counts: ReviewCategoryCount[]): ReviewCategoryCount[] {
@@ -68,7 +67,7 @@ export function ReviewFilters({
             <Link
               href={option.href}
               aria-current={option.active ? option.attr : undefined}
-              className={`${articleStyles.filterLink} ${styles.filterLink}`}
+              className={articleStyles.filterLink}
               data-category={option.key}
             >
               {option.category && <ReviewIcon category={option.category} />}

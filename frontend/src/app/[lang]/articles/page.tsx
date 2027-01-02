@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { choicePath, CountedFilter, parseSlugs } from "@/components/articles/CountedFilter";
+import { AreaIcon } from "@/components/articles/FilterIcon";
 import { ComingSoon } from "@/components/articles/ComingSoon";
 import { ArticleList, ArticlesUnavailable } from "@/components/articles/ArticleList";
 import { Pagination } from "@/components/articles/Pagination";
@@ -113,6 +114,7 @@ async function Articles({
           current={areas}
           path={path}
           labels={{ filter: labels.filterLabel, all: labels.allAreas }}
+          icon={(slug) => <AreaIcon slug={slug} />}
         />
       )}
       <ArticleList

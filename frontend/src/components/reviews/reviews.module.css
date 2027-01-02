@@ -6,12 +6,6 @@
   margin-bottom: 2.5rem;
 }
 
-.filterLink.filterLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
 /* The card's middle: three lines of the fact sheet, then the verdict. */
 .cardBody {
   display: grid;
