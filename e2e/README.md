@@ -40,7 +40,8 @@ CI runs the smoke tests first and the regression only if they pass, so a broken 
 
 - **It runs alone**, in its own CI step after the smoke tests: the pages must hold only the seeded content, before the regression adds its own. No other suite runs it.
 - **Reference images are made on CI's Linux.** Fonts render slightly differently on another system, so the spec skips itself elsewhere.
-- **When the look changes on purpose** (or a new page has no reference yet), the step fails. CI then shoots every page again and uploads the whole set as the `visual-references` artifact. Check the differences in `playwright-report-visual` (in the `playwright-report` artifact), then replace the folder with the artifact's images and commit them with the change:
+- **Locally, in the same browser:** `npm run test:visual:docker` runs it in the official Playwright image (Ubuntu 24.04, as CI), against a fresh stack of its own (`underplot-visual`) with only the seeded content, in about a minute. Its screenshots match CI's. Add `-- --update` to write new reference images before pushing a change to the look, and `--keep` to leave that stack running for the next run. It uses the usual ports: stop the usual stack first (`docker compose stop`).
+- **When the look changes on purpose** (or a new page has no reference yet) and the images were not made locally, the step fails. CI then shoots every page again and uploads the whole set as the `visual-references` artifact. Check the differences in `playwright-report-visual` (in the `playwright-report` artifact), then replace the folder with the artifact's images and commit them with the change:
 
   ```sh
   gh run download <run id> --name visual-references --dir tests/visual/__screenshots__
