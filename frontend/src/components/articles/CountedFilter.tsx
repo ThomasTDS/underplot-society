@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { FilterCount } from "@/lib/content-api";
 import styles from "./articles.module.css";
 
@@ -32,6 +33,8 @@ export function CountedFilter({
   current,
   path,
   labels,
+  icon,
+  label = (choice) => choice.name,
 }: {
   choices: FilterCount[];
   /** How many are out in all: "All" counts them. */
@@ -41,6 +44,10 @@ export function CountedFilter({
   /** The address of a choice of slugs (see choicePath). */
   path: (slugs: readonly string[]) => string;
   labels: { filter: string; all: string };
+  /** A drawing beside each choice's name (not "All", as in the reviews' filter). */
+  icon?: (slug: string) => ReactNode;
+  /** How a choice's name shows: as given, or shorter ("PS2", with the full name on hover). */
+  label?: (choice: FilterCount) => ReactNode;
 }) {
   const toggled = (slug: string) => {
     const next = current.includes(slug) ? current.filter((s) => s !== slug) : [...current, slug];
@@ -53,7 +60,7 @@ export function CountedFilter({
     ...choices.map((choice) => ({
       key: choice.slug,
       href: path(toggled(choice.slug)),
-      name: choice.name,
+      name: label(choice),
       count: choice.published,
       active: current.includes(choice.slug),
       attr: currentAttr,
@@ -66,6 +73,7 @@ export function CountedFilter({
         {options.map((option) => (
           <li key={option.key}>
             <Link href={option.href} aria-current={option.active ? option.attr : undefined} className={styles.filterLink}>
+              {option.key && icon?.(option.key)}
               <span>{option.name}</span> <span className={styles.filterCount}>{option.count}</span>
             </Link>
           </li>

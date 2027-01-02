@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { choicePath, CountedFilter, parseSlugs } from "@/components/articles/CountedFilter";
+import { PlatformIcon } from "@/components/articles/FilterIcon";
+import { shortPlatform } from "@/lib/platforms";
 import { Pagination } from "@/components/articles/Pagination";
 import { Thinking } from "@/components/thinking/Thinking";
 import { Typed } from "@/components/typed/Typed";
@@ -108,6 +110,12 @@ async function Walkthroughs({
           current={platforms}
           path={path}
           labels={{ filter: labels.filterLabel, all: labels.allPlatforms }}
+          icon={(slug) => <PlatformIcon slug={slug} />}
+          label={({ name }) => {
+            // As on the cards: "PS2", the full name on hover and for screen readers.
+            const short = shortPlatform(name);
+            return short === name ? name : <abbr title={name} aria-label={name}>{short}</abbr>;
+          }}
         />
       )}
       <WalkthroughList

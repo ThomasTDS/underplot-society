@@ -3,7 +3,7 @@
 // Its screenshots match CI's, so new reference images are made here instead of in CI.
 //
 //   node scripts/visual-docker.mjs           compare the pages with the reference images
-//   node scripts/visual-docker.mjs --update  write new reference images
+//   node scripts/visual-docker.mjs --update  write new reference images, for the pages that changed
 //   --keep                                   leave the stack running for the next run
 //
 // The stack is its own Compose project (underplot-visual), on the usual ports: stop the
@@ -53,6 +53,6 @@ const status = docker(
   "-e", "E2E_API_URL=http://backend:8000",
   image,
   "node", "node_modules/@playwright/test/cli.js", "test", "--reporter=list",
-  ...(update ? ["--update-snapshots=all"] : []),
+  ...(update ? ["--update-snapshots=changed"] : []),
 );
 stop(status);

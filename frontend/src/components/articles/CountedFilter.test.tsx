@@ -55,6 +55,16 @@ describe("counted filter", () => {
   });
 });
 
+describe("counted filter names", () => {
+  it("show as given, or as the page shows them", () => {
+    const { container, unmount } = render(
+      <CountedFilter choices={choices} total={10} current={[]} path={path} labels={labels} label={(c) => c.name.toUpperCase()} />,
+    );
+    expect([...container.querySelectorAll("a")].map((a) => a.textContent)).toEqual(["All areas 10", "VIDEOGAMES 5", "TECHNOLOGY 3", "CULTURE 1"]);
+    unmount();
+  });
+});
+
 describe("choice addresses", () => {
   it("reads a choice, each slug once", () => {
     expect(parseSlugs(undefined)).toEqual([]);
